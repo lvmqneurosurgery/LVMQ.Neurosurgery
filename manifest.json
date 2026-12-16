@@ -1,0 +1,38 @@
+{
+  "id": "./",
+  "name": "Neurosurgery",
+  "short_name": "Neurosurgery",
+  "description": "Neurosurgery — Tra cứu thang điểm lâm sàng, giải phẫu, ca mổ, tủ sách PDF/EPUB và sổ tay.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAF5E8",
+  "theme_color": "#819B55",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
