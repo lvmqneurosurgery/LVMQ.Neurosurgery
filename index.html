@@ -128,6 +128,42 @@
     html.app-mobile #mainContent {
       padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)) !important;
     }
+    html.app-desktop #surgeryTopFilterRow {
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 0.625rem !important;
+    }
+    html.app-desktop #surgerySearchWrap {
+      flex: 1 1 auto !important;
+      min-width: 220px !important;
+      width: auto !important;
+    }
+    html.app-desktop #surgeryDomainPills {
+      flex: 0 0 auto !important;
+      overflow-x: visible !important;
+    }
+    html.app-desktop #surgeryBottomFilterRow {
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 0.625rem !important;
+      flex-wrap: nowrap !important;
+    }
+    html.app-desktop #surgeryHospitalPills {
+      order: 1 !important;
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      width: auto !important;
+    }
+    html.app-desktop #surgeryFilterDivider {
+      display: block !important;
+      order: 2 !important;
+    }
+    html.app-desktop #surgeryUrgencyPills {
+      order: 3 !important;
+      flex: 0 0 auto !important;
+      overflow-x: visible !important;
+    }
     html.app-desktop #mainContent {
       padding-bottom: 2.5rem !important;
     }
@@ -869,6 +905,8 @@
       text-decoration-color: color-mix(in srgb, var(--app-c3, #614B3F) 70%, #FFFFFF) !important;
     }
     /* Match other center bar buttons (same background & icon color) */
+    #theoryCmClearMenu.hidden { display: none !important; }
+    #theoryCmClearMenu:not(.hidden) { display: flex !important; }
     #theoryBrineCmToggleBtn {
       background-color: var(--app-surface, #FFFFFF) !important;
       color: var(--theory-body-color, #2C3128) !important;
@@ -1682,7 +1720,7 @@
     </section>
 
     <!-- TAB 1: LIBRARY -->
-    <section id="tab-library" class="space-y-4 sm:space-y-[22px] pb-24 hidden">
+    <section id="tab-library" class="space-y-4 pb-24 hidden">
       <p id="heroSubtitle" class="hidden">0 cuốn sách trong tủ cá nhân</p>
       <div class="space-y-2 !mt-0">
         <div class="relative w-full">
@@ -1977,7 +2015,7 @@
     </section>
 
     <!-- TAB 5: THEORY KNOWLEDGE BASE -->
-    <section id="tab-theory" class="space-y-4 sm:space-y-[22px] pb-12 hidden">
+    <section id="tab-theory" class="space-y-4 pb-12 hidden">
       <div class="th-filter-grid">
         <div class="th-fg-search relative">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
@@ -2149,27 +2187,32 @@
     </section>
 
     <!-- TAB 5.5: SURGICAL CASES -->
-    <section id="tab-surgeries" class="space-y-4 sm:space-y-[22px] pb-12 hidden">
+    <section id="tab-surgeries" class="space-y-4 pb-12 hidden">
       <div class="space-y-2">
-        <div class="relative w-full">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-          <input id="surgerySearchInput" type="text" placeholder="Tìm tên bệnh nhân, mã BN, chẩn đoán, phương pháp mổ, ekip..." class="w-full h-[30px] pl-10 pr-4 py-0 rounded-full bg-white border-0 text-sm text-[#2C3128] placeholder:text-[#8A8D84] focus:outline-none">
-        </div>
+        <div id="surgeryTopFilterRow" class="flex flex-col gap-2">
+          <div id="surgerySearchWrap" class="relative w-full">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            <input id="surgerySearchInput" type="text" placeholder="Tìm tên bệnh nhân, mã BN, chẩn đoán, phương pháp mổ, ekip..." class="w-full h-[30px] pl-10 pr-4 py-0 rounded-full bg-white border-0 text-sm text-[#2C3128] placeholder:text-[#8A8D84] focus:outline-none">
+          </div>
 
-        <div id="surgeryDomainPills" class="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <div id="surgeryDomainPills" class="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar">
           <button type="button" id="surgeryResetAllFiltersBtn" class="surgery-domain-pill h-[30px] px-3 rounded-full text-xs font-semibold bg-[#2C3128] text-white inline-flex items-center shrink-0 whitespace-nowrap">Tất cả</button>
           <button type="button" data-surgery-domain="Sọ não" class="surgery-domain-pill h-[30px] px-3 rounded-full text-xs font-medium bg-white border border-black/10 text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center shrink-0 whitespace-nowrap">Sọ não</button>
           <button type="button" data-surgery-domain="Cột sống" class="surgery-domain-pill h-[30px] px-3 rounded-full text-xs font-medium bg-white border border-black/10 text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center shrink-0 whitespace-nowrap">Cột sống</button>
           <button type="button" data-surgery-domain="Khác" class="surgery-domain-pill h-[30px] px-3 rounded-full text-xs font-medium bg-white border border-black/10 text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center shrink-0 whitespace-nowrap">Khác</button>
+          </div>
         </div>
 
-        <div id="surgeryUrgencyPills" class="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <div id="surgeryBottomFilterRow" class="flex flex-col gap-2">
+          <div id="surgeryUrgencyPills" class="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar">
           <button type="button" data-surgery-urgency="Cấp cứu" class="surgery-urgency-pill h-[30px] px-3 rounded-full text-xs font-medium bg-white border border-black/10 text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center shrink-0 whitespace-nowrap">Cấp cứu</button>
           <button type="button" data-surgery-urgency="Chương trình" class="surgery-urgency-pill h-[30px] px-3 rounded-full text-xs font-medium bg-white border border-black/10 text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center shrink-0 whitespace-nowrap">Chương trình</button>
           <button type="button" data-surgery-urgency="Dịch vụ" class="surgery-urgency-pill h-[30px] px-3 rounded-full text-xs font-medium bg-white border border-black/10 text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center shrink-0 whitespace-nowrap">Dịch vụ</button>
         </div>
 
-        <div id="surgeryHospitalPills" class="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar w-full" style="mask-image: linear-gradient(to right, black 0px, black calc(100% - 24px), transparent 100%);"><button type="button" data-surgery-hospital="Chợ Rẫy" class="surgery-hospital-pill h-[30px] px-3 rounded-full text-xs font-medium bg-white border border-black/10 text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center shrink-0 whitespace-nowrap">Chợ Rẫy</button><button type="button" data-surgery-hospital="Nhi Đồng" class="surgery-hospital-pill h-[30px] px-3 rounded-full text-xs font-medium bg-white border border-black/10 text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center shrink-0 whitespace-nowrap">Nhi Đồng</button><button type="button" data-surgery-hospital="Quận 11" class="surgery-hospital-pill h-[30px] px-3 rounded-full text-xs font-medium bg-white border border-black/10 text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center shrink-0 whitespace-nowrap">Quận 11</button><button type="button" data-surgery-hospital="Nguyễn Tri Phương" class="surgery-hospital-pill h-[30px] px-3 rounded-full text-xs font-medium bg-white border border-black/10 text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center shrink-0 whitespace-nowrap">Nguyễn Tri Phương</button><button type="button" data-surgery-hospital="ĐK Lâm Đồng" class="surgery-hospital-pill h-[30px] px-3 rounded-full text-xs font-medium bg-white border border-black/10 text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center shrink-0 whitespace-nowrap">ĐK Lâm Đồng</button></div>
+          <div id="surgeryFilterDivider" class="hidden w-px h-5 shrink-0" style="background-color: color-mix(in srgb, var(--app-text, #2C3128) 20%, transparent);"></div>
+          <div id="surgeryHospitalPills" class="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar w-full" style="mask-image: linear-gradient(to right, black 0px, black calc(100% - 24px), transparent 100%);"><button type="button" data-surgery-hospital="Chợ Rẫy" class="surgery-hospital-pill h-[30px] px-3 rounded-full text-xs font-medium bg-white border border-black/10 text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center shrink-0 whitespace-nowrap">Chợ Rẫy</button><button type="button" data-surgery-hospital="Nhi Đồng" class="surgery-hospital-pill h-[30px] px-3 rounded-full text-xs font-medium bg-white border border-black/10 text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center shrink-0 whitespace-nowrap">Nhi Đồng</button><button type="button" data-surgery-hospital="Quận 11" class="surgery-hospital-pill h-[30px] px-3 rounded-full text-xs font-medium bg-white border border-black/10 text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center shrink-0 whitespace-nowrap">Quận 11</button><button type="button" data-surgery-hospital="Nguyễn Tri Phương" class="surgery-hospital-pill h-[30px] px-3 rounded-full text-xs font-medium bg-white border border-black/10 text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center shrink-0 whitespace-nowrap">Nguyễn Tri Phương</button><button type="button" data-surgery-hospital="ĐK Lâm Đồng" class="surgery-hospital-pill h-[30px] px-3 rounded-full text-xs font-medium bg-white border border-black/10 text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center shrink-0 whitespace-nowrap">ĐK Lâm Đồng</button></div>
+        </div>
 
         <div class="!mt-4 flex items-center justify-between gap-2">
           <button id="surgeryViewToggleBtn" type="button" role="switch" aria-checked="false" class="relative inline-block h-[30px] w-[60px] shrink-0 cursor-pointer rounded-full bg-white border-0 transition-colors duration-200 focus:outline-none" title="Chuyển sang dạng bảng" aria-label="Đổi chế độ hiển thị">
@@ -2825,7 +2868,7 @@
     </section>
 
     <!-- TAB 6: STUDY NOTES -->
-    <section id="tab-notes" class="space-y-4 sm:space-y-[22px] pb-12 hidden">
+    <section id="tab-notes" class="space-y-4 pb-12 hidden">
       <div class="space-y-3">
         <div class="relative w-full">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
@@ -3858,8 +3901,21 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" style="display:block; transform: translateX(-0.75px);"><path d="m15 18-6-6 6-6"></path></svg>
             </button>
           </div>
-          <!-- Center: Edit (dev-only) + Comment Mode + Eye + Undo/Redo -->
+          <!-- Center: Clear Comments (Comment mode only) + Edit (dev-only) + Comment Mode + Eye + Brine Eye + Undo/Redo -->
           <div class="flex items-center justify-center gap-1">
+            <div class="relative inline-flex items-center">
+              <button id="theoryCmClearBtn" type="button" class="hidden th-cm-bar-btn shrink-0" style="background-color: var(--app-surface, #FFFFFF) !important; color: var(--theory-body-color, #2C3128);" title="Xóa comment">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
+              </button>
+              <div id="theoryCmClearMenu" class="hidden absolute top-full left-1/2 -translate-x-1/2 mt-1.5 rounded-full shadow-xl px-1.5 py-1 z-[80] flex items-center gap-1" style="background-color: var(--app-soft, #F3F2EE); border: 1px solid color-mix(in srgb, var(--app-text, #2C3128) 10%, transparent);">
+                <button type="button" data-cm-clear-scope="user" class="th-cm-bar-btn shrink-0" style="background-color: var(--app-surface, #FFFFFF) !important; color: var(--theory-body-color, #2C3128);" title="Xóa toàn bộ comment của mình">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="17" y1="8" x2="22" y2="13"></line><line x1="22" y1="8" x2="17" y2="13"></line></svg>
+                </button>
+                <button type="button" data-cm-clear-scope="brine" class="th-cm-bar-btn shrink-0" style="background-color: var(--app-surface, #FFFFFF) !important; color: var(--theory-body-color, #2C3128) !important;" title="Xóa toàn bộ comment của Brine">
+                  <svg viewBox="0 0 24 24" fill="currentColor" class="w-3.5 h-3.5"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z"></path></svg>
+                </button>
+              </div>
+            </div>
             <button id="theoryDetailEditBtn" type="button" class="dev-only th-cm-bar-btn shrink-0 text-[#2C3128]" style="background-color: var(--app-surface, #FFFFFF) !important;" title="Sửa bài">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
             </button>
@@ -3926,26 +3982,7 @@
     <button type="button" data-cm-color="c1" class="th-cm-bar-btn shrink-0" style="background-color: var(--app-bg, #FAF5E8);" title="Màu 1"><span class="th-cm-swatch" style="background-color: var(--app-c1, #0066CC);"></span></button>
     <button type="button" data-cm-color="c2" class="th-cm-bar-btn shrink-0" style="background-color: var(--app-bg, #FAF5E8);" title="Màu 2"><span class="th-cm-swatch" style="background-color: var(--app-c2, #8FD01A);"></span></button>
     <button type="button" data-cm-color="c3" class="th-cm-bar-btn shrink-0" style="background-color: var(--app-bg, #FAF5E8);" title="Màu 3"><span class="th-cm-swatch" style="background-color: var(--app-c3, #614B3F);"></span></button>
-    <span class="w-px h-4 mx-0.5 shrink-0" style="background-color: rgba(128,128,128,0.28);"></span>
-    <button id="theoryCmFloatMoreBtn" type="button" class="th-cm-bar-btn shrink-0" style="background-color: var(--app-bg, #FAF5E8); color: var(--theory-body-color, #2C3128);" title="Hiện menu mặc định của máy">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg>
-    </button>
-  
-    <div id="theoryCmMoreMenu" class="hidden absolute right-0 top-full mt-1.5 rounded-xl shadow-xl py-1 px-1 flex flex-col gap-0.5 min-w-[140px] z-[71]" style="background-color: var(--app-soft, #F3F2EE) !important; border: 0 !important;">
-      <button type="button" data-cm-more="copy" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-black/5 flex items-center gap-2" style="color: var(--theory-body-color, #2C3128);">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 shrink-0"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
-        Sao chép
-      </button>
-      <button type="button" data-cm-more="search" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-black/5 flex items-center gap-2" style="color: var(--theory-body-color, #2C3128);">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 shrink-0"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-        Tìm Google
-      </button>
-      <button type="button" data-cm-more="native" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-black/5 flex items-center gap-2" style="color: var(--theory-body-color, #2C3128);">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 shrink-0"><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg>
-        Menu của máy
-      </button>
-    </div>
-</div>
+  </div>
 
   <!-- UNSAVED CHANGES CONFIRM MODAL FOR THEORY EDITOR -->
   
@@ -10552,10 +10589,12 @@ Dòng 2: Phụ đề tóm tắt ngắn gọn..." class="w-full bg-transparent bo
               if (ch.style && ch.style.textDecoration) keepStyle.push(`text-decoration:${ch.style.textDecoration}`);
               if (ch.style && ch.style.backgroundColor) keepStyle.push(`background-color:${ch.style.backgroundColor}`);
             }
-            const keepCls = ch.className && /th-(?:clr|hl|cm-(?:hl|ul|st|sq))-c[123]/.test(ch.className)
-              ? ch.className.match(/th-(?:clr|hl|cm-(?:hl|ul|st|sq))-c[123]/g).join(' ')
-              : '';
+            const isBrineCm = (ch.getAttribute && ch.getAttribute('data-cm-author') === 'brine') || (ch.className && /\bth-cm-brine\b/.test(ch.className));
+            const matchedCls = ch.className ? (ch.className.match(/th-(?:clr|hl|cm-(?:hl|ul|st|sq))-c[123]|th-cm-brine/g) || []) : [];
+            if (isBrineCm && !matchedCls.includes('th-cm-brine')) matchedCls.push('th-cm-brine');
+            const keepCls = matchedCls.join(' ');
             Array.from(ch.attributes).forEach(attr => ch.removeAttribute(attr.name));
+            if (isBrineCm) ch.setAttribute('data-cm-author', 'brine');
             if (keepStyle.length) ch.setAttribute('style', keepStyle.join(';'));
             if (keepCls) ch.setAttribute('class', keepCls);
             clean(ch);
@@ -20614,9 +20653,22 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         const vh = window.innerHeight;
         let left = rect.left + (rect.width / 2) - (bw / 2);
         left = Math.max(8, Math.min(vw - bw - 8, left));
-        let top = rect.top - bh - 10;
-        if (top < 8) {
-          top = Math.min(vh - bh - 8, rect.bottom + 10);
+        // Place our comment bar on the OPPOSITE side of the OS native selection popup:
+        // OS popup sits ABOVE when there is room at top (rect.top >= 120) -> we sit BELOW (with clearance for handles).
+        // OS popup sits BELOW when selection is near top (rect.top < 120) -> we sit ABOVE if it fits, else further below OS popup.
+        let top;
+        const nativePopupLikelyAbove = rect.top >= 120;
+        if (nativePopupLikelyAbove) {
+          top = rect.bottom + 28;
+          if (top + bh > vh - 12) {
+            top = Math.max(8, rect.top - bh - 76);
+          }
+        } else {
+          if (rect.top - bh - 12 >= 8) {
+            top = rect.top - bh - 12;
+          } else {
+            top = Math.min(vh - bh - 12, rect.bottom + 84);
+          }
         }
         bar.style.left = `${Math.round(left)}px`;
         bar.style.top = `${Math.round(top)}px`;
@@ -20773,6 +20825,13 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         if (_brineToggleBtn) {
           _brineToggleBtn.classList.toggle('hidden', !(theoryCommentsVisible && !theoryCmModeOpen && hasBrineCommentsInActiveTheory()));
           _brineToggleBtn.style.opacity = theoryBrineCommentsVisible ? '1' : '0.38';
+        }
+        const _clearCmBtn = document.getElementById('theoryCmClearBtn');
+        if (_clearCmBtn) {
+          _clearCmBtn.classList.toggle('hidden', !(theoryCommentsVisible && theoryCmModeOpen));
+        }
+        if (!(theoryCommentsVisible && theoryCmModeOpen)) {
+          document.getElementById('theoryCmClearMenu')?.classList.add('hidden');
         }
         if (undoBtn) {
           undoBtn.classList.toggle('hidden', !(theoryCommentsVisible && theoryCmModeOpen));
@@ -21107,7 +21166,87 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         try { localStorage.setItem(THEORY_CM_VIS_KEY, theoryCommentsVisible ? '1' : '0'); } catch (e) {}
         syncTheoryCommentsVisibilityUI();
       });
-      document.getElementById('theoryBrineCmToggleBtn')?.addEventListener('click', () => {
+      function clearTheoryCommentsByAuthor(scope) {
+        if (!activeTheoryDetailId) return;
+        const item = theoryList.find(t => t.id === activeTheoryDetailId);
+        if (!item) return;
+        const stripCommentsFromHtml = (htmlStr) => {
+          if (!htmlStr || !htmlStr.includes('th-cm-')) return { html: htmlStr, changed: false };
+          const wrap = document.createElement('div');
+          wrap.innerHTML = String(htmlStr);
+          let changed = false;
+          const spans = Array.from(wrap.querySelectorAll('span'));
+          spans.forEach(sp => {
+            const clsList = Array.from(sp.classList || []);
+            const cmClasses = clsList.filter(c => /^th-cm-(?:hl|ul|st|sq)-c[123]$/.test(c));
+            if (cmClasses.length === 0 && !sp.classList.contains('th-cm-brine')) return;
+            const isBrine = sp.getAttribute('data-cm-author') === 'brine' || sp.classList.contains('th-cm-brine');
+            const shouldStrip = (scope === 'brine' && isBrine) || (scope === 'user' && !isBrine);
+            if (!shouldStrip) return;
+            cmClasses.forEach(c => sp.classList.remove(c));
+            if (isBrine) {
+              sp.classList.remove('th-cm-brine');
+              sp.removeAttribute('data-cm-author');
+            }
+            if (sp.classList.length === 0 && !sp.getAttribute('style') && sp.attributes.length === 0) {
+              while (sp.firstChild) sp.parentNode.insertBefore(sp.firstChild, sp);
+              sp.remove();
+            }
+            changed = true;
+          });
+          return { html: wrap.innerHTML, changed };
+        };
+
+        const blocks = JSON.parse(JSON.stringify(getTheoryBlocks(item)));
+        let totalChanged = 0;
+        blocks.forEach(blk => {
+          if (!blk) return;
+          if (blk.html) {
+            const r = stripCommentsFromHtml(blk.html);
+            if (r.changed) { blk.html = r.html; totalChanged++; }
+          }
+          if (blk.titleHtml) {
+            const r = stripCommentsFromHtml(blk.titleHtml);
+            if (r.changed) { blk.titleHtml = r.html; totalChanged++; }
+          }
+          if (blk.cellHtml && typeof blk.cellHtml === 'object') {
+            Object.keys(blk.cellHtml).forEach(k => {
+              const r = stripCommentsFromHtml(blk.cellHtml[k]);
+              if (r.changed) { blk.cellHtml[k] = r.html; totalChanged++; }
+            });
+          }
+        });
+        if (totalChanged === 0) {
+          showToast(scope === 'brine' ? 'Không có comment nào của Brine để xóa' : 'Không có comment nào của bạn để xóa');
+          return;
+        }
+        saveTheoryCmUndoSnapshot();
+        item.blocks = blocks;
+        item.lastActiveAt = Date.now();
+        saveTheoryList();
+        document.getElementById('theoryDetailBody').innerHTML = renderTheoryBlocksHtml(getTheoryBlocks(item), item.id);
+        syncTheoryCommentsVisibilityUI();
+        syncTheoryCmToolUI();
+        showToast(scope === 'brine' ? 'Đã xóa toàn bộ comment của Brine' : 'Đã xóa toàn bộ comment của bạn');
+      }
+
+      document.getElementById('theoryCmClearBtn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('theoryCmClearMenu')?.classList.toggle('hidden');
+      });
+      document.getElementById('theoryCmClearMenu')?.addEventListener('click', (e) => {
+        const opt = e.target.closest('[data-cm-clear-scope]');
+        if (!opt) return;
+        e.stopPropagation();
+        document.getElementById('theoryCmClearMenu')?.classList.add('hidden');
+        clearTheoryCommentsByAuthor(opt.dataset.cmClearScope);
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#theoryCmClearBtn') && !e.target.closest('#theoryCmClearMenu')) {
+          document.getElementById('theoryCmClearMenu')?.classList.add('hidden');
+        }
+      });
+            document.getElementById('theoryBrineCmToggleBtn')?.addEventListener('click', () => {
         theoryBrineCommentsVisible = !theoryBrineCommentsVisible;
         try { localStorage.setItem(THEORY_BRINE_CM_VIS_KEY, theoryBrineCommentsVisible ? '1' : '0'); } catch (e) {}
         syncTheoryCommentsVisibilityUI();
@@ -21317,4 +21456,5 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
   
 
         </script>
-</body></html>
+</body>
+</html>
