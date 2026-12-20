@@ -841,7 +841,13 @@
       text-decoration: none !important;
       padding: 0 !important;
     }
-    .th-hide-brine-comments .th-cm-brine,
+    #theoryDetailModal.th-cm-mode-on:not(.th-cm-native-menu) #theoryDetailBody,
+    #theoryDetailModal.th-cm-mode-on:not(.th-cm-native-menu) #theoryDetailBody * {
+      -webkit-touch-callout: none !important;
+      user-select: text !important;
+      -webkit-user-select: text !important;
+    }
+        .th-hide-brine-comments .th-cm-brine,
     .th-hide-comments .th-cm-brine {
       background-color: transparent !important;
       text-decoration: none !important;
@@ -3942,6 +3948,27 @@
 </div>
 
   <!-- UNSAVED CHANGES CONFIRM MODAL FOR THEORY EDITOR -->
+  
+  <!-- BRINE ACTION FULL PREVIEW POPUP -->
+  <div id="brineActionPreviewModal" class="fixed inset-0 z-[62] bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 hidden">
+    <div class="w-full max-w-2xl max-h-[88dvh] rounded-[24px] shadow-2xl flex flex-col overflow-hidden" style="background-color: var(--app-surface, #FFFFFF); color: var(--app-text, #2C3128);">
+      <div class="px-5 py-3.5 flex items-center justify-between gap-2 shrink-0" style="background-color: var(--app-bg, #FAF5E8);">
+        <div class="min-w-0">
+          <div id="brinePreviewKind" class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--app-c3, #614B3F);">Xem đầy đủ đề xuất Brine</div>
+          <h3 id="brinePreviewTitle" class="font-bold text-base truncate">Chi tiết đề xuất</h3>
+        </div>
+        <button id="closeBrinePreviewBtn" type="button" class="th-cm-bar-btn shrink-0" style="background-color: var(--app-surface, #FFFFFF); color: var(--app-text, #2C3128);" title="Đóng">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <div id="brinePreviewBody" class="flex-1 overflow-y-auto px-5 py-4 space-y-3 text-sm leading-relaxed"></div>
+      <div class="px-5 py-3 flex items-center justify-end gap-2 shrink-0 border-t border-black/10" style="background-color: var(--app-bg, #FAF5E8);">
+        <button id="brinePreviewCloseFooterBtn" type="button" class="px-4 py-2 rounded-full text-xs font-semibold border border-black/15" style="color: var(--app-text, #2C3128);">Đóng</button>
+        <button id="brinePreviewApplyBtn" type="button" class="px-4 py-2 rounded-full text-xs font-semibold" style="background-color: var(--app-c1, #0066CC); color: var(--app-c1-on, #FFFFFF);">+ Áp dụng ngay</button>
+      </div>
+    </div>
+  </div>
+
   <div id="theoryUnsavedModal" class="hidden fixed inset-0 z-[75] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-xs rounded-[22px] shadow-2xl p-5 space-y-4" style="background-color: var(--app-surface, #FFFFFF); color: var(--app-text, #2C3128);">
       <div class="space-y-1">
@@ -4496,7 +4523,7 @@ Dòng 2: Phụ đề tóm tắt ngắn gọn..." class="w-full bg-transparent bo
   </div>
 
   <!-- BRINE FLOATING CHAT BUBBLE & WINDOW -->
-  <div id="brineBubbleWrapper" class="fixed bottom-20 sm:bottom-5 right-4 sm:right-6 z-40 hidden">
+  <div id="brineBubbleWrapper" class="fixed bottom-20 sm:bottom-5 right-4 sm:right-6 z-[52] hidden">
     <button id="brineBubbleBtn" type="button" class="relative w-14 h-14 rounded-full bg-[#F6C86E] shadow-[0_2px_6px_rgba(0,0,0,0.09)] hover:scale-105 active:scale-95 transition-transform overflow-hidden p-2 flex items-center justify-center" title="Mở chat với Brine">
       <img src="data:image/png;base64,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" alt="Brine" class="w-full h-full object-contain">
       <svg class="brine-gemini-star pointer-events-none absolute top-2.5 right-2.5 w-3 h-3 hidden" style="color: var(--app-primary, #819B55);" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.3 3.1 C11.6 2.1 12.4 2.1 12.7 3.1 C13.5 7.7 16.3 10.5 20.9 11.3 C21.9 11.6 21.9 12.4 20.9 12.7 C16.3 13.5 13.5 16.3 12.7 20.9 C12.4 21.9 11.6 21.9 11.3 20.9 C10.5 16.3 7.7 13.5 3.1 12.7 C2.1 12.4 2.1 11.6 3.1 11.3 C7.7 10.5 10.5 7.7 11.3 3.1 Z" fill="currentColor"></path></svg>
@@ -4505,7 +4532,7 @@ Dòng 2: Phụ đề tóm tắt ngắn gọn..." class="w-full bg-transparent bo
 
   <div id="vpBottomProbe" class="fixed bottom-0 left-0 w-0 h-0 pointer-events-none" aria-hidden="true"></div>
   <div id="geminiBackdrop" class="fixed inset-0 z-[49] bg-black/45 backdrop-blur-sm hidden"></div>
-  <div id="geminiModal" class="fixed bottom-3 sm:bottom-5 right-3 sm:right-6 z-50 w-[calc(100vw-1.5rem)] sm:w-[400px] h-auto max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2.5rem)] bg-white rounded-[28px] flex flex-col overflow-hidden shadow-2xl hidden" style="min-height: 314px;">
+  <div id="geminiModal" class="fixed bottom-3 sm:bottom-5 right-3 sm:right-6 z-[54] w-[calc(100vw-1.5rem)] sm:w-[400px] h-auto max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2.5rem)] bg-white rounded-[28px] flex flex-col overflow-hidden shadow-2xl hidden" style="min-height: 314px;">
     <!-- Compact Top Header (pinned at top, never scrolls away) -->
     <div class="relative w-full min-w-0 px-3.5 py-2 flex items-center justify-between gap-2 text-white bg-[#F39B53] shrink-0">
       <div class="flex items-center gap-2 min-w-0">
@@ -16361,6 +16388,161 @@ Dòng 2: Phụ đề tóm tắt ngắn gọn..." class="w-full bg-transparent bo
         return `<div class="space-y-1">${out.join('')}</div>`;
       }
 
+      let _brinePreviewMsgIdx = null;
+
+      function applyBrineActionByMsgIdx(msgIdx) {
+        const msg = geminiHistory[msgIdx];
+        if (!msg || !msg.action || msg.actionApplied) return false;
+        const action = msg.action;
+        if (action.type === 'theory_edit' && Array.isArray(action.ops) && action.ops.some(o => o && o.action === 'remove')) {
+          const rawTgt = action.targetId ? String(action.targetId).trim() : '';
+          let tgtItem = rawTgt ? theoryList.find(t => t.id === rawTgt) : null;
+          if (!tgtItem && typeof activeTheoryDetailId !== 'undefined' && activeTheoryDetailId) {
+            tgtItem = theoryList.find(t => t.id === activeTheoryDetailId);
+          }
+          const tgtBlocks = tgtItem ? getTheoryBlocks(tgtItem) : [];
+          const _blkTxt = (bk) => !bk ? '' : (bk.type === 'divider' ? 'Đường phân cách' : bk.type === 'table' ? (bk.rows || []).map(r => (r || []).join(' | ')).join(' / ') : String(bk.text || bk.html || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
+          const previewLines = [];
+          if (action.title && String(action.title).trim()) previewLines.push(`[SỬA] Tiêu đề: ${String(action.title).trim()}`);
+          if (action.summary && String(action.summary).trim()) previewLines.push(`[SỬA] Phụ đề: ${String(action.summary).replace(/\n/g, ' / ').trim()}`);
+          action.ops.forEach(o => {
+            if (!o) return;
+            if (o.action === 'add') previewLines.push(`[THÊM - ${o.block?.type || 'mục'}] ${_blkTxt(o.block)}`);
+            else if (o.action === 'update') {
+              const ob = tgtBlocks[Number(o.bIdx)];
+              previewLines.push(`[SỬA - ${o.block?.type || ob?.type || 'mục'}] ${_blkTxt(ob)} → ${_blkTxt(o.block)}`);
+            } else if (o.action === 'remove') {
+              const bk = tgtBlocks[Number(o.bIdx)];
+              previewLines.push(`[XÓA - ${bk?.type || 'mục'}] ${bk ? _blkTxt(bk) : (o.preview || `Block #${o.bIdx}`)}`);
+            }
+          });
+          const ok = window.confirm(`Brine đề xuất các thay đổi sau (có mục bị XÓA):\n\n${previewLines.join('\n')}\n\nBạn có chắc chắn muốn áp dụng không?`);
+          if (!ok) {
+            showToast('Đã hủy thay đổi');
+            return false;
+          }
+        }
+        try {
+          const res = applyAppAction(action);
+          if (res) {
+            msg.actionApplied = true;
+            if (typeof saveCurrentBrineSession === 'function') saveCurrentBrineSession();
+            renderGeminiMessages();
+            showToast(
+              res.kind === 'theory_comment' ? `Brine đã đánh dấu ${res.count || ''} chỗ`
+              : res.kind === 'theory_edit' ? 'Brine đã chỉnh sửa bài (gắn ★ mục mới)'
+              : res.kind === 'surgery_chips' ? 'Brine đã cập nhật Chip ca mổ'
+              : res.kind === 'scale' ? 'Brine đã cập nhật Thang điểm'
+              : `Brine đã thêm vào ${res.kind === 'theory' ? 'Lý thuyết' : 'Sổ tay'}`
+            );
+            return true;
+          } else {
+            showToast('Không thể áp dụng đề xuất này (thiếu bài đích hoặc nội dung không khớp)');
+            return false;
+          }
+        } catch (err) {
+          console.error('applyBrineAction error:', err);
+          showToast('Có lỗi khi áp dụng đề xuất của Brine');
+          return false;
+        }
+      }
+
+      function openBrineActionPreviewModal(msgIdx) {
+        const msg = geminiHistory[msgIdx];
+        if (!msg || !msg.action) return;
+        _brinePreviewMsgIdx = msgIdx;
+        const a = msg.action;
+        const kindEl = document.getElementById('brinePreviewKind');
+        const titleEl = document.getElementById('brinePreviewTitle');
+        const bodyEl = document.getElementById('brinePreviewBody');
+        const applyBtn = document.getElementById('brinePreviewApplyBtn');
+        const modal = document.getElementById('brineActionPreviewModal');
+        if (!modal || !bodyEl) return;
+
+        const kindMap = {
+          theory: 'Đề xuất Lý thuyết mới',
+          theory_edit: 'Chỉnh sửa bài Lý thuyết',
+          theory_comment: 'Comment của Brine',
+          note: 'Đề xuất Ghi chú Sổ tay',
+          scale: 'Đề xuất Thang điểm',
+          update_scale: 'Cập nhật Thang điểm',
+          surgery_chips: 'Cập nhật Chip ca mổ'
+        };
+        if (kindEl) kindEl.textContent = kindMap[a.type] || 'Chi tiết đề xuất Brine';
+        if (titleEl) titleEl.textContent = a.title || a.name || a.targetName || 'Nội dung đề xuất';
+        if (applyBtn) {
+          applyBtn.classList.toggle('hidden', !!msg.actionApplied);
+        }
+
+        const getBlkTxt = (bk) => {
+          if (!bk) return '';
+          if (bk.type === 'divider') return '— Đường phân cách —';
+          if (bk.type === 'table') return (bk.rows || []).map(r => (r || []).join(' | ')).join('\n');
+          return String(bk.text || bk.html || '').replace(/<[^>]+>/g, '').trim();
+        };
+
+        let html = '';
+        if (a.type === 'theory') {
+          html += `<div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">`;
+          if (a.domain) html += `<span class="px-2.5 py-0.5 rounded-full" style="background-color: var(--app-c1); color: var(--app-c1-on);">${escapeHtml(a.domain)}</span>`;
+          if (a.category) html += `<span class="px-2.5 py-0.5 rounded-full" style="background-color: var(--app-c2); color: var(--app-c2-on);">${escapeHtml(a.category)}</span>`;
+          html += `</div>`;
+          if (a.summary) html += `<div class="p-3 rounded-xl text-xs whitespace-pre-line" style="background-color: var(--app-soft);">${escapeHtml(String(a.summary).replace(/\\n/g, '\n'))}</div>`;
+          const blks = Array.isArray(a.blocks) ? a.blocks : [];
+          if (blks.length > 0 && typeof renderTheoryBlocksHtml === 'function') {
+            html += `<div class="theory-article-body space-y-2">${renderTheoryBlocksHtml(blks, '')}</div>`;
+          } else if (Array.isArray(a.bullets)) {
+            html += `<ul class="list-disc pl-5 space-y-1">${a.bullets.map(x => `<li>${escapeHtml(String(x))}</li>`).join('')}</ul>`;
+          }
+        } else if (a.type === 'theory_edit') {
+          const rawTgt = a.targetId ? String(a.targetId).trim() : '';
+          let tgtItem = rawTgt ? theoryList.find(t => t.id === rawTgt) : null;
+          if (!tgtItem && typeof activeTheoryDetailId !== 'undefined' && activeTheoryDetailId) tgtItem = theoryList.find(t => t.id === activeTheoryDetailId);
+          const tgtBlocks = tgtItem ? getTheoryBlocks(tgtItem) : [];
+          if (a.summary) html += `<div class="text-xs opacity-75 whitespace-pre-line">${escapeHtml(String(a.summary))}</div>`;
+          if (a.title) html += `<div class="p-3 rounded-xl border border-amber-300/60 bg-amber-50/70 text-amber-950"><div class="text-[10px] font-bold uppercase mb-1">SỬA TIÊU ĐỀ</div><div class="whitespace-pre-wrap">${escapeHtml(String(a.title))}</div></div>`;
+          if (a.summary && typeof a.summary === 'string' && a.summary.includes('\n')) html += `<div class="p-3 rounded-xl border border-amber-300/60 bg-amber-50/70 text-amber-950"><div class="text-[10px] font-bold uppercase mb-1">SỬA PHỤ ĐỀ</div><div class="whitespace-pre-wrap">${escapeHtml(a.summary.replace(/\\n/g, '\n'))}</div></div>`;
+          (Array.isArray(a.ops) ? a.ops : []).forEach(o => {
+            if (!o) return;
+            if (o.action === 'add') {
+              html += `<div class="p-3 rounded-xl border border-emerald-300/70 bg-emerald-50/70 text-emerald-950 space-y-1"><div class="text-[10px] font-bold uppercase">THÊM • ${escapeHtml(o.block?.type || 'mục')}</div><div class="whitespace-pre-wrap text-xs">${escapeHtml(getBlkTxt(o.block))}</div></div>`;
+            } else if (o.action === 'update') {
+              const ob = tgtBlocks[Number(o.bIdx)];
+              html += `<div class="p-3 rounded-xl border border-amber-300/70 bg-amber-50/70 text-amber-950 space-y-1.5"><div class="text-[10px] font-bold uppercase">SỬA • ${escapeHtml(o.block?.type || ob?.type || 'mục')}</div>${ob ? `<div class="text-xs opacity-75 line-through whitespace-pre-wrap">${escapeHtml(getBlkTxt(ob))}</div>` : ''}<div class="text-xs font-medium whitespace-pre-wrap">${escapeHtml(getBlkTxt(o.block))}</div></div>`;
+            } else if (o.action === 'remove') {
+              const bk = tgtBlocks[Number(o.bIdx)];
+              html += `<div class="p-3 rounded-xl border border-red-300/80 bg-red-50/80 text-red-900 space-y-1"><div class="text-[10px] font-bold uppercase">XÓA • ${escapeHtml(bk?.type || 'mục')}</div><div class="text-xs whitespace-pre-wrap">${escapeHtml(bk ? getBlkTxt(bk) : (o.preview || `Block #${o.bIdx}`))}</div></div>`;
+            }
+          });
+        } else if (a.type === 'theory_comment') {
+          if (a.summary) html += `<div class="text-xs opacity-75">${escapeHtml(String(a.summary))}</div>`;
+          const toolName = { hl: 'Tô sáng', ul: 'Gạch chân', sq: 'Gạch sóng', st: 'Gạch ngang' };
+          (Array.isArray(a.comments) ? a.comments : []).forEach(cm => {
+            if (!cm) return;
+            html += `<div class="p-3 rounded-xl border border-black/10 space-y-1" style="background-color: var(--app-soft);"><div class="text-[10px] font-bold uppercase" style="color: var(--app-c3);">${escapeHtml(toolName[cm.tool] || 'Đánh dấu')}</div><div class="text-xs whitespace-pre-wrap">${escapeHtml(String(cm.text || ''))}</div></div>`;
+          });
+        } else if (a.type === 'note') {
+          if (Array.isArray(a.tags) && a.tags.length) html += `<div class="flex flex-wrap gap-1">${a.tags.map(t => `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold" style="background-color: var(--app-soft);">${escapeHtml(String(t))}</span>`).join('')}</div>`;
+          html += `<div class="whitespace-pre-wrap text-xs">${escapeHtml(String(a.content || ''))}</div>`;
+        } else {
+          html += `<pre class="p-3 rounded-xl text-[11px] whitespace-pre-wrap overflow-x-auto" style="background-color: var(--app-soft);">${escapeHtml(JSON.stringify(a, null, 2))}</pre>`;
+        }
+
+        bodyEl.innerHTML = html || '<div class="text-xs opacity-60">Không có nội dung chi tiết.</div>';
+        modal.classList.remove('hidden');
+      }
+
+      document.getElementById('closeBrinePreviewBtn')?.addEventListener('click', () => document.getElementById('brineActionPreviewModal')?.classList.add('hidden'));
+      document.getElementById('brinePreviewCloseFooterBtn')?.addEventListener('click', () => document.getElementById('brineActionPreviewModal')?.classList.add('hidden'));
+      document.getElementById('brineActionPreviewModal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'brineActionPreviewModal') e.currentTarget.classList.add('hidden');
+      });
+      document.getElementById('brinePreviewApplyBtn')?.addEventListener('click', () => {
+        if (_brinePreviewMsgIdx !== null && applyBrineActionByMsgIdx(_brinePreviewMsgIdx)) {
+          document.getElementById('brineActionPreviewModal')?.classList.add('hidden');
+        }
+      });
+
       function applyAppAction(actionObj) {
         if (!actionObj || !actionObj.type) return null;
         if (actionObj.type === 'theory') {
@@ -16729,8 +16911,15 @@ Dòng 2: Phụ đề tóm tắt ngắn gọn..." class="w-full bg-transparent bo
           return { kind: 'surgery_chips', id: 'chips_' + Date.now(), label: 'Chip gợi ý ca mổ' };
         }
         if (actionObj.type === 'theory_comment') {
-          const targetId = actionObj.targetId || (typeof activeTheoryDetailId !== 'undefined' ? activeTheoryDetailId : null);
-          const item = theoryList.find(t => t.id === targetId);
+          const rawTargetId = actionObj.targetId ? String(actionObj.targetId).trim() : '';
+          let item = rawTargetId ? theoryList.find(t => t.id === rawTargetId) : null;
+          if (!item && typeof activeTheoryDetailId !== 'undefined' && activeTheoryDetailId) {
+            item = theoryList.find(t => t.id === activeTheoryDetailId);
+          }
+          if (!item && rawTargetId) {
+            const _norm = rawTargetId.toLowerCase();
+            item = theoryList.find(t => (t.title || '').toLowerCase().includes(_norm) || _norm.includes((t.title || '').toLowerCase()));
+          }
           if (!item) return null;
           const blocks = JSON.parse(JSON.stringify(getTheoryBlocks(item)));
           const comments = Array.isArray(actionObj.comments) ? actionObj.comments : [];
@@ -16812,8 +17001,15 @@ Dòng 2: Phụ đề tóm tắt ngắn gọn..." class="w-full bg-transparent bo
           return { kind: 'theory_comment', id: item.id, count: applied, label: item.title };
         }
         if (actionObj.type === 'theory_edit') {
-          const targetId = actionObj.targetId || (typeof activeTheoryDetailId !== 'undefined' ? activeTheoryDetailId : null);
-          const item = theoryList.find(t => t.id === targetId);
+          const rawTargetId = actionObj.targetId ? String(actionObj.targetId).trim() : '';
+          let item = rawTargetId ? theoryList.find(t => t.id === rawTargetId) : null;
+          if (!item && typeof activeTheoryDetailId !== 'undefined' && activeTheoryDetailId) {
+            item = theoryList.find(t => t.id === activeTheoryDetailId);
+          }
+          if (!item && rawTargetId) {
+            const _norm = rawTargetId.toLowerCase();
+            item = theoryList.find(t => (t.title || '').toLowerCase().includes(_norm) || _norm.includes((t.title || '').toLowerCase()));
+          }
           if (!item) return null;
           const sanitizeBlock = (blk) => {
             if (!blk || typeof blk !== 'object') return null;
@@ -17204,10 +17400,15 @@ ${cleaned}`;
           const actionHtml = msg.action ? `
             <div class="mt-2.5 p-2.5 rounded-xl bg-sky-50/70 border border-[#F6C86E]/70 space-y-1.5">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-teal-800">${msg.action.type === 'theory' ? 'Đề xuất Lý thuyết mới' : msg.action.type === 'theory_comment' ? 'Comment của Brine (Màu 3)' : msg.action.type === 'theory_edit' ? 'Chỉnh sửa bài Lý thuyết' : (msg.action.type === 'scale' || msg.action.type === 'update_scale') ? 'Đề xuất Thang điểm' : msg.action.type === 'surgery_chips' ? 'Cập nhật Chip ca mổ' : 'Đề xuất Ghi chú Sổ tay'}</span>
-                ${msg.actionApplied
-                  ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-semibold">✓ Đã thêm</span>`
-                  : `<button type="button" data-apply-gemini-action="${idx}" class="px-2.5 py-1 rounded-full bg-[#2C3128] hover:bg-black text-[#F6C86E] text-[10px] font-medium">+ Thêm ngay</button>`}
+                <span class="text-[10px] font-bold uppercase tracking-wider text-teal-800">${msg.action.type === 'theory' ? 'Đề xuất Lý thuyết mới' : msg.action.type === 'theory_comment' ? 'Comment của Brine' : msg.action.type === 'theory_edit' ? 'Chỉnh sửa bài Lý thuyết' : (msg.action.type === 'scale' || msg.action.type === 'update_scale') ? 'Đề xuất Thang điểm' : msg.action.type === 'surgery_chips' ? 'Cập nhật Chip ca mổ' : 'Đề xuất Ghi chú Sổ tay'}</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-preview-gemini-action="${idx}" class="w-6 h-6 rounded-full inline-flex items-center justify-center bg-black/5 hover:bg-black/10 text-[#2C3128] transition-colors" title="Mở rộng xem đầy đủ">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+                  </button>
+                  ${msg.actionApplied
+                    ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-semibold">✓ Đã áp dụng</span>`
+                    : `<button type="button" data-apply-gemini-action="${idx}" class="px-2.5 py-1 rounded-full bg-[#2C3128] hover:bg-black text-[#F6C86E] text-[10px] font-medium cursor-pointer relative z-10">+ Thêm ngay</button>`}
+                </div>
               </div>
               <div class="font-semibold text-sm text-[#2C3128]">${escapeHtml(msg.action.title || msg.action.name || '')}</div>
               ${(msg.action.summary || msg.action.description) ? `<div class="text-xs text-[#8A8D84]">${escapeHtml(msg.action.summary || msg.action.description)}</div>` : ''}
@@ -18161,8 +18362,19 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
           }
           return;
         }
+        const previewBtn = e.target.closest('[data-preview-gemini-action]');
+        if (previewBtn) {
+          e.stopPropagation();
+          openBrineActionPreviewModal(Number(previewBtn.dataset.previewGeminiAction));
+          return;
+        }
         const applyBtn = e.target.closest('[data-apply-gemini-action]');
         if (applyBtn) {
+          e.stopPropagation();
+          applyBrineActionByMsgIdx(Number(applyBtn.dataset.applyGeminiAction));
+          return;
+        }
+        if (false) {
           const msg = geminiHistory[Number(applyBtn.dataset.applyGeminiAction)];
           if (msg && msg.action && !msg.actionApplied) {
             if (msg.action.type === 'theory_edit' && Array.isArray(msg.action.ops) && msg.action.ops.some(o => o && o.action === 'remove')) {
@@ -18194,7 +18406,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
             if (res) {
               msg.actionApplied = true;
               renderGeminiMessages();
-              showToast(res.kind === 'theory_comment' ? `Brine đã đánh dấu ${res.count || ''} chỗ (Màu 3)` : res.kind === 'theory_edit' ? 'Brine đã chỉnh sửa bài (gắn ★ mục mới)' : res.kind === 'surgery_chips' ? 'Brine đã cập nhật Chip ca mổ' : res.kind === 'scale' ? 'Brine đã cập nhật Thang điểm' : `Brine đã thêm vào ${res.kind === 'theory' ? 'Lý thuyết' : 'Sổ tay'}`);
+              showToast(res.kind === 'theory_comment' ? `Brine đã đánh dấu ${res.count || ''} chỗ` : res.kind === 'theory_edit' ? 'Brine đã chỉnh sửa bài (gắn ★ mục mới)' : res.kind === 'surgery_chips' ? 'Brine đã cập nhật Chip ca mổ' : res.kind === 'scale' ? 'Brine đã cập nhật Thang điểm' : `Brine đã thêm vào ${res.kind === 'theory' ? 'Lý thuyết' : 'Sổ tay'}`);
             }
           }
           return;
@@ -20477,12 +20689,13 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
 
       document.getElementById('theoryDetailBody')?.addEventListener('contextmenu', (e) => {
         if (!theoryCmModeOpen || _cmAllowNativeMenu) return;
+        e.preventDefault();
+        e.stopPropagation();
         const r = getActiveCmRange();
         if (r && !r.collapsed) {
-          e.preventDefault();
           positionCmFloatBar(r);
         }
-      });
+      }, true);
 
       let _cmSelTimer = null;
       document.addEventListener('selectionchange', () => {
@@ -20539,6 +20752,8 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
           theoryCmActiveTool = '';
           hideCmFloatBar();
         }
+        document.getElementById('theoryDetailModal')?.classList.toggle('th-cm-mode-on', !!(theoryCommentsVisible && theoryCmModeOpen));
+        document.getElementById('theoryDetailModal')?.classList.toggle('th-cm-native-menu', !!_cmAllowNativeMenu);
         if (modeBtn) {
           modeBtn.classList.toggle('hidden', !theoryCommentsVisible);
           if (theoryCmModeOpen) {
@@ -20945,6 +21160,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
             if (txt) window.open('https://www.google.com/search?q=' + encodeURIComponent(txt), '_blank', 'noopener');
           } else if (act === 'native') {
             _cmAllowNativeMenu = true;
+            document.getElementById('theoryDetailModal')?.classList.add('th-cm-native-menu');
             hideCmFloatBar();
             if (typeof showToast === 'function') {
               showToast('Đã tắt popup comment tạm thời — nhấn giữ hoặc chuột phải để mở menu máy');
