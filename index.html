@@ -18709,15 +18709,25 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
         if (directJson) return directJson;
 
         // 2) Structured /brine Markdown / Google Doc (zero-API offline parse)
-        const lines = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+        const normRaw = raw
+          .replace(/\r\n/g, '\n').replace(/\r/g, '\n')
+          .replace(/\\([\[\]<>|])/g, '$1')
+          .replace(/<p[^>]*align=["']?center["']?[^>]*>([\s\S]*?)<\/p>/gi, '\nTên bảng: $1\n');
+        const lines = normRaw.split('\n');
         const meta = {};
         let bodyStart = 0;
-        for (let i = 0; i < Math.min(lines.length, 20); i++) {
+        let lastMetaKey = '';
+        for (let i = 0; i < Math.min(lines.length, 24); i++) {
           const ln = lines[i].trim();
           if (!ln) { if (Object.keys(meta).length) { bodyStart = i + 1; break; } continue; }
           const m = ln.match(/^(?:[-*]\s*)?(?:\*\*)?(Loại|Chuyên khoa|Nguồn|Nhóm|Tiêu đề|Tóm tắt|Thẻ|Tag|Tags|Chế độ|Tên viết tắt|Mô tả|Công thức|Đơn vị)(?:\*\*)?\s*:\s*(.*)$/i);
           if (m) {
-            meta[m[1].toLowerCase()] = m[2].replace(/^\*\*|\*\*$/g, '').trim();
+            lastMetaKey = m[1].toLowerCase();
+            meta[lastMetaKey] = m[2].replace(/^\*\*|\*\*$/g, '').trim();
+            bodyStart = i + 1;
+          } else if (lastMetaKey === 'tóm tắt' && !/^(?:#|>|\||[-*•]\s|\d+[.)]\s|---)/.test(ln)) {
+            meta['tóm tắt'] = (meta['tóm tắt'] ? meta['tóm tắt'] + '\n' : '') + ln;
+            lastMetaKey = '';
             bodyStart = i + 1;
           } else if (ln.startsWith('#') || Object.keys(meta).length) {
             break;
@@ -18760,7 +18770,7 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
         let i = bodyStart;
         const bodyLines = lines;
         const isTableLine = (l) => /^\s*\|.*\|\s*$/.test(l);
-        const isTableSep = (l) => /^\s*\|?(?:\s*:?-{2,}:?\s*\|)+\s*:?-{2,}:?\s*\|?\s*$/.test(l);
+        const isTableSep = (l) => /^\s*\|?(?:\s*:?-{1,}:?\s*\|)+\s*:?-{1,}:?\s*\|?\s*$/.test(l);
 
         while (i < bodyLines.length) {
           const rawLn = bodyLines[i];
@@ -18795,6 +18805,9 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
               }
               i++;
             }
+            while (tblLines.length > 1 && tblLines[0].every(c => !String(c || '').trim())) {
+              tblLines.shift();
+            }
             if (tblLines.length >= 1) {
               const blk = { type: 'table', headerRows: [0], headerCols: [0], rows: tblLines };
               if (pendingTableCaption) blk.caption = pendingTableCaption;
@@ -18805,7 +18818,7 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
           }
 
           // Markdown image: ![Tên hình](url)
-          const imgM = ln.match(/^!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)$/);
+          const imgM = ln.match(/^!\[([^\]]*)\]\(((?:https?:\/\/|drive:)[^)\s]+)\)$/i);
           if (imgM) {
             blocks.push({ type: 'image', src: imgM[2].trim(), caption: imgM[1].replace(/\\n/g, '\n').trim() });
             pendingTableCaption = '';
@@ -18839,7 +18852,7 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
           // Bullet list (max 2 levels)
           const bM = rawLn.match(/^(\s*)(?:[-*•◦])\s+(.+)$/);
           if (bM) {
-            const lvl = bM[1].replace(/\t/g, '  ').length >= 2 ? 1 : 0;
+            const lvl = bM[1].replace(/\t/g, '    ').length >= 4 ? 1 : 0;
             const bTxt = bM[2].trim();
             blocks.push({ type: 'bullet', level: lvl, html: _brineMdInlineToHtml(bTxt), text: bTxt.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*([^*]+)\*/g, '$1') });
             pendingTableCaption = '';
@@ -18849,7 +18862,7 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
           // Numbered list (max 2 levels)
           const nM = rawLn.match(/^(\s*)(?:\d+|[a-zA-Z])[.)]\s+(.+)$/);
           if (nM) {
-            const lvl = nM[1].replace(/\t/g, '  ').length >= 2 ? 1 : 0;
+            const lvl = nM[1].replace(/\t/g, '    ').length >= 4 ? 1 : 0;
             const nTxt = nM[2].trim();
             blocks.push({ type: 'numbered', level: lvl, html: _brineMdInlineToHtml(nTxt), text: nTxt.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*([^*]+)\*/g, '$1') });
             pendingTableCaption = '';
@@ -19183,9 +19196,14 @@ ${cleaned}`;
       async function fetchDriveBrineFileText(file, token) {
         if (!file || !file.id) return '';
         if (file.mimeType === 'application/vnd.google-apps.document') {
-          const r = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}/export?mimeType=text/plain`, {
+          let r = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}/export?mimeType=text%2Fmarkdown`, {
             headers: { Authorization: `Bearer ${token}` }
           });
+          if (!r.ok) {
+            r = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}/export?mimeType=text/plain`, {
+              headers: { Authorization: `Bearer ${token}` }
+            });
+          }
           if (!r.ok) throw new Error(`Không đọc được Google Doc "${file.name}"`);
           return await r.text();
         }
