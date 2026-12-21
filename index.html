@@ -580,6 +580,10 @@
     /* Header row/col colors handled dynamically per-cell by buildTheoryTableHtml */
     .theory-article-body figure.th-image {
       margin: 0.5rem 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
     }
     .theory-article-body figure.th-image img {
       max-width: 100%;
@@ -588,11 +592,34 @@
       border: 1px solid rgba(44, 49, 40, 0.1);
       cursor: zoom-in;
       display: block;
+      margin: 0 auto;
     }
     .theory-article-body figure.th-image figcaption {
       font-size: 12px;
       color: var(--app-muted, #8A8D84);
-      margin-top: 0.3rem;
+      margin-top: 0.35rem;
+      text-align: center;
+      width: 100%;
+      line-height: 1.45;
+    }
+    .theory-article-body figure.th-image figcaption .th-fig-title {
+      display: block;
+      font-weight: 600;
+      color: var(--theory-body-color, var(--app-text, #2C3128));
+    }
+    .theory-article-body figure.th-image figcaption .th-fig-note {
+      display: block;
+      font-weight: 400;
+      color: var(--app-muted, #8A8D84);
+      white-space: pre-line;
+    }
+    .theory-article-body .th-table-caption {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--theory-body-color, var(--app-text, #2C3128));
+      text-align: center;
+      margin: 0.5rem 0 0.25rem;
+      line-height: 1.4;
     }
     .theory-article-body hr.th-divider {
       border: 0;
@@ -1404,6 +1431,11 @@
     html.app-night #theoryEditorOverlay.is-note-popup {
       background-color: rgba(0, 0, 0, 0.55) !important;
     }
+
+    /* Hide clear-comment wrapper when its button is hidden so center group spacing is uniform */
+    #theoryDetailHeader .relative:has(> #theoryCmClearBtn.hidden) {
+      display: none !important;
+    }
     #theoryEditorOverlay:not(.is-note-popup) > header {
       background-color: var(--app-bg, #FAF5E8) !important;
     }
@@ -1606,7 +1638,7 @@
             html.app-night [class~="bg-black/50"],
             html.app-night [class~="bg-black/45"],
             html.app-night #geminiBackdrop {
-              background-color: color-mix(in srgb, var(--app-c4) 15%, transparent) !important;
+              background-color: rgba(0, 0, 0, 0.55) !important;
               backdrop-filter: blur(6px) !important;
               -webkit-backdrop-filter: blur(6px) !important;
             }
@@ -1699,7 +1731,7 @@
             .fixed.z-50[class~="bg-[#FAF5E8]"] {
               background-color: var(--app-surface) !important;
             }
-            #geminiScrollArea, #geminiHistoryView, #geminiChatMessages { background-color: var(--app-soft) !important; overscroll-behavior: contain; }
+            #geminiScrollArea, #geminiHistoryView, #geminiChatMessages { background-color: var(--app-surface) !important; overscroll-behavior: contain; }
             #geminiPromptInput { background-color: var(--app-c1) !important; color: var(--app-c1-on) !important; }
             #geminiPromptInput::placeholder { color: color-mix(in srgb, var(--app-c1-on) 70%, transparent) !important; }
             #geminiSendBtn { background-color: var(--app-c4) !important; color: var(--app-c1) !important; }
@@ -1883,8 +1915,9 @@
               color: var(--app-c2-on) !important;
               border-color: var(--app-c2) !important;
             }
-            #geminiModal, #geminiModal #geminiScrollArea, #geminiModal #geminiHistoryView, #geminiModal #geminiChatMessages, #geminiModal #geminiScrollToBottomBtn { background-color: var(--app-bg) !important; color: var(--app-text) !important; }
-            #geminiModal #geminiChatMessages .brine-reply-bubble { background-color: var(--app-surface) !important; color: var(--app-text) !important; }
+            #geminiModal, #geminiModal #geminiScrollArea, #geminiModal #geminiHistoryView, #geminiModal #geminiChatMessages { background-color: var(--app-surface) !important; color: var(--app-text) !important; }
+            #geminiModal #geminiScrollToBottomBtn { background-color: var(--app-bg) !important; color: var(--app-text) !important; }
+            #geminiModal #geminiChatMessages .brine-reply-bubble { background-color: transparent !important; border: 0 !important; box-shadow: none !important; padding: 2px 0 !important; border-radius: 0 !important; color: var(--app-text) !important; max-width: 100% !important; }
             #geminiModal #geminiChatMessages [data-brine-suggestion] { background-color: transparent !important; box-shadow: none !important; color: var(--app-text) !important; }
 
             /* Scale Conclusion Banner & Reference Table: Page BG (--app-bg) + Readable 6-Level Severity (Light -> Severe) */
@@ -4336,14 +4369,14 @@ Luôn loại trừ nguyên nhân ngoại khoa cần mổ cấp cứu (máu tụ 
             <span id="theoryDetailDomainBadge">Sọ não</span>
             <span id="theoryDetailCatBadge">Sinh lý</span>
           </div>
-          <!-- Left: Back button (color 2) -->
+          <!-- Left: Back button (color 1) -->
           <div class="flex items-center justify-start">
             <button id="theoryDetailBackBtn" type="button" class="th-cm-bar-btn shrink-0" style="background-color: var(--app-c1, #0066CC) !important; color: var(--app-c1-on, #FFFFFF) !important;" title="Trở về">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" style="display:block; transform: translateX(-0.75px);"><path d="m15 18-6-6 6-6"></path></svg>
             </button>
           </div>
-          <!-- Center: Clear Comments (Comment mode only) + Edit (dev-only) + Comment Mode + Eye + Brine Eye + Undo/Redo -->
-          <div class="flex items-center justify-center gap-1">
+          <!-- Center: Grouped action buttons with even spacing -->
+          <div class="flex items-center justify-center gap-1.5">
             <button id="theoryDetailThemeToggleBtn" type="button" class="th-cm-bar-btn shrink-0" style="background-color: var(--app-surface, #FFFFFF) !important; color: var(--theory-body-color, #2C3128);" title="Đang bật Chế độ tối (nhấn để đổi)" aria-label="Đổi chế độ Sáng / Tối">
               <svg id="theoryDetailThemeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
             </button>
@@ -5038,8 +5071,8 @@ Dòng 2: Phụ đề tóm tắt ngắn gọn..." class="w-full bg-transparent bo
   </div>
 
   <div id="vpBottomProbe" class="fixed bottom-0 left-0 w-0 h-0 pointer-events-none" aria-hidden="true"></div>
-  <div id="geminiBackdrop" class="fixed inset-0 z-[49] bg-black/55 backdrop-blur-sm hidden"></div>
-  <div id="geminiModal" class="fixed bottom-3 sm:bottom-5 right-3 sm:right-6 z-[54] w-[calc(100vw-1.5rem)] sm:w-[400px] h-auto max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2.5rem)] bg-white rounded-[28px] flex flex-col overflow-hidden shadow-2xl hidden" style="min-height: 448px;">
+  <div id="geminiBackdrop" class="fixed inset-0 z-[56] bg-black/55 backdrop-blur-sm hidden"></div>
+  <div id="geminiModal" class="fixed bottom-3 sm:bottom-5 right-3 sm:right-6 z-[57] w-[calc(100vw-1.5rem)] sm:w-[400px] h-auto max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2.5rem)] bg-white rounded-[28px] flex flex-col overflow-hidden shadow-2xl hidden" style="min-height: 448px;">
     <!-- Compact Top Header (pinned at top, never scrolls away) -->
     <div class="relative w-full min-w-0 px-3.5 py-2 flex items-center justify-between gap-2 text-white bg-[#F39B53] shrink-0">
       <div class="flex items-center gap-2 min-w-0">
@@ -5114,14 +5147,13 @@ Dòng 2: Phụ đề tóm tắt ngắn gọn..." class="w-full bg-transparent bo
 
       <!-- Chat Messages (Warm Vanilla Cream background) -->
       <div id="geminiChatMessages" class="flex-1 p-3.5 space-y-3 bg-white" style="padding-bottom: 76px;">
-            <div class="flex items-start gap-2">
-              <span class="brine-avatar-bg w-7 h-7 rounded-full inline-flex items-center justify-center p-1 shrink-0 mt-0.5"><img src="data:image/png;base64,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" alt="Brine" class="w-full h-full object-contain"></span>
-              <div class="brine-reply-bubble rounded-[26px] border border-[#2C3128]/10 px-4 py-3 text-[15px] leading-relaxed text-[#2C3128] shadow-sm">
+            <div class="flex items-start">
+              <div class="brine-reply-bubble w-full py-1 text-[15px] leading-relaxed text-[#2C3128]">
                 Xin chào! Mình là <strong>Brine</strong>. Bạn cần hỏi kiến thức, xử lý dữ liệu trong app hay thêm bài Lý thuyết / Ghi chú mới?
               </div>
             </div>
             
-          <div class="pl-9 flex flex-wrap gap-1.5 pt-1">
+          <div class="flex flex-wrap gap-1.5 pt-1">
             
               <button type="button" data-brine-suggestion="Soạn 1 bài Lý thuyết Ngoại Thần Kinh mới" class="smart-pill px-3 py-1.5 rounded-full bg-[#F3F2EE] hover:bg-[#E8E6E0] text-[#2C3128] text-[11px] font-medium text-left shadow-sm transition-colors">
                 Soạn 1 bài Lý thuyết Ngoại Thần Kinh mới
@@ -11567,10 +11599,19 @@ Dòng 2: Phụ đề tóm tắt ngắn gọn..." class="w-full bg-transparent bo
           } else if (b.type === 'quote') {
             parts.push(`<blockquote data-th-bidx="${i}" class="th-quote${clrCls}" style="border-left:4px solid var(--app-c2,#8FD01A) !important;border-left-color:var(--app-c2,#8FD01A) !important;background-color:color-mix(in srgb,var(--app-c2,#8FD01A) 14%,transparent) !important;border-radius:0 12px 12px 0 !important;padding:10px 14px !important;font-style:italic;${st}">${renderTheoryBoxContentHtml(b)}</blockquote>`);
           } else if (b.type === 'table') {
-            parts.push(buildTheoryTableHtml(b, i, false));
+            const tblCap = (b.caption || '').trim();
+            parts.push(`${tblCap ? `<div class="th-table-caption">${escapeHtml(tblCap)}</div>` : ''}${buildTheoryTableHtml(b, i, false)}`);
           } else if (b.type === 'image') {
             if (b.src) {
-              parts.push(`<figure class="th-image"><img style="border-radius:14px !important;overflow:hidden !important;max-width:100%;" src="${escapeHtml(b.src)}" alt="${escapeHtml(b.caption || 'Hình minh họa')}" data-th-zoom-src="${escapeHtml(b.src)}" data-th-zoom-cap="${escapeHtml(b.caption || '')}">${b.caption ? `<figcaption>${escapeHtml(b.caption)}</figcaption>` : ''}</figure>`);
+              const rawImgCap = (b.caption || '').trim();
+              let figCapHtml = '';
+              if (rawImgCap) {
+                const capLines = rawImgCap.split(/\r?\n/);
+                const figTitle = (capLines[0] || '').trim();
+                const figNote = capLines.slice(1).join('\n').trim();
+                figCapHtml = `<figcaption>${figTitle ? `<span class="th-fig-title">${escapeHtml(figTitle)}</span>` : ''}${figNote ? `<span class="th-fig-note">${escapeHtml(figNote)}</span>` : ''}</figcaption>`;
+              }
+              parts.push(`<figure class="th-image"><img style="border-radius:14px !important;overflow:hidden !important;max-width:100%;" src="${escapeHtml(b.src)}" alt="${escapeHtml(rawImgCap || 'Hình minh họa')}" data-th-zoom-src="${escapeHtml(b.src)}" data-th-zoom-cap="${escapeHtml(rawImgCap)}">${figCapHtml}</figure>`);
             }
           } else if (b.type === 'divider') {
             parts.push(`<hr class="th-divider" style="border:0 !important;border-top:1.5px solid color-mix(in srgb,var(--theory-body-color,#2C3128) 28%,transparent) !important;margin:12px 0 !important;display:block !important;">`);
@@ -11975,6 +12016,7 @@ Dòng 2: Phụ đề tóm tắt ngắn gọn..." class="w-full bg-transparent bo
             const hR = hRows.includes(selR);
             const hC = hCols.includes(selC);
             inner = `<div class="my-1.5 space-y-1.5">
+              <input type="text" data-th-field="caption" data-th-idx="${idx}" value="${escapeHtml(b.caption || '')}" placeholder="Tên bảng..." class="w-full h-[26px] px-2 bg-transparent border-0 text-xs font-semibold text-center focus:outline-none" style="background:transparent !important;border:0 !important;">
               ${buildTheoryTableHtml(b, idx, true)}
               <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
                 <button type="button" data-th-tbl="toggleHeaderRow:${idx}" class="h-[24px] px-2.5 rounded-full border text-[11px] font-medium" style="${hR ? 'background:var(--app-c1);color:var(--app-c1-on,#fff);border-color:var(--app-c1);' : 'border-color:rgba(128,128,128,0.3);'}">Hàng TĐ</button>
@@ -11989,12 +12031,12 @@ Dòng 2: Phụ đề tóm tắt ngắn gọn..." class="w-full bg-transparent bo
               </div>
             </div>`;
           } else if (b.type === 'image') {
-            inner = `<div class="my-1.5 space-y-1.5">
-              ${b.src ? `<img src="${escapeHtml(b.src)}" alt="" class="max-h-72 border border-black/10" style="border-radius:14px !important;overflow:hidden !important;">` : '<div class="text-xs text-[#8A8D84] italic py-2">Chưa chọn ảnh</div>'}
-              <div class="flex flex-wrap items-center gap-2">
+            inner = `<div class="my-1.5 space-y-1.5 flex flex-col items-center">
+              ${b.src ? `<img src="${escapeHtml(b.src)}" alt="" class="max-h-72 border border-black/10 mx-auto" style="border-radius:14px !important;overflow:hidden !important;">` : '<div class="text-xs text-[#8A8D84] italic py-2 text-center">Chưa chọn ảnh</div>'}
+              <textarea rows="1" data-th-field="caption" data-th-idx="${idx}" placeholder="Tên hình (nhấn Enter để thêm chú thích)..." class="w-full max-w-full px-2 py-0.5 bg-transparent border-0 text-xs text-center leading-snug resize-none overflow-hidden focus:outline-none" style="background:transparent !important;border:0 !important;">${escapeHtml(b.caption || '')}</textarea>
+              <div class="flex flex-wrap items-center justify-center gap-2">
                 <button type="button" data-th-pick-img="${idx}" class="h-[26px] px-3 rounded-full border border-black/15 hover:bg-black/5 text-xs font-medium">${b.src ? 'Đổi ảnh' : 'Chọn ảnh'}</button>
                 ${b.src ? `<button type="button" data-th-crop-img="${idx}" class="h-[26px] px-3 rounded-full border border-black/15 hover:bg-black/5 text-xs font-medium">Cắt ảnh</button>` : ''}
-                <input type="text" data-th-field="caption" data-th-idx="${idx}" value="${escapeHtml(b.caption || '')}" placeholder="Chú thích ảnh..." class="flex-1 min-w-[140px] h-[26px] px-2 bg-transparent border-0 text-xs focus:outline-none" style="background:transparent !important;border:0 !important;">
               </div>
             </div>`;
           } else if (b.type === 'divider') {
@@ -15239,6 +15281,7 @@ Dòng 2: Phụ đề tóm tắt ngắn gọn..." class="w-full bg-transparent bo
         }
         const fld = e.target.closest('[data-th-field]');
         if (fld) {
+          if (fld.tagName === 'TEXTAREA' && typeof autoResizeTheoryTA === 'function') autoResizeTheoryTA(fld);
           saveCurrentTheoryCeBlock(fld);
           const rawTxt = fld.isContentEditable ? (fld.innerText || '') : (fld.value || '');
           if (fld.dataset.thField === 'text' && rawTxt.trim() === '/') {
@@ -18830,7 +18873,7 @@ ${cleaned}`;
       function renderSuggestionChips(list) {
         if (!Array.isArray(list) || list.length === 0) return '';
         return `
-          <div class="pl-9 flex flex-wrap gap-1.5 pt-1">
+          <div class="flex flex-wrap gap-1.5 pt-1">
             ${list.slice(0, 3).map(s => `
               <button type="button" data-brine-suggestion="${escapeHtml(s)}" class="smart-pill px-3 py-1.5 rounded-full bg-[#F3F2EE] hover:bg-[#E8E6E0] text-[#2C3128] text-[11px] font-medium text-left shadow-sm transition-colors">
                 ${escapeHtml(s)}
@@ -18876,9 +18919,8 @@ ${cleaned}`;
         if (!box) return;
         if (geminiHistory.length === 0) {
           box.innerHTML = `
-            <div class="flex items-start gap-2">
-              <span class="brine-avatar-bg w-7 h-7 rounded-full inline-flex items-center justify-center p-1 shrink-0 mt-0.5"><img src="${BRINE_AVATAR_SRC}" alt="Brine" class="w-full h-full object-contain" /></span>
-              <div class="brine-reply-bubble rounded-[26px] border border-[#2C3128]/10 px-4 py-3 text-[15px] leading-relaxed text-[#2C3128] shadow-sm">
+            <div class="flex items-start">
+              <div class="brine-reply-bubble w-full py-1 text-[15px] leading-relaxed text-[#2C3128]">
                 Xin chào! Mình là <strong>Brine</strong>. Bạn cần hỏi kiến thức, xử lý dữ liệu trong app hay thêm bài Lý thuyết / Ghi chú mới?
               </div>
             </div>
@@ -18962,9 +19004,8 @@ ${cleaned}`;
           const showSuggestions = !geminiBusy && idx === lastIdx && Array.isArray(msg.suggestions) && msg.suggestions.length > 0;
           const isStreamingThis = !!msg.streaming && idx === lastIdx;
           return `
-            <div class="flex items-start gap-2">
-              <span class="brine-avatar-bg w-7 h-7 rounded-full inline-flex items-center justify-center p-1 shrink-0 mt-0.5"><img src="${BRINE_AVATAR_SRC}" alt="Brine" class="w-full h-full object-contain" /></span>
-              <div data-msg-idx="${idx}" data-msg-role="model" class="brine-reply-bubble max-w-[85%] rounded-[26px] border border-[#2C3128]/10 px-4 py-3 text-[15px] text-[#2C3128] shadow-sm space-y-1.5 select-none cursor-pointer" style="-webkit-touch-callout: none; touch-action: pan-y;">
+            <div class="flex items-start">
+              <div data-msg-idx="${idx}" data-msg-role="model" class="brine-reply-bubble w-full py-1 text-[15px] text-[#2C3128] space-y-1.5 select-none cursor-pointer" style="-webkit-touch-callout: none; touch-action: pan-y;">
                 <div ${isStreamingThis ? 'id="brineStreamingText" ' : ''}class="leading-relaxed">${formatGeminiText(msg.displayText)}</div>
                 ${actionHtml}
               </div>
@@ -18975,9 +19016,8 @@ ${cleaned}`;
         const hasStreamingBubble = geminiHistory.length > 0 && !!geminiHistory[lastIdx].streaming;
         if (geminiBusy && !hasStreamingBubble) {
           box.innerHTML += `
-            <div class="flex items-start gap-2">
-              <span class="brine-avatar-bg w-7 h-7 rounded-full inline-flex items-center justify-center p-1 shrink-0 mt-0.5"><img src="${BRINE_AVATAR_SRC}" alt="Brine" class="w-full h-full object-contain" /></span>
-              <div class="rounded-full bg-[#FAF5E8] border border-[#2C3128]/10 px-4 py-2 text-sm text-[#8A8D84] inline-flex items-center gap-2 shadow-sm">
+            <div class="flex items-start">
+              <div class="py-1 text-sm text-[#8A8D84] inline-flex items-center gap-2">
                 <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin text-blue-600"></i> Brine đang trả lời...
               </div>
             </div>
@@ -20699,7 +20739,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
             html.app-night [class~="bg-black/50"],
             html.app-night [class~="bg-black/45"],
             html.app-night #geminiBackdrop {
-              background-color: color-mix(in srgb, var(--app-c4) 15%, transparent) !important;
+              background-color: rgba(0, 0, 0, 0.55) !important;
               backdrop-filter: blur(6px) !important;
               -webkit-backdrop-filter: blur(6px) !important;
             }
@@ -20792,7 +20832,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
             .fixed.z-50[class~="bg-[#FAF5E8]"] {
               background-color: var(--app-surface) !important;
             }
-            #geminiScrollArea, #geminiHistoryView, #geminiChatMessages { background-color: var(--app-soft) !important; overscroll-behavior: contain; }
+            #geminiScrollArea, #geminiHistoryView, #geminiChatMessages { background-color: var(--app-surface) !important; overscroll-behavior: contain; }
             #geminiPromptInput { background-color: var(--app-c1) !important; color: var(--app-c1-on) !important; }
             #geminiPromptInput::placeholder { color: color-mix(in srgb, var(--app-c1-on) 70%, transparent) !important; }
             #geminiSendBtn { background-color: var(--app-c4) !important; color: var(--app-c1) !important; }
@@ -20976,8 +21016,9 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
               color: var(--app-c2-on) !important;
               border-color: var(--app-c2) !important;
             }
-            #geminiModal, #geminiModal #geminiScrollArea, #geminiModal #geminiHistoryView, #geminiModal #geminiChatMessages, #geminiModal #geminiScrollToBottomBtn { background-color: var(--app-bg) !important; color: var(--app-text) !important; }
-            #geminiModal #geminiChatMessages .brine-reply-bubble { background-color: var(--app-surface) !important; color: var(--app-text) !important; }
+            #geminiModal, #geminiModal #geminiScrollArea, #geminiModal #geminiHistoryView, #geminiModal #geminiChatMessages { background-color: var(--app-surface) !important; color: var(--app-text) !important; }
+            #geminiModal #geminiScrollToBottomBtn { background-color: var(--app-bg) !important; color: var(--app-text) !important; }
+            #geminiModal #geminiChatMessages .brine-reply-bubble { background-color: transparent !important; border: 0 !important; box-shadow: none !important; padding: 2px 0 !important; border-radius: 0 !important; color: var(--app-text) !important; max-width: 100% !important; }
             #geminiModal #geminiChatMessages [data-brine-suggestion] { background-color: transparent !important; box-shadow: none !important; color: var(--app-text) !important; }
 
             /* Scale Conclusion Banner & Reference Table: Page BG (--app-bg) + Readable 6-Level Severity (Light -> Severe) */
@@ -21013,6 +21054,8 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
             #theoryEditorOverlay #theoryEditorPage textarea#theoryEditorSummary:focus,
             #theoryEditorOverlay #theoryEditorPage input[data-th-field="caption"],
             #theoryEditorOverlay #theoryEditorPage input[data-th-field="caption"]:focus,
+            #theoryEditorOverlay #theoryEditorPage textarea[data-th-field="caption"],
+            #theoryEditorOverlay #theoryEditorPage textarea[data-th-field="caption"]:focus,
             #theoryEditorOverlay #theoryEditorBlocksContainer .th-ce,
             #theoryEditorOverlay #theoryEditorBlocksContainer .th-ce:focus,
             #theoryEditorOverlay #theoryEditorBlocksContainer table.th-table input,
@@ -21034,8 +21077,9 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
               color: var(--theory-body-color, var(--app-c5)) !important;
               font-weight: 400 !important;
             }
-            #theoryEditorOverlay #theoryEditorPage input[data-th-field="caption"] {
-              color: var(--app-muted, #8A8D84) !important;
+            #theoryEditorOverlay #theoryEditorPage input[data-th-field="caption"],
+            #theoryEditorOverlay #theoryEditorPage textarea[data-th-field="caption"] {
+              color: var(--theory-body-color, var(--app-text, #2C3128)) !important;
             }
             #theoryEditorBlocksContainer .th-clr-c1,
             .theory-article-body .th-clr-c1 { color: var(--app-c1) !important; }
