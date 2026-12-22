@@ -845,27 +845,41 @@
       }
       .theory-article-body .th-table-wrap {
         overflow-x: visible !important;
-        clear: both;
       }
       .theory-article-body .th-table-wrap table.th-table {
         width: 100% !important;
       }
       .theory-article-body h1.th-h1,
-      .theory-article-body h2.th-h2,
-      .theory-article-body h3.th-h3,
-      .theory-article-body hr.th-divider,
+      .theory-article-body hr.th-divider {
+        clear: both;
+      }
+      .theory-article-body .th-force-clear {
+        clear: both !important;
+      }
       .theory-article-body .th-table-block,
       .theory-article-body .th-callout,
       .theory-article-body blockquote.th-quote,
       .theory-article-body details.th-toggle {
         clear: both;
       }
+      .theory-article-body .th-beside-float {
+        clear: none !important;
+        display: flow-root !important;
+      }
       .theory-article-body figure.th-img-float-right {
         float: right;
-        width: min(40%, 330px);
-        max-width: 330px;
+        width: min(40%, 340px);
+        max-width: 340px;
         margin: 4px 0 12px 20px !important;
         clear: right;
+      }
+      .theory-article-body figure.th-img-float-right.th-img-float-wide {
+        width: min(56%, 520px);
+        max-width: 520px;
+      }
+      .theory-article-body figure.th-img-float-right.th-img-float-narrow {
+        width: min(40%, 340px);
+        max-width: 340px;
       }
       .theory-article-body figure.th-img-float-right img {
         width: 100% !important;
@@ -11912,7 +11926,7 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
           saveTheoryList();
         }
         function applyTheoryTwoColSections() {
-          // Idempotent reset: unwrap any legacy .th-h1-twocol grid wrappers and clear previous float classes
+          // Idempotent reset: unwrap any legacy .th-h1-twocol grid wrappers and clear previous float/clear helper classes
           bodyEl.querySelectorAll('.th-h1-twocol').forEach(wrap => {
             const p = wrap.parentNode;
             if (!p) return;
@@ -11922,16 +11936,22 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
             if (mediaCol) Array.from(mediaCol.children).forEach(ch => p.insertBefore(ch, wrap));
             wrap.remove();
           });
-          bodyEl.querySelectorAll('figure.th-img-float-right').forEach(f => f.classList.remove('th-img-float-right'));
+          bodyEl.querySelectorAll('figure.th-img-float-right').forEach(f => {
+            f.classList.remove('th-img-float-right', 'th-img-float-wide', 'th-img-float-narrow');
+          });
+          bodyEl.querySelectorAll('.th-beside-float, .th-force-clear').forEach(el => {
+            el.classList.remove('th-beside-float', 'th-force-clear');
+          });
           if (window.innerWidth < 768) return;
 
           const allChildren = Array.from(bodyEl.children);
           if (allChildren.length === 0) return;
 
-          const isBoundary = (n) => {
-            if (!n || !n.tagName) return false;
-            const t = n.tagName;
-            if (t === 'H1' || t === 'H2' || t === 'H3' || t === 'HR' || t === 'TABLE' || t === 'DETAILS' || t === 'BLOCKQUOTE') return true;
+          const isHeading = (n) => n && (n.tagName === 'H1' || n.tagName === 'H2' || n.tagName === 'H3');
+          const isHardStop = (n) => n && (n.tagName === 'H1' || n.tagName === 'HR');
+          const isBoxOrTable = (n) => {
+            if (!n) return false;
+            if (n.tagName === 'TABLE' || n.tagName === 'DETAILS' || n.tagName === 'BLOCKQUOTE') return true;
             if (!n.classList) return false;
             return n.classList.contains('th-table-block')
               || n.classList.contains('th-table-wrap')
@@ -11940,41 +11960,84 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
               || n.classList.contains('th-toggle')
               || n.classList.contains('th-toggle-box');
           };
-          const isWrapFig = (n) => {
+          const isLoadedFig = (n) => {
             if (!n || n.tagName !== 'FIGURE') return false;
             const img = n.querySelector('img');
-            return img && img.complete && img.naturalWidth > 0 && img.style.display !== 'none'
-              && img.naturalHeight >= img.naturalWidth * 0.72;
+            return img && img.complete && img.naturalWidth > 0 && img.style.display !== 'none';
           };
 
-          // Group contiguous non-boundary blocks (text/lists/figures) within the same section.
-          // Headings always stay full-width ABOVE any floated image; tables/callouts/quotes/toggles stay full-width with clear:both.
-          let i = 0;
-          while (i < allChildren.length) {
-            if (isBoundary(allChildren[i])) { i++; continue; }
-            const segStart = i;
-            while (i < allChildren.length && !isBoundary(allChildren[i])) i++;
-            const segEnd = i - 1;
+          // For each loaded figure, anchor it to its OWN enclosing heading (H1/H2/H3), never merging all images in an H1.
+          // Measure content until next H1/HR (or next heading that starts its own figure section).
+          // Tables/boxes with height <= 120% of image height stay in the left column (.th-beside-float); taller ones clear below.
+          // If total content height >= image height: content gets wider column (.th-img-float-narrow).
+          // If total content height < image height: image gets wider column (.th-img-float-wide).
+          const usedFig = new Set();
+          for (let i = 0; i < allChildren.length; i++) {
+            const node = allChildren[i];
+            if (usedFig.has(i) || !isLoadedFig(node)) continue;
 
-            const segNodes = allChildren.slice(segStart, segEnd + 1);
-            const figs = segNodes.filter(isWrapFig);
-            if (figs.length === 0) continue;
+            // Find nearest enclosing heading (H1/H2/H3) above this figure
+            let headingIdx = -1;
+            for (let k = i - 1; k >= 0; k--) {
+              if (isHeading(allChildren[k])) { headingIdx = k; break; }
+              if (allChildren[k].tagName === 'HR') break;
+            }
+            const anchorIdx = headingIdx >= 0 ? headingIdx + 1 : i;
+            if (anchorIdx >= allChildren.length) continue;
 
-            const textNodes = segNodes.filter(n => n.tagName !== 'FIGURE');
-            if (textNodes.length === 0) continue;
+            // Collect range from anchorIdx until next H1, HR, or another loaded figure's heading
+            let endIdx = allChildren.length - 1;
+            for (let k = anchorIdx; k < allChildren.length; k++) {
+              if (k > i && isHardStop(allChildren[k])) { endIdx = k - 1; break; }
+              if (k > anchorIdx && isHeading(allChildren[k])) {
+                // If this next heading itself has a figure before the next heading, stop here so each heading manages its own float
+                let nextHasFig = false;
+                for (let m = k + 1; m < allChildren.length; m++) {
+                  if (isHeading(allChildren[m]) || isHardStop(allChildren[m])) break;
+                  if (isLoadedFig(allChildren[m])) { nextHasFig = true; break; }
+                }
+                if (nextHasFig) {
+                  allChildren[k].classList.add('th-force-clear');
+                  endIdx = k - 1;
+                  break;
+                }
+              }
+            }
 
-            let textH = 0;
-            textNodes.forEach(tn => { textH += Math.max(tn.getBoundingClientRect().height || 0, 20); });
-            // If too little text sits beside the image before a table/callout/heading, keep 1-col centered
-            if (textH < 96) continue;
+            // Temporarily apply default float width to measure rendered figure height accurately
+            node.classList.add('th-img-float-right', 'th-img-float-narrow');
+            const anchorEl = allChildren[anchorIdx];
+            if (anchorEl && anchorEl !== node && anchorEl.parentNode) {
+              // If anchorEl is the heading's first non-figure child, insert figure right before it (so heading stays full-width above)
+              anchorEl.parentNode.insertBefore(node, anchorEl);
+            }
+            usedFig.add(i);
 
-            const anchor = textNodes[0];
-            if (!anchor || !anchor.parentNode) continue;
-            // Place portrait figure(s) right before the first text/list block (which is always BELOW the heading)
-            figs.forEach(fig => {
-              fig.classList.add('th-img-float-right');
-              anchor.parentNode.insertBefore(fig, anchor);
-            });
+            const imgH = Math.max(node.getBoundingClientRect().height || 0, 140);
+
+            // Walk siblings in this range: decide .th-beside-float vs clear:both for tables/boxes, and sum content height
+            let contentH = 0;
+            for (let k = anchorIdx; k <= endIdx; k++) {
+              const el = allChildren[k];
+              if (!el || el === node || isLoadedFig(el)) continue;
+              const h = Math.max(el.getBoundingClientRect().height || 0, 20);
+              if (isBoxOrTable(el)) {
+                if (h <= imgH * 1.2) {
+                  el.classList.add('th-beside-float');
+                  contentH += h;
+                } else {
+                  el.classList.add('th-force-clear');
+                }
+              } else {
+                contentH += h;
+              }
+            }
+
+            // Choose wide vs narrow image column based on whether content exceeds image height
+            if (contentH < imgH) {
+              node.classList.remove('th-img-float-narrow');
+              node.classList.add('th-img-float-wide');
+            }
           }
         }
         _reapplyTwoColFn = applyTheoryTwoColSections;
