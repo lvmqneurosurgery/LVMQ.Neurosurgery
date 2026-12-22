@@ -635,6 +635,10 @@
       font-weight: 600;
       text-decoration: none;
       cursor: pointer;
+      white-space: nowrap;
+    }
+    .theory-article-body .th-ref-nowrap {
+      white-space: nowrap;
     }
     .theory-article-body a.th-inline-ref:hover {
       text-decoration: underline;
@@ -841,8 +845,20 @@
     #theoryDetailBody.theory-article-body p,
     #theoryDetailBody.theory-article-body ul li,
     #theoryDetailBody.theory-article-body ol li,
-    #theoryDetailBody.theory-article-body blockquote.th-quote {
+    #theoryDetailBody.theory-article-body .flex.items-start > .flex-1,
+    #theoryDetailBody.theory-article-body blockquote.th-quote,
+    #theoryDetailBody.theory-article-body .th-callout .th-p,
+    #theoryDetailBody.theory-article-body .th-callout .flex.items-start > .flex-1,
+    #theoryDetailBody.theory-article-body details.th-toggle .th-toggle-body .th-p,
+    #theoryDetailBody.theory-article-body details.th-toggle .th-toggle-body .flex.items-start > .flex-1 {
       text-align: justify;
+      text-align-last: left;
+    }
+    #theoryDetailBody.theory-article-body table.th-table td,
+    #theoryDetailBody.theory-article-body table.th-table th,
+    #theoryDetailBody.theory-article-body table.th-table td p,
+    #theoryDetailBody.theory-article-body table.th-table td .flex.items-start > .flex-1 {
+      text-align: left;
       text-align-last: left;
     }
     :root {
@@ -11946,7 +11962,29 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
             return `${lead}<a href="#th-ref-${escapeHtml(info.refId)}" data-th-jump-ref="${escapeHtml(info.refId)}" class="th-inline-ref" title="Đi đến ${escapeHtml(info.label)}">${refText}</a>`;
           });
         }
-        return tokens.join('');
+        // Glue parenthesized refs like (Hình 4) or (Sơ đồ 2) so parens never orphan across lines
+        let outHtml = tokens.join('').replace(
+          /\((<a href="#th-ref-[^"]+" data-th-jump-ref="[^"]+" class="th-inline-ref"[^>]*>[^<]+<\/a>)\)/g,
+          '<span class="th-ref-nowrap">($1)</span>'
+        );
+        // Prevent orphaned trailing numbers/Roman numerals after Vietnamese classifier words (e.g. "độ 1", "nhóm 2", "giai đoạn III")
+        const glueRe = /(^|[^\p{L}\p{N}_])((?:độ|nhóm|loại|týp|type|giai\s+đoạn|phân\s+độ|phân\s+loại|chương|mục|trang|bước|phần|lá|dây|đốt|tầng|hồi|cột|dòng|cấp|bậc|lần|ngày|tháng|năm|tuổi|giờ|phút|giây|tuần|vùng|bó|Br\.)\s+)(\d+(?:[.,–-]\d+)?|[IVX]+(?:\s*[–-]\s*[IVX]+)?)(?![\p{L}\p{N}_])/giu;
+        const glueTokens = outHtml.split(/(<[^>]+>)/g);
+        let skipGlue = 0;
+        for (let i = 0; i < glueTokens.length; i++) {
+          const tok = glueTokens[i];
+          if (!tok) continue;
+          if (tok.startsWith('<')) {
+            if (/^<\s*(code|pre|script|style)\b/i.test(tok) && !/\/\s*>$/.test(tok)) skipGlue++;
+            else if (/^<\/\s*(code|pre|script|style)\b/i.test(tok) && skipGlue > 0) skipGlue--;
+            continue;
+          }
+          if (skipGlue > 0) continue;
+          glueTokens[i] = tok.replace(glueRe, (m, lead, labelWithSpace, num) => {
+            return lead + labelWithSpace.replace(/\s+$/, '\u00A0') + num.replace(/\s+/g, '\u00A0');
+          });
+        }
+        return glueTokens.join('');
       }
 
       function renderTheoryBlocksHtml(blocks, theoryId) {
