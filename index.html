@@ -621,6 +621,59 @@
       margin: 0.5rem 0 0.25rem;
       line-height: 1.4;
     }
+    .theory-article-body .th-table-note {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--app-muted, #8A8D84);
+      text-align: left;
+      margin: 0.3rem 0 0.5rem;
+      line-height: 1.45;
+      white-space: pre-line;
+    }
+    .theory-article-body a.th-inline-ref {
+      color: var(--app-c1, #819B55);
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .theory-article-body a.th-inline-ref:hover {
+      text-decoration: underline;
+    }
+    @keyframes thRefFlashAnim {
+      0% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--app-c1, #819B55) 45%, transparent); border-radius: 12px; }
+      100% { box-shadow: 0 0 0 0 transparent; }
+    }
+    .th-ref-flash {
+      animation: thRefFlashAnim 1.4s ease-out;
+    }
+    #theoryEditorOverlay #theoryEditorPage input[data-th-field="caption"].th-ed-tbl-cap {
+      font-size: 12.5px !important;
+      font-weight: 600 !important;
+      line-height: 1.4 !important;
+      text-align: center !important;
+      color: var(--theory-body-color, var(--app-text, #2C3128)) !important;
+    }
+    #theoryEditorOverlay #theoryEditorPage textarea[data-th-field="note"].th-ed-tbl-note {
+      font-size: 12px !important;
+      font-weight: 400 !important;
+      line-height: 1.45 !important;
+      text-align: left !important;
+      color: var(--app-muted, #8A8D84) !important;
+    }
+    #theoryEditorOverlay #theoryEditorPage input[data-th-field="caption"].th-ed-fig-cap {
+      font-size: 12px !important;
+      font-weight: 600 !important;
+      line-height: 1.45 !important;
+      text-align: center !important;
+      color: var(--theory-body-color, var(--app-text, #2C3128)) !important;
+    }
+    #theoryEditorOverlay #theoryEditorPage textarea[data-th-field="note"].th-ed-fig-note {
+      font-size: 12px !important;
+      font-weight: 400 !important;
+      line-height: 1.45 !important;
+      text-align: center !important;
+      color: var(--app-muted, #8A8D84) !important;
+    }
     #theoryDetailBody.theory-article-body p,
     #theoryDetailBody.theory-article-body ul li,
     #theoryDetailBody.theory-article-body ol li,
@@ -11565,12 +11618,130 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
         return `<div class="th-table-wrap" style="overflow-x:auto !important;border:1px solid color-mix(in srgb,var(--theory-body-color,#2C3128) 28%,transparent) !important;border-radius:12px !important;"><table class="th-table" style="width:100%;border-collapse:separate !important;border-spacing:0 !important;">${trs}</table></div>`;
       }
 
+      function normalizeTheoryImgKind(k) {
+        const s = String(k || '').trim().toLowerCase();
+        if (s.includes('sơ đồ') || s.includes('so do') || s === 'diagram') return 'Sơ đồ';
+        if (s.includes('biểu đồ') || s.includes('bieu do') || s === 'chart') return 'Biểu đồ';
+        return 'Hình';
+      }
+      function stripTheoryCaptionPrefix(txt) {
+        return String(txt || '').trim().replace(/^(?:bảng|hình|sơ đồ|biểu đồ|table|fig(?:ure)?)\s*\d+(?:\.\d+)?\s*[:.\-–]?\s*/i, '').trim();
+      }
+      function ensureTheoryRefId(b, fallbackIdx = 0) {
+        if (!b || typeof b !== 'object') return '';
+        if (!b.refId || !String(b.refId).trim()) {
+          const pfx = b.type === 'table' ? 'tbl' : 'img';
+          b.refId = `${pfx}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}_${fallbackIdx}`;
+        }
+        return String(b.refId).trim();
+      }
+      function _normalizeTheoryRefKey(raw) {
+        const s = String(raw || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        const m = s.match(/^(bảng|hình|sơ đồ|biểu đồ|table|fig(?:ure)?\.?)\s*(\d+(?:\.\d+)?)$/i);
+        if (!m) return '';
+        let kind = m[1].toLowerCase();
+        if (kind === 'table') kind = 'bảng';
+        else if (kind.startsWith('fig')) kind = 'hình';
+        return `${kind} ${m[2]}`;
+      }
+      function computeTheoryRefMap(blocks) {
+        const counts = { 'Bảng': 0, 'Hình': 0, 'Sơ đồ': 0, 'Biểu đồ': 0 };
+        const byIdx = {};
+        const byId = {};
+        const byLabel = {};
+        const byOrigLabel = {};
+        (Array.isArray(blocks) ? blocks : []).forEach((b, idx) => {
+          if (!b || typeof b !== 'object') return;
+          let info = null;
+          if (b.type === 'table') {
+            counts['Bảng']++;
+            const refId = ensureTheoryRefId(b, idx);
+            const label = `Bảng ${counts['Bảng']}`;
+            info = { refId, kind: 'Bảng', num: counts['Bảng'], label };
+          } else if (b.type === 'image') {
+            const kind = normalizeTheoryImgKind(b.imgKind);
+            counts[kind]++;
+            const refId = ensureTheoryRefId(b, idx);
+            const label = `${kind} ${counts[kind]}`;
+            info = { refId, kind, num: counts[kind], label };
+          }
+          if (!info) return;
+          byIdx[idx] = info;
+          byId[info.refId] = info;
+          byLabel[info.label.toLowerCase()] = info;
+          const capFirst = String(b.caption || '').trim().split(/\r?\n/)[0] || '';
+          const origM = capFirst.match(/^((?:bảng|hình|sơ đồ|biểu đồ|table|fig(?:ure)?\.?)\s*\d+(?:\.\d+)?)(?:\s*[:.\-–]|\s|$)/i);
+          if (origM) {
+            const origKey = _normalizeTheoryRefKey(origM[1]);
+            if (origKey && !byOrigLabel[origKey]) byOrigLabel[origKey] = info;
+          }
+        });
+        return { byIdx, byId, byLabel, byOrigLabel };
+      }
+      function resolveTheoryInlineRefsHtml(html, refMap) {
+        if (!html || !refMap || !refMap.byId) return html;
+        const withTokens = String(html).replace(/\[\[ref:([^\]\s]+)\]\]/gi, (m, refId) => {
+          const info = refMap.byId[refId];
+          if (!info) return m;
+          return `<a href="#th-ref-${escapeHtml(refId)}" data-th-jump-ref="${escapeHtml(refId)}" class="th-inline-ref" title="Đi đến ${escapeHtml(info.label)}">${escapeHtml(info.label)}</a>`;
+        });
+        const hasLabelLookup = (refMap.byLabel && Object.keys(refMap.byLabel).length > 0)
+          || (refMap.byOrigLabel && Object.keys(refMap.byOrigLabel).length > 0);
+        if (!hasLabelLookup) return withTokens;
+        const tokens = withTokens.split(/(<[^>]+>)/g);
+        let skipTagStack = [];
+        const plainRefRe = /(^|[^\p{L}\p{N}_])((?:Bảng|Hình|Sơ\s+đồ|Biểu\s+đồ|Table|Fig(?:ure)?\.?)\s*\d+(?:\.\d+)?)(?![\p{L}\p{N}_])/giu;
+        for (let i = 0; i < tokens.length; i++) {
+          const tok = tokens[i];
+          if (!tok) continue;
+          if (tok.startsWith('<')) {
+            const closeM = tok.match(/^<\/\s*([a-z0-9]+)/i);
+            if (closeM) {
+              const tName = closeM[1].toLowerCase();
+              for (let s = skipTagStack.length - 1; s >= 0; s--) {
+                if (skipTagStack[s].tag === tName) {
+                  skipTagStack.splice(s, 1);
+                  break;
+                }
+              }
+              continue;
+            }
+            const openM = tok.match(/^<\s*([a-z0-9]+)([^>]*)>/i);
+            if (openM && !/\/\s*>$/.test(tok)) {
+              const tName = openM[1].toLowerCase();
+              const attrs = openM[2] || '';
+              if (
+                tName === 'a' || tName === 'figcaption' || tName === 'h1' || tName === 'h2' || tName === 'h3'
+                || tName === 'code' || tName === 'pre' || tName === 'script' || tName === 'style'
+                || (tName === 'div' && /\bth-table-caption\b/.test(attrs))
+                || (tName === 'span' && /\bth-fig-title\b/.test(attrs))
+              ) {
+                skipTagStack.push({ tag: tName });
+              } else if (skipTagStack.length > 0 && skipTagStack[skipTagStack.length - 1].tag === tName) {
+                skipTagStack.push({ tag: tName, nested: true });
+              }
+            }
+            continue;
+          }
+          if (skipTagStack.length > 0) continue;
+          tokens[i] = tok.replace(plainRefRe, (full, lead, refText) => {
+            const key = _normalizeTheoryRefKey(refText);
+            const info = (key && refMap.byLabel && refMap.byLabel[key])
+              || (key && refMap.byOrigLabel && refMap.byOrigLabel[key]);
+            if (!info) return full;
+            return `${lead}<a href="#th-ref-${escapeHtml(info.refId)}" data-th-jump-ref="${escapeHtml(info.refId)}" class="th-inline-ref" title="Đi đến ${escapeHtml(info.label)}">${refText}</a>`;
+          });
+        }
+        return tokens.join('');
+      }
+
       function renderTheoryBlocksHtml(blocks, theoryId) {
         const arr = Array.isArray(blocks) ? blocks : [];
         if (arr.length === 0) {
           return '<p class="text-sm text-[#8A8D84] italic">Chưa có nội dung. Nhấn "Sửa" để bắt đầu soạn bài.</p>';
         }
         const hNums = computeTheoryHeadingNumbers(arr);
+        const refMap = computeTheoryRefMap(arr);
         const brineStarHtml = (blk) => (blk && blk._brineNew)
           ? '<span class="th-brine-new-star" title="Mục Brine vừa thêm hoặc chỉnh sửa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z"></path></svg></span>'
           : '';
@@ -11647,22 +11818,27 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
           } else if (b.type === 'quote') {
             parts.push(`<blockquote data-th-bidx="${i}" class="th-quote${clrCls}" style="border-left:4px solid var(--app-c2,#8FD01A) !important;border-left-color:var(--app-c2,#8FD01A) !important;background-color:color-mix(in srgb,var(--app-c2,#8FD01A) 14%,transparent) !important;border-radius:0 12px 12px 0 !important;padding:10px 14px !important;font-style:italic;${st}">${renderTheoryBoxContentHtml(b)}</blockquote>`);
           } else if (b.type === 'table') {
-            const tblCap = (b.caption || '').trim();
-            parts.push(`${tblCap ? `<div class="th-table-caption">${escapeHtml(tblCap)}</div>` : ''}${buildTheoryTableHtml(b, i, false)}`);
+            const rInfo = refMap.byIdx[i];
+            const tblRawCap = stripTheoryCaptionPrefix(b.caption || '');
+            const tblLabel = rInfo ? `${rInfo.label}.${tblRawCap ? ' ' : ''}` : '';
+            const tblNote = (b.note || '').trim();
+            const tblAnchor = rInfo ? ` id="th-ref-${escapeHtml(rInfo.refId)}"` : '';
+            parts.push(`<div${tblAnchor} class="th-table-block my-1.5">${(tblLabel || tblRawCap) ? `<div class="th-table-caption">${escapeHtml(tblLabel + tblRawCap)}</div>` : ''}${buildTheoryTableHtml(b, i, false)}${tblNote ? `<div class="th-table-note">${escapeHtml(tblNote)}</div>` : ''}</div>`);
           } else if (b.type === 'image') {
             if (b.src) {
+              const rInfo = refMap.byIdx[i];
               const rawImgCap = (b.caption || '').trim();
-              let figCapHtml = '';
-              if (rawImgCap) {
-                const capLines = rawImgCap.split(/\r?\n/);
-                const figTitle = (capLines[0] || '').trim();
-                const figNote = capLines.slice(1).join('\n').trim();
-                figCapHtml = `<figcaption>${figTitle ? `<span class="th-fig-title">${escapeHtml(figTitle)}</span>` : ''}${figNote ? `<span class="th-fig-note">${escapeHtml(figNote)}</span>` : ''}</figcaption>`;
-              }
+              const capLines = rawImgCap ? rawImgCap.split(/\r?\n/) : [];
+              const figTitleClean = stripTheoryCaptionPrefix(capLines[0] || '');
+              const figNote = (b.note !== undefined && String(b.note).trim()) ? String(b.note).trim() : capLines.slice(1).join('\n').trim();
+              const figFullTitle = rInfo ? `${rInfo.label}.${figTitleClean ? ' ' + figTitleClean : ''}` : figTitleClean;
+              const zoomCap = [figFullTitle, figNote].filter(Boolean).join('\n');
+              const figAnchor = rInfo ? ` id="th-ref-${escapeHtml(rInfo.refId)}"` : '';
+              const figCapHtml = (figFullTitle || figNote) ? `<figcaption>${figFullTitle ? `<span class="th-fig-title">${escapeHtml(figFullTitle)}</span>` : ''}${figNote ? `<span class="th-fig-note">${escapeHtml(figNote)}</span>` : ''}</figcaption>` : '';
               if (typeof isDriveImgRef === 'function' && isDriveImgRef(b.src)) {
-                parts.push(`<figure class="th-image"><img style="border-radius:14px !important;overflow:hidden !important;max-width:100%;display:none;" src="" alt="${escapeHtml(rawImgCap || 'Hình minh họa')}" data-drive-img-ref="${escapeHtml(b.src)}" data-th-zoom-src="" data-th-zoom-cap="${escapeHtml(rawImgCap)}"><div data-drive-img-status="${escapeHtml(b.src)}" class="mx-auto my-1 px-3 py-2 rounded-xl border border-black/10 text-xs text-[#8A8D84] inline-flex items-center gap-2">Đang tải ảnh từ Drive...</div>${figCapHtml}</figure>`);
+                parts.push(`<figure${figAnchor} class="th-image"><img style="border-radius:14px !important;overflow:hidden !important;max-width:100%;display:none;" src="" alt="${escapeHtml(zoomCap || 'Hình minh họa')}" data-drive-img-ref="${escapeHtml(b.src)}" data-th-zoom-src="" data-th-zoom-cap="${escapeHtml(zoomCap)}"><div data-drive-img-status="${escapeHtml(b.src)}" class="mx-auto my-1 px-3 py-2 rounded-xl border border-black/10 text-xs text-[#8A8D84] inline-flex items-center gap-2">Đang tải ảnh từ Drive...</div>${figCapHtml}</figure>`);
               } else {
-                parts.push(`<figure class="th-image"><img style="border-radius:14px !important;overflow:hidden !important;max-width:100%;" src="${escapeHtml(b.src)}" alt="${escapeHtml(rawImgCap || 'Hình minh họa')}" data-th-zoom-src="${escapeHtml(b.src)}" data-th-zoom-cap="${escapeHtml(rawImgCap)}">${figCapHtml}</figure>`);
+                parts.push(`<figure${figAnchor} class="th-image"><img style="border-radius:14px !important;overflow:hidden !important;max-width:100%;" src="${escapeHtml(b.src)}" alt="${escapeHtml(zoomCap || 'Hình minh họa')}" data-th-zoom-src="${escapeHtml(b.src)}" data-th-zoom-cap="${escapeHtml(zoomCap)}">${figCapHtml}</figure>`);
               }
             }
           } else if (b.type === 'divider') {
@@ -11670,7 +11846,7 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
           }
           i++;
         }
-        return parts.join('');
+        return resolveTheoryInlineRefsHtml(parts.join(''), refMap);
       }
 
       function openTheoryDetailModal(id) {
@@ -12003,6 +12179,7 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
           theoryEditorBlocks.push({ type: 'paragraph', text: '' });
         }
         const hNums = computeTheoryHeadingNumbers(theoryEditorBlocks);
+        const edRefMap = computeTheoryRefMap(theoryEditorBlocks);
         let numMain = 0;
         let numAlpha = 0;
         box.innerHTML = theoryEditorBlocks.map((b, idx) => {
@@ -12070,10 +12247,16 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
             const selC = (_theoryActiveTableCell.bIdx === idx) ? _theoryActiveTableCell.c : 0;
             const hR = hRows.includes(selR);
             const hC = hCols.includes(selC);
-            inner = `<div class="my-1.5 space-y-1.5">
-              <input type="text" data-th-field="caption" data-th-idx="${idx}" value="${escapeHtml(b.caption || '')}" placeholder="Tên bảng..." class="w-full h-[26px] px-2 bg-transparent border-0 text-xs font-semibold text-center focus:outline-none" style="background:transparent !important;border:0 !important;">
+            const tRef = edRefMap.byIdx[idx];
+            const tLabel = tRef ? `${tRef.label}.` : 'Bảng.';
+            inner = `<div class="my-1.5 space-y-1">
+              <div class="flex items-center justify-center gap-1 px-1">
+                <span class="shrink-0 select-none" style="font-size:12.5px;font-weight:600;line-height:1.4;color:var(--theory-body-color,var(--app-text,#2C3128));">${escapeHtml(tLabel)}</span>
+                <input type="text" data-th-field="caption" data-th-idx="${idx}" value="${escapeHtml(stripTheoryCaptionPrefix(b.caption || ''))}" placeholder="Tên bảng..." class="th-ed-tbl-cap flex-1 min-w-0 max-w-[85%] bg-transparent border-0 focus:outline-none" style="background:transparent !important;border:0 !important;padding:0 !important;">
+              </div>
               ${buildTheoryTableHtml(b, idx, true)}
-              <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <textarea rows="1" data-th-field="note" data-th-idx="${idx}" placeholder="Ghi chú bảng (viết tắt, chú thích)..." class="th-ed-tbl-note w-full bg-transparent border-0 resize-none overflow-hidden focus:outline-none" style="background:transparent !important;border:0 !important;padding:2px 2px 0 !important;">${escapeHtml(b.note || '')}</textarea>
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px] pt-0.5">
                 <button type="button" data-th-tbl="toggleHeaderRow:${idx}" class="h-[24px] px-2.5 rounded-full border text-[11px] font-medium" style="${hR ? 'background:var(--app-c1);color:var(--app-c1-on,#fff);border-color:var(--app-c1);' : 'border-color:rgba(128,128,128,0.3);'}">Hàng TĐ</button>
                 <button type="button" data-th-tbl="toggleHeaderCol:${idx}" class="h-[24px] px-2.5 rounded-full border text-[11px] font-medium" style="${hC ? 'background:var(--app-c2);color:var(--app-c2-on,#fff);border-color:var(--app-c2);' : 'border-color:rgba(128,128,128,0.3);'}">Cột TĐ</button>
                 <button type="button" data-th-tbl="addRow:${idx}" class="h-[24px] px-2.5 rounded-full border border-black/15 hover:bg-black/5">+ Hàng</button>
@@ -12083,15 +12266,29 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
                 <button type="button" data-th-tbl="mergeRight:${idx}" class="h-[24px] px-2.5 rounded-full border border-black/15 hover:bg-black/5" title="Gộp ô đang chọn với ô bên phải">Gộp →</button>
                 <button type="button" data-th-tbl="mergeDown:${idx}" class="h-[24px] px-2.5 rounded-full border border-black/15 hover:bg-black/5" title="Gộp ô đang chọn với ô bên dưới">Gộp ↓</button>
                 <button type="button" data-th-tbl="unmerge:${idx}" class="h-[24px] px-2.5 rounded-full border border-black/15 hover:bg-black/5" title="Tách ô đang chọn">Tách ô</button>
+                ${tRef ? `<button type="button" data-th-copy-ref="${escapeHtml(tRef.refId)}" data-th-copy-label="${escapeHtml(tRef.label)}" class="h-[24px] px-2.5 rounded-full border border-black/15 hover:bg-black/5" title="Sao chép mã dẫn chiếu động để dán vào bài">Mã: ${escapeHtml(tRef.label)}</button>` : ''}
               </div>
             </div>`;
           } else if (b.type === 'image') {
-            inner = `<div class="my-1.5 space-y-1.5 flex flex-col items-center">
+            const iRef = edRefMap.byIdx[idx];
+            const iKind = normalizeTheoryImgKind(b.imgKind);
+            const iLabel = iRef ? `${iRef.label}.` : `${iKind}.`;
+            const _rawCapLines = String(b.caption || '').split(/\r?\n/);
+            const _figTitleVal = stripTheoryCaptionPrefix(_rawCapLines[0] || '');
+            const _figNoteVal = (b.note !== undefined && String(b.note).trim()) ? String(b.note) : _rawCapLines.slice(1).join('\n');
+            const kindBtns = ['Hình', 'Sơ đồ', 'Biểu đồ'].map(kn => `<button type="button" data-th-img-kind="${idx}:${kn}" class="h-[24px] px-2.5 rounded-full text-[11px] font-medium border transition-colors" style="${iKind === kn ? 'background:var(--app-c1);color:#fff;border-color:var(--app-c1);' : 'border-color:rgba(128,128,128,0.3);'}">${kn}</button>`).join('');
+            inner = `<div class="my-1.5 space-y-1 flex flex-col items-center w-full">
               ${b.src ? ((typeof isDriveImgRef === 'function' && isDriveImgRef(b.src)) ? `<img src="" data-drive-img-ref="${escapeHtml(b.src)}" alt="" class="max-h-72 border border-black/10 mx-auto" style="border-radius:14px !important;overflow:hidden !important;display:none;"><div data-drive-img-status="${escapeHtml(b.src)}" class="mx-auto my-1 px-3 py-2 rounded-xl border border-black/10 text-xs text-[#8A8D84] inline-flex items-center gap-2">Đang tải ảnh từ Drive...</div>` : `<img src="${escapeHtml(b.src)}" alt="" class="max-h-72 border border-black/10 mx-auto" style="border-radius:14px !important;overflow:hidden !important;">`) : '<div class="text-xs text-[#8A8D84] italic py-2 text-center">Chưa chọn ảnh</div>'}
-              <textarea rows="1" data-th-field="caption" data-th-idx="${idx}" placeholder="Tên hình (nhấn Enter để thêm chú thích)..." class="w-full max-w-full px-2 py-0.5 bg-transparent border-0 text-xs text-center leading-snug resize-none overflow-hidden focus:outline-none" style="background:transparent !important;border:0 !important;">${escapeHtml(b.caption || '')}</textarea>
-              <div class="flex flex-wrap items-center justify-center gap-2">
-                <button type="button" data-th-pick-img="${idx}" class="h-[26px] px-3 rounded-full border border-black/15 hover:bg-black/5 text-xs font-medium">${b.src ? 'Đổi ảnh' : 'Chọn ảnh'}</button>
-                ${b.src ? `<button type="button" data-th-crop-img="${idx}" class="h-[26px] px-3 rounded-full border border-black/15 hover:bg-black/5 text-xs font-medium">Cắt ảnh</button>` : ''}
+              <div class="flex items-center justify-center gap-1 w-full px-1 mt-0.5">
+                <span class="shrink-0 select-none" style="font-size:12px;font-weight:600;line-height:1.45;color:var(--theory-body-color,var(--app-text,#2C3128));">${escapeHtml(iLabel)}</span>
+                <input type="text" data-th-field="caption" data-th-idx="${idx}" value="${escapeHtml(_figTitleVal)}" placeholder="Tên ${iKind.toLowerCase()}..." class="th-ed-fig-cap flex-1 min-w-0 max-w-[85%] bg-transparent border-0 focus:outline-none" style="background:transparent !important;border:0 !important;padding:0 !important;">
+              </div>
+              <textarea rows="1" data-th-field="note" data-th-idx="${idx}" placeholder="Chú thích ${iKind.toLowerCase()}..." class="th-ed-fig-note w-full max-w-full bg-transparent border-0 resize-none overflow-hidden focus:outline-none" style="background:transparent !important;border:0 !important;padding:0 4px !important;">${escapeHtml(_figNoteVal)}</textarea>
+              <div class="flex flex-wrap items-center justify-center gap-1.5 pt-0.5">
+                ${kindBtns}
+                <button type="button" data-th-pick-img="${idx}" class="h-[24px] px-2.5 rounded-full border border-black/15 hover:bg-black/5 text-[11px] font-medium">${b.src ? 'Đổi ảnh' : 'Chọn ảnh'}</button>
+                ${b.src ? `<button type="button" data-th-crop-img="${idx}" class="h-[24px] px-2.5 rounded-full border border-black/15 hover:bg-black/5 text-[11px] font-medium">Cắt ảnh</button>` : ''}
+                ${iRef ? `<button type="button" data-th-copy-ref="${escapeHtml(iRef.refId)}" data-th-copy-label="${escapeHtml(iRef.label)}" class="h-[24px] px-2.5 rounded-full border border-black/15 hover:bg-black/5 text-[11px] font-medium" title="Sao chép mã dẫn chiếu động để dán vào bài">Mã: ${escapeHtml(iRef.label)}</button>` : ''}
               </div>
             </div>`;
           } else if (b.type === 'divider') {
@@ -14583,6 +14780,50 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
       });
 
       // Title & Summary auto-resize
+      document.getElementById('theoryDetailBody')?.addEventListener('click', (e) => {
+        const refLink = e.target.closest('[data-th-jump-ref]');
+        if (!refLink) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const refId = refLink.getAttribute('data-th-jump-ref');
+        const target = refId ? document.getElementById(`th-ref-${refId}`) : null;
+        if (target) {
+          let anc = target.parentElement;
+          while (anc) {
+            if (anc.tagName === 'DETAILS' && !anc.open) anc.open = true;
+            anc = anc.parentElement;
+          }
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          target.classList.remove('th-ref-flash');
+          void target.offsetWidth;
+          target.classList.add('th-ref-flash');
+        }
+      });
+      document.getElementById('theoryEditorBlocksContainer')?.addEventListener('click', (e) => {
+        const kindBtn = e.target.closest('[data-th-img-kind]');
+        if (kindBtn) {
+          e.stopPropagation();
+          const [iStr, kindVal] = (kindBtn.getAttribute('data-th-img-kind') || '').split(':');
+          const bIdx = Number(iStr);
+          if (!Number.isNaN(bIdx) && theoryEditorBlocks[bIdx]) {
+            theoryEditorBlocks[bIdx].imgKind = kindVal;
+            renderTheoryEditorBlocks();
+          }
+          return;
+        }
+        const copyBtn = e.target.closest('[data-th-copy-ref]');
+        if (copyBtn) {
+          e.stopPropagation();
+          const rId = copyBtn.getAttribute('data-th-copy-ref') || '';
+          const rLbl = copyBtn.getAttribute('data-th-copy-label') || rId;
+          const token = `[[ref:${rId}]]`;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(token).catch(() => {});
+          }
+          if (typeof showToast === 'function') showToast(`Đã sao chép mã tham chiếu ${rLbl}`);
+        }
+      });
+
       ['theoryEditorTitle', 'theoryEditorSummary'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.addEventListener('input', () => autoResizeTheoryTA(el));
