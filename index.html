@@ -840,21 +840,36 @@
       }
     }
     @media (min-width: 768px) {
+      .theory-article-body {
+        display: flow-root;
+      }
       .theory-article-body .th-table-wrap {
         overflow-x: visible !important;
+        clear: both;
       }
       .theory-article-body .th-table-wrap table.th-table {
         width: 100% !important;
       }
       .theory-article-body h1.th-h1,
-      .theory-article-body hr.th-divider {
+      .theory-article-body h2.th-h2,
+      .theory-article-body h3.th-h3,
+      .theory-article-body hr.th-divider,
+      .theory-article-body .th-table-block,
+      .theory-article-body .th-callout,
+      .theory-article-body blockquote.th-quote,
+      .theory-article-body details.th-toggle {
         clear: both;
       }
       .theory-article-body figure.th-img-float-right {
         float: right;
-        width: 42%;
-        max-width: 340px;
+        width: min(40%, 330px);
+        max-width: 330px;
         margin: 4px 0 12px 20px !important;
+        clear: right;
+      }
+      .theory-article-body figure.th-img-float-right img {
+        width: 100% !important;
+        height: auto !important;
       }
     }
     /* Highlight inline colors (3 light tints of c1, c2, c3) */
@@ -11885,8 +11900,11 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
         const bodyEl = document.getElementById('theoryDetailBody');
         const _curBlocksForOpen = getTheoryBlocks(item);
         bodyEl.innerHTML = renderTheoryBlocksHtml(_curBlocksForOpen, item.id);
+        let _reapplyTwoColFn = null;
         if (typeof hydrateDriveImagesInContainer === 'function') {
-          hydrateDriveImagesInContainer(bodyEl, item.title || '');
+          hydrateDriveImagesInContainer(bodyEl, item.title || '', false, () => {
+            if (typeof _reapplyTwoColFn === 'function') _reapplyTwoColFn();
+          });
         }
         if (_curBlocksForOpen.some(bk => bk && bk._brineNew)) {
           _curBlocksForOpen.forEach(bk => { if (bk && bk._brineNew) delete bk._brineNew; });
@@ -11894,139 +11912,72 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
           saveTheoryList();
         }
         function applyTheoryTwoColSections() {
+          // Idempotent reset: unwrap any legacy .th-h1-twocol grid wrappers and clear previous float classes
+          bodyEl.querySelectorAll('.th-h1-twocol').forEach(wrap => {
+            const p = wrap.parentNode;
+            if (!p) return;
+            const mainCol = wrap.querySelector('.th-h1-twocol-main');
+            const mediaCol = wrap.querySelector('.th-h1-twocol-media');
+            if (mainCol) Array.from(mainCol.children).forEach(ch => p.insertBefore(ch, wrap));
+            if (mediaCol) Array.from(mediaCol.children).forEach(ch => p.insertBefore(ch, wrap));
+            wrap.remove();
+          });
+          bodyEl.querySelectorAll('figure.th-img-float-right').forEach(f => f.classList.remove('th-img-float-right'));
           if (window.innerWidth < 768) return;
+
           const allChildren = Array.from(bodyEl.children);
           if (allChildren.length === 0) return;
 
-          const headingRank = (node) => {
-            if (!node || !node.tagName) return 0;
-            if (node.tagName === 'HR') return 1;
-            if (node.tagName === 'H1') return 1;
-            if (node.tagName === 'H2') return 2;
-            if (node.tagName === 'H3') return 3;
-            return 0;
+          const isBoundary = (n) => {
+            if (!n || !n.tagName) return false;
+            const t = n.tagName;
+            if (t === 'H1' || t === 'H2' || t === 'H3' || t === 'HR' || t === 'TABLE' || t === 'DETAILS' || t === 'BLOCKQUOTE') return true;
+            if (!n.classList) return false;
+            return n.classList.contains('th-table-block')
+              || n.classList.contains('th-table-wrap')
+              || n.classList.contains('th-callout')
+              || n.classList.contains('th-quote')
+              || n.classList.contains('th-toggle')
+              || n.classList.contains('th-toggle-box');
           };
           const isWrapFig = (n) => {
             if (!n || n.tagName !== 'FIGURE') return false;
             const img = n.querySelector('img');
-            return img && img.complete && img.naturalWidth > 0 && img.naturalHeight >= img.naturalWidth * 0.72;
-          };
-          const isStructuralBlock = (n) => {
-            if (!n || !n.classList) return false;
-            return n.classList.contains('th-table-wrap') ||
-              n.classList.contains('th-callout') ||
-              n.classList.contains('th-quote') ||
-              n.classList.contains('th-toggle') ||
-              n.classList.contains('th-toggle-box') ||
-              n.tagName === 'TABLE';
+            return img && img.complete && img.naturalWidth > 0 && img.style.display !== 'none'
+              && img.naturalHeight >= img.naturalWidth * 0.72;
           };
 
-          const used = new Set();
-          for (let i = 0; i < allChildren.length; i++) {
-            const node = allChildren[i];
-            if (used.has(i) || node.classList?.contains('th-h1-twocol')) continue;
-            if (!isWrapFig(node)) continue;
+          // Group contiguous non-boundary blocks (text/lists/figures) within the same section.
+          // Headings always stay full-width ABOVE any floated image; tables/callouts/quotes/toggles stay full-width with clear:both.
+          let i = 0;
+          while (i < allChildren.length) {
+            if (isBoundary(allChildren[i])) { i++; continue; }
+            const segStart = i;
+            while (i < allChildren.length && !isBoundary(allChildren[i])) i++;
+            const segEnd = i - 1;
 
-            // 1. Locate nearest enclosing heading start (same section containing this image)
-            let start = i;
-            let secRank = 3;
-            for (let k = i - 1; k >= 0; k--) {
-              const prev = allChildren[k];
-              if (used.has(k) || prev.classList?.contains('th-h1-twocol')) { start = k + 1; break; }
-              const r = headingRank(prev);
-              if (r > 0) { start = k; secRank = r; break; }
-              start = k;
-            }
-
-            // 2. End of this heading section (stops at next heading of any rank <= secRank or HR)
-            let end = i;
-            for (let k = i + 1; k < allChildren.length; k++) {
-              const nxt = allChildren[k];
-              if (used.has(k) || nxt.classList?.contains('th-h1-twocol')) break;
-              const r = headingRank(nxt);
-              if (r > 0 && r <= secRank) break;
-              end = k;
-            }
-
-            // Collect figures in this section (stack >= 2 images top-to-bottom)
-            const figs = [];
-            for (let k = start; k <= end; k++) {
-              if (!used.has(k) && isWrapFig(allChildren[k])) figs.push(k);
-            }
+            const segNodes = allChildren.slice(segStart, segEnd + 1);
+            const figs = segNodes.filter(isWrapFig);
             if (figs.length === 0) continue;
 
-            // Measure total height of the vertical image stack
-            let totalFigH = 0;
-            figs.forEach(fi => {
-              totalFigH += Math.max(allChildren[fi].getBoundingClientRect().height || 0, 160);
-            });
-            totalFigH += Math.max(0, figs.length - 1) * 10;
+            const textNodes = segNodes.filter(n => n.tagName !== 'FIGURE');
+            if (textNodes.length === 0) continue;
 
-            // 3. Collect text blocks inside this heading section until content height fills image height.
-            // Overflow blocks AFTER the image height is filled stay OUTSIDE the split (full-width).
-            // Structural blocks (table, callout, quote, toggle) stay intact full-width if already past/near bottom.
-            const mainIdxs = [];
             let textH = 0;
-            let overflowed = false;
-            for (let k = start; k <= end; k++) {
-              if (used.has(k) || figs.includes(k)) continue;
-              const el = allChildren[k];
-              const h = Math.max(el.getBoundingClientRect().height || 0, 24);
-              if (overflowed) break;
-              if (isStructuralBlock(el) && mainIdxs.length > 0 && textH + h > totalFigH * 1.0) {
-                // Keep intact structural block full-width underneath
-                break;
-              }
-              mainIdxs.push(k);
-              textH += h;
-              if (textH >= totalFigH * 0.95) overflowed = true;
-            }
+            textNodes.forEach(tn => { textH += Math.max(tn.getBoundingClientRect().height || 0, 20); });
+            // If too little text sits beside the image before a table/callout/heading, keep 1-col centered
+            if (textH < 96) continue;
 
-            // 4. If section content is shorter than the image stack, pull following SAME-level or LOWER-level headings into the empty space
-            if (!overflowed && textH < totalFigH * 0.92) {
-              let k = end + 1;
-              while (k < allChildren.length && textH < totalFigH * 0.92) {
-                const nxt = allChildren[k];
-                if (used.has(k) || nxt.classList?.contains('th-h1-twocol')) break;
-                const r = headingRank(nxt);
-                if (nxt.tagName === 'HR' || (r > 0 && r < secRank)) break;
-                if (isWrapFig(nxt)) {
-                  figs.push(k);
-                  totalFigH += Math.max(nxt.getBoundingClientRect().height || 0, 160) + 10;
-                  k++;
-                  continue;
-                }
-                const h = Math.max(nxt.getBoundingClientRect().height || 0, 24);
-                if (isStructuralBlock(nxt) && mainIdxs.length > 0 && textH + h > totalFigH * 1.0) break;
-                mainIdxs.push(k);
-                textH += h;
-                k++;
-              }
-            }
-
-            if (mainIdxs.length === 0) continue;
-
-            const allInWrap = [...mainIdxs, ...figs].sort((a, b) => a - b);
-            const firstNode = allChildren[allInWrap[0]];
-            if (!firstNode || !firstNode.parentNode) continue;
-
-            const wrap = document.createElement('div');
-            wrap.className = 'th-h1-twocol';
-            const mainCol = document.createElement('div');
-            mainCol.className = 'th-h1-twocol-main';
-            const mediaCol = document.createElement('div');
-            mediaCol.className = 'th-h1-twocol-media';
-            mediaCol.style.display = 'flex';
-            mediaCol.style.flexDirection = 'column';
-            mediaCol.style.gap = '10px';
-
-            firstNode.parentNode.insertBefore(wrap, firstNode);
-            mainIdxs.forEach(idx => { used.add(idx); mainCol.appendChild(allChildren[idx]); });
-            figs.forEach(idx => { used.add(idx); mediaCol.appendChild(allChildren[idx]); });
-            wrap.appendChild(mainCol);
-            wrap.appendChild(mediaCol);
+            const anchor = textNodes[0];
+            if (!anchor || !anchor.parentNode) continue;
+            // Place portrait figure(s) right before the first text/list block (which is always BELOW the heading)
+            figs.forEach(fig => {
+              fig.classList.add('th-img-float-right');
+              anchor.parentNode.insertBefore(fig, anchor);
+            });
           }
         }
+        _reapplyTwoColFn = applyTheoryTwoColSections;
         applyTheoryTwoColSections();
         bodyEl.querySelectorAll('figure.th-image img').forEach(img => {
           if (!img.complete) img.addEventListener('load', applyTheoryTwoColSections, { once: true });
@@ -16012,8 +15963,26 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
         const cropImg = e.target.closest('[data-th-crop-img]');
         if (cropImg) {
           const cIdx = Number(cropImg.dataset.thCropImg);
-          if (theoryEditorBlocks[cIdx] && theoryEditorBlocks[cIdx].src) {
-            openTheoryImageCropModal(cIdx, theoryEditorBlocks[cIdx].src, false);
+          const blk = theoryEditorBlocks[cIdx];
+          if (blk && blk.src) {
+            if (typeof isDriveImgRef === 'function' && isDriveImgRef(blk.src)) {
+              const rowImg = cropImg.closest('.th-notion-row')?.querySelector('img[data-drive-img-ref]');
+              const curSrc = rowImg?.getAttribute('src') || '';
+              if (curSrc && (curSrc.startsWith('blob:') || curSrc.startsWith('data:'))) {
+                openTheoryImageCropModal(cIdx, curSrc, false);
+              } else if (typeof fetchDriveImageObjectUrl === 'function') {
+                const _edCurTitle = (document.getElementById('theoryEditorTitle')?.value || '').trim();
+                showToast('Đang tải ảnh từ Drive để cắt...');
+                fetchDriveImageObjectUrl(blk.src, _edCurTitle, true).then(url => {
+                  if (url) openTheoryImageCropModal(cIdx, url, false);
+                  else showToast('Chưa tải được ảnh từ Drive để cắt');
+                }).catch(() => showToast('Lỗi tải ảnh từ Drive để cắt'));
+              } else {
+                showToast('Chưa tải được ảnh từ Drive để cắt');
+              }
+            } else {
+              openTheoryImageCropModal(cIdx, blk.src, false);
+            }
           }
           return;
         }
@@ -19380,7 +19349,7 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
         DRIVE_IMG_MEM_CACHE.set(ref, url);
         return url;
       }
-      async function hydrateDriveImagesInContainer(rootEl, lessonTitleHint = '', interactiveAuth = false) {
+      async function hydrateDriveImagesInContainer(rootEl, lessonTitleHint = '', interactiveAuth = false, onHydrated = null) {
         if (!rootEl) return;
         const imgs = Array.from(rootEl.querySelectorAll('img[data-drive-img-ref]'));
         for (const img of imgs) {
@@ -19393,6 +19362,10 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
               img.style.display = '';
               if (img.hasAttribute('data-th-zoom-src')) img.setAttribute('data-th-zoom-src', url);
               if (statusEl) statusEl.remove();
+              if (typeof onHydrated === 'function') {
+                if (img.complete && img.naturalWidth > 0) onHydrated();
+                else img.addEventListener('load', () => onHydrated(), { once: true });
+              }
             } else if (statusEl) {
               const refLabel = _extractDriveImgRef(rawRef);
               statusEl.innerHTML = '';
@@ -19407,7 +19380,7 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
                 ev.stopPropagation();
                 txt.textContent = 'Đang tải ảnh từ Drive...';
                 btn.remove();
-                hydrateDriveImagesInContainer(rootEl, lessonTitleHint, true);
+                hydrateDriveImagesInContainer(rootEl, lessonTitleHint, true, onHydrated);
               };
               statusEl.appendChild(txt);
               statusEl.appendChild(btn);
