@@ -19131,7 +19131,7 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
       }
 
       async function brineAutoParseAndApplyContent(rawContent, sourceLabel = 'Drive/Brine', opts = {}) {
-        const cleaned = String(rawContent || '').trim().slice(0, 14000);
+        const cleaned = String(rawContent || '').trim();
         if (!cleaned) throw new Error('Nội dung trống');
 
         // Priority 1: Direct zero-API parse for JSON / <APP_ACTION> / /brine-formatted Docs/Markdown
@@ -19166,7 +19166,7 @@ Chọn đúng 1 trong 3 loại sau:
 Chỉ trả về DUY NHẤT 1 thẻ <APP_ACTION>...</APP_ACTION> hợp lệ, không thêm lời giải thích dài.
 
 [NỘI DUNG CẦN LƯU]:
-${cleaned}`;
+${cleaned.slice(0, 60000)}`;
 
         const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
           method: 'POST',
