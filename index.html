@@ -885,6 +885,19 @@
         width: 100% !important;
         height: auto !important;
       }
+      .theory-article-body .th-pair-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        align-items: start;
+        clear: both;
+        margin: 0.75rem 0;
+      }
+      .theory-article-body .th-pair-grid > * {
+        margin: 0 !important;
+        clear: none !important;
+        min-width: 0;
+      }
     }
     /* Highlight inline colors (3 light tints of c1, c2, c3) */
     .th-hl-c1 { background-color: color-mix(in srgb, var(--app-c1, #0066CC) 22%, transparent) !important; border-radius: 4px; padding: 0 2px; }
@@ -11926,7 +11939,13 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
           saveTheoryList();
         }
         function applyTheoryTwoColSections() {
-          // Idempotent reset: unwrap any legacy .th-h1-twocol grid wrappers and clear previous float/clear helper classes
+          // Idempotent reset: unwrap any legacy .th-h1-twocol or .th-pair-grid wrappers and clear previous helper classes
+          bodyEl.querySelectorAll('.th-pair-grid').forEach(wrap => {
+            const p = wrap.parentNode;
+            if (!p) return;
+            Array.from(wrap.children).forEach(ch => p.insertBefore(ch, wrap));
+            wrap.remove();
+          });
           bodyEl.querySelectorAll('.th-h1-twocol').forEach(wrap => {
             const p = wrap.parentNode;
             if (!p) return;
@@ -11949,16 +11968,32 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
 
           const isHeading = (n) => n && (n.tagName === 'H1' || n.tagName === 'H2' || n.tagName === 'H3');
           const isHardStop = (n) => n && (n.tagName === 'H1' || n.tagName === 'HR');
+          const isTableBlock = (n) => {
+            if (!n) return false;
+            if (n.tagName === 'TABLE') return true;
+            if (!n.classList) return false;
+            return n.classList.contains('th-table-block') || n.classList.contains('th-table-wrap');
+          };
           const isBoxOrTable = (n) => {
             if (!n) return false;
-            if (n.tagName === 'TABLE' || n.tagName === 'DETAILS' || n.tagName === 'BLOCKQUOTE') return true;
+            if (isTableBlock(n) || n.tagName === 'DETAILS' || n.tagName === 'BLOCKQUOTE') return true;
             if (!n.classList) return false;
-            return n.classList.contains('th-table-block')
-              || n.classList.contains('th-table-wrap')
-              || n.classList.contains('th-callout')
+            return n.classList.contains('th-callout')
               || n.classList.contains('th-quote')
               || n.classList.contains('th-toggle')
               || n.classList.contains('th-toggle-box');
+          };
+          const getTableStats = (n) => {
+            const tbl = n.tagName === 'TABLE' ? n : n.querySelector?.('table');
+            if (!tbl) return { cols: 0, rows: 0 };
+            const rows = Array.from(tbl.querySelectorAll('tr'));
+            let maxCols = 0;
+            rows.forEach(tr => {
+              let c = 0;
+              Array.from(tr.children).forEach(td => { c += Math.max(1, Number(td.getAttribute('colspan')) || 1); });
+              if (c > maxCols) maxCols = c;
+            });
+            return { cols: maxCols, rows: rows.length };
           };
           const isLoadedFig = (n) => {
             if (!n || n.tagName !== 'FIGURE') return false;
@@ -11966,17 +12001,12 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
             return img && img.complete && img.naturalWidth > 0 && img.style.display !== 'none';
           };
 
-          // For each loaded figure, anchor it to its OWN enclosing heading (H1/H2/H3), never merging all images in an H1.
-          // Measure content until next H1/HR (or next heading that starts its own figure section).
-          // Tables/boxes with height <= 120% of image height stay in the left column (.th-beside-float); taller ones clear below.
-          // If total content height >= image height: content gets wider column (.th-img-float-narrow).
-          // If total content height < image height: image gets wider column (.th-img-float-wide).
+          // Phase 1: Heading-scoped adaptive image floats (keeps reading order 100%, strict <= 100% height & <= 4 cols for tables beside image)
           const usedFig = new Set();
           for (let i = 0; i < allChildren.length; i++) {
             const node = allChildren[i];
             if (usedFig.has(i) || !isLoadedFig(node)) continue;
 
-            // Find nearest enclosing heading (H1/H2/H3) above this figure
             let headingIdx = -1;
             for (let k = i - 1; k >= 0; k--) {
               if (isHeading(allChildren[k])) { headingIdx = k; break; }
@@ -11985,12 +12015,10 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
             const anchorIdx = headingIdx >= 0 ? headingIdx + 1 : i;
             if (anchorIdx >= allChildren.length) continue;
 
-            // Collect range from anchorIdx until next H1, HR, or another loaded figure's heading
             let endIdx = allChildren.length - 1;
             for (let k = anchorIdx; k < allChildren.length; k++) {
               if (k > i && isHardStop(allChildren[k])) { endIdx = k - 1; break; }
               if (k > anchorIdx && isHeading(allChildren[k])) {
-                // If this next heading itself has a figure before the next heading, stop here so each heading manages its own float
                 let nextHasFig = false;
                 for (let m = k + 1; m < allChildren.length; m++) {
                   if (isHeading(allChildren[m]) || isHardStop(allChildren[m])) break;
@@ -12004,25 +12032,40 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
               }
             }
 
-            // Temporarily apply default float width to measure rendered figure height accurately
+            // Check if there is any actual wrapping text/list content (or pairable neighbor) in this section.
+            // If there is NO text/list content beside the figure, DO NOT float right (avoids a giant blank left column like Sơ đồ 1 + Bảng 5).
+            // Instead leave it in normal document order so Phase 2 can pair it side-by-side in .th-pair-grid or keep it centered 1-col!
+            let nonBoxTextH = 0;
+            for (let k = anchorIdx; k <= endIdx; k++) {
+              const el = allChildren[k];
+              if (!el || el === node || isLoadedFig(el) || isBoxOrTable(el) || isHeading(el) || isHardStop(el)) continue;
+              nonBoxTextH += Math.max(el.getBoundingClientRect().height || 0, 20);
+            }
+            if (nonBoxTextH < 80) {
+              usedFig.add(i);
+              continue;
+            }
+
             node.classList.add('th-img-float-right', 'th-img-float-narrow');
             const anchorEl = allChildren[anchorIdx];
             if (anchorEl && anchorEl !== node && anchorEl.parentNode) {
-              // If anchorEl is the heading's first non-figure child, insert figure right before it (so heading stays full-width above)
               anchorEl.parentNode.insertBefore(node, anchorEl);
             }
             usedFig.add(i);
 
             const imgH = Math.max(node.getBoundingClientRect().height || 0, 140);
 
-            // Walk siblings in this range: decide .th-beside-float vs clear:both for tables/boxes, and sum content height
             let contentH = 0;
             for (let k = anchorIdx; k <= endIdx; k++) {
               const el = allChildren[k];
               if (!el || el === node || isLoadedFig(el)) continue;
               const h = Math.max(el.getBoundingClientRect().height || 0, 20);
               if (isBoxOrTable(el)) {
-                if (h <= imgH * 1.2) {
+                const isTbl = isTableBlock(el);
+                const stats = isTbl ? getTableStats(el) : { cols: 0, rows: 0 };
+                // Strict direction-2 threshold: only compact blocks (<= 100% image height, and <= 4 cols for tables) stay beside image
+                const fitsBeside = h <= imgH && (!isTbl || stats.cols <= 4);
+                if (fitsBeside) {
                   el.classList.add('th-beside-float');
                   contentH += h;
                 } else {
@@ -12033,11 +12076,49 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
               }
             }
 
-            // Choose wide vs narrow image column based on whether content exceeds image height
             if (contentH < imgH) {
               node.classList.remove('th-img-float-narrow');
               node.classList.add('th-img-float-wide');
             }
+          }
+
+          // Phase 2: Pair adjacent compact blocks in EXACT document order (left = first, right = second):
+          // supports (table/box + table/box) AND (unfloated figure + compact table/box) or vice versa.
+          const isCompactBoxOrTbl = (el) => {
+            if (!el || !isBoxOrTable(el) || el.classList.contains('th-beside-float')) return false;
+            const h = el.getBoundingClientRect().height || 0;
+            if (h <= 0) return false;
+            if (isTableBlock(el)) {
+              const { cols, rows } = getTableStats(el);
+              return cols > 0 && cols <= 4 && rows <= 8 && h <= 460;
+            }
+            return h <= 320;
+          };
+          const isPairableFig = (el) => {
+            if (!el || !isLoadedFig(el) || el.classList.contains('th-img-float-right')) return false;
+            return true;
+          };
+          const freshChildren = Array.from(bodyEl.children);
+          for (let i = 0; i < freshChildren.length - 1; i++) {
+            const a = freshChildren[i];
+            const b = freshChildren[i + 1];
+            const aBox = isCompactBoxOrTbl(a), bBox = isCompactBoxOrTbl(b);
+            const aFig = isPairableFig(a), bFig = isPairableFig(b);
+            const canPair = (aBox && bBox) || (aFig && bBox) || (aBox && bFig);
+            if (!canPair) continue;
+            if (aBox && bBox) {
+              const hA = Math.max(a.getBoundingClientRect().height || 0, 40);
+              const hB = Math.max(b.getBoundingClientRect().height || 0, 40);
+              if (Math.max(hA, hB) > Math.min(hA, hB) * 2.4) continue;
+            }
+            const parent = a.parentNode;
+            if (!parent) continue;
+            const grid = document.createElement('div');
+            grid.className = 'th-pair-grid';
+            parent.insertBefore(grid, a);
+            grid.appendChild(a);
+            grid.appendChild(b);
+            i++; // skip b since it's now paired
           }
         }
         _reapplyTwoColFn = applyTheoryTwoColSections;
