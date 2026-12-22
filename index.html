@@ -12469,11 +12469,13 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
           bodyEl.querySelectorAll('.th-beside-float, .th-force-clear').forEach(el => {
             el.classList.remove('th-beside-float', 'th-force-clear');
           });
-          // Always restore original document order by data-th-bidx so async Drive image loads never scramble order
+          // Always restore exact original document order using data-th-ord stamped on every top-level child on first run
           const origKids = Array.from(bodyEl.children);
-          if (origKids.length > 1 && origKids.some(el => el.hasAttribute('data-th-bidx'))) {
+          if (origKids.length > 0 && !origKids.some(el => el.hasAttribute('data-th-ord'))) {
+            origKids.forEach((el, pos) => el.setAttribute('data-th-ord', String(pos)));
+          } else if (origKids.length > 1) {
             const indexed = origKids.map((el, pos) => {
-              const raw = el.getAttribute('data-th-bidx');
+              const raw = el.getAttribute('data-th-ord');
               const num = raw !== null && raw !== '' ? Number(raw) : NaN;
               return { el, key: Number.isFinite(num) ? num : pos + 100000, pos };
             });
