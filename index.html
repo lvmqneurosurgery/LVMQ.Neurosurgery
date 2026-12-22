@@ -20772,7 +20772,40 @@ ${cleaned.slice(0, 60000)}`;
             return 0;
           }
 
+          // Find "Đã nhập" subfolder inside Brine (create only if missing) so imported files move out and won't duplicate across devices
+          let importedFolderId = null;
+          try {
+            const subRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(`mimeType='application/vnd.google-apps.folder' and '${brineFolder.id}' in parents and trashed=false`)}&fields=files(id,name)&pageSize=50`, {
+              headers: { Authorization: `Bearer ${token}` }
+            });
+            if (subRes.ok) {
+              const subData = await subRes.json();
+              const norm = (s) => String(s || '').normalize('NFC').trim().toLowerCase();
+              const found = (subData.files || []).find(f => norm(f.name) === 'đã nhập');
+              if (found) importedFolderId = found.id;
+            }
+            if (!importedFolderId) {
+              const createRes = await fetch('https://www.googleapis.com/drive/v3/files?fields=id,name', {
+                method: 'POST',
+                headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  name: 'Đã nhập',
+                  mimeType: 'application/vnd.google-apps.folder',
+                  parents: [brineFolder.id]
+                })
+              });
+              if (createRes.ok) {
+                const created = await createRes.json();
+                importedFolderId = created.id || null;
+              }
+            }
+          } catch (subErr) {
+            console.warn('Không tìm/tạo được thư mục Đã nhập:', subErr);
+          }
+
           let importedCount = 0;
+          let movedCount = 0;
+          let moveFailed = 0;
           const importedLabels = [];
           for (const file of pending) {
             try {
@@ -20786,7 +20819,26 @@ ${cleaned.slice(0, 60000)}`;
               importedCount++;
               const kindName = res.kind === 'theory' ? 'Lý thuyết' : (res.kind === 'scale' ? 'Thang điểm' : 'Sổ tay');
               const itemTitle = actionObj.title || actionObj.name || file.name;
-              importedLabels.push(`${kindName}: ${itemTitle}`);
+              let movedNote = '';
+              if (importedFolderId) {
+                try {
+                  const mvRes = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?addParents=${encodeURIComponent(importedFolderId)}&removeParents=${encodeURIComponent(brineFolder.id)}&fields=id,parents`, {
+                    method: 'PATCH',
+                    headers: { Authorization: `Bearer ${token}` }
+                  });
+                  if (mvRes.ok) {
+                    movedCount++;
+                    movedNote = ' (đã chuyển vào Đã nhập)';
+                  } else {
+                    moveFailed++;
+                    console.warn('Không chuyển được file vào Đã nhập:', file.name, mvRes.status);
+                  }
+                } catch (mvErr) {
+                  moveFailed++;
+                  console.warn('Lỗi chuyển file vào Đã nhập:', file.name, mvErr);
+                }
+              }
+              importedLabels.push(`${kindName}: ${itemTitle}${movedNote}`);
             } catch (fileErr) {
               if (!silent) showToast(`Lỗi nhập "${file.name}": ${fileErr.message}`);
             }
@@ -20794,7 +20846,8 @@ ${cleaned.slice(0, 60000)}`;
           saveProcessedBrineDriveFiles(processed);
           if (importedCount > 0) {
             if (typeof pushLibraryDataToDrive === 'function') pushLibraryDataToDrive();
-            showToast(forceLatest ? `Đã nhập lại: ${importedLabels[0] || 'file mới nhất'}` : `Đã nhập ${importedCount} mục`);
+            const mvSuffix = moveFailed > 0 ? ` (${moveFailed} file chưa chuyển được)` : (movedCount > 0 ? ' · đã chuyển vào Đã nhập' : '');
+            showToast((forceLatest ? `Đã nhập lại: ${importedLabels[0] || 'file mới nhất'}` : `Đã nhập ${importedCount} mục`) + mvSuffix);
             if (typeof geminiHistory !== 'undefined' && Array.isArray(geminiHistory)) {
               geminiHistory.push({
                 role: 'model',
