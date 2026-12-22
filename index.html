@@ -1150,6 +1150,18 @@
         clear: none !important;
         min-width: 0;
       }
+      .theory-article-body .th-pair-grid.th-pair-grid-figs figure.th-image {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        min-width: 0;
+      }
+      .theory-article-body .th-pair-grid.th-pair-grid-figs figure.th-image img {
+        width: 100% !important;
+        height: auto !important;
+        max-width: 100% !important;
+        display: block !important;
+      }
     }
     /* Highlight inline colors (3 light tints of c1, c2, c3) */
     .th-hl-c1 { background-color: color-mix(in srgb, var(--app-c1, #0066CC) 22%, transparent) !important; border-radius: 4px; padding: 0 2px; }
@@ -2402,11 +2414,11 @@
           <button id="headerThemeToggleBtn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center transition-all hover:opacity-85 border-0 shrink-0" title="Đang tự động theo máy (Tối) — nhấn để đổi thủ công" aria-label="Đổi chế độ Sáng / Tối">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4" id="headerThemeIcon" data-lucide="moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
           </button>
-          <button id="openGeminiBtn" type="button" class="relative w-8 h-8 rounded-full flex items-center justify-center transition-all hover:opacity-85 border-0 shrink-0" title="Bật/Tắt bong bóng chat Brine" aria-label="Bật/Tắt bong bóng chat Brine">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg>
-          </button>
           <button id="headerQuickNoteBtn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center transition-all hover:opacity-85 border-0 shrink-0" title="Tạo ghi chú nhanh" aria-label="Ghi chú nhanh">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"></path><path d="M15 3v4a2 2 0 0 0 2 2h4"></path><path d="M8 13h8"></path><path d="M8 17h5"></path></svg>
+          </button>
+          <button id="openGeminiBtn" type="button" class="relative w-8 h-8 rounded-full flex items-center justify-center transition-all hover:opacity-85 border-0 shrink-0" title="Bật/Tắt bong bóng chat Brine" aria-label="Bật/Tắt bong bóng chat Brine">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg>
           </button>
           <button id="accountBtn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center overflow-hidden transition-all hover:opacity-85 border-0 shrink-0" title="Đăng nhập &amp; liên kết Google Drive" aria-label="Đăng nhập &amp; liên kết Google Drive">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
@@ -4829,11 +4841,9 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
             <button id="theoryDetailThemeToggleBtn" type="button" class="th-cm-bar-btn shrink-0" style="background-color: var(--app-surface, #FFFFFF) !important; color: var(--theory-body-color, #2C3128);" title="Đang bật Chế độ tối (nhấn để đổi)" aria-label="Đổi chế độ Sáng / Tối">
               <svg id="theoryDetailThemeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
             </button>
-            <button id="theoryDetailBrineToggleBtn" type="button" class="th-cm-bar-btn shrink-0" style="background-color: var(--app-surface, #FFFFFF); color: var(--theory-body-color, #2C3128);" title="Bật/Tắt bong bóng chat Brine" aria-label="Bật/Tắt bong bóng chat Brine">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg>
-            </button>
-            <button id="theoryDetailQuickNoteBtn" type="button" class="th-cm-bar-btn shrink-0" style="background-color: var(--app-surface, #FFFFFF); color: var(--theory-body-color, #2C3128);" title="Tạo ghi chú nhanh" aria-label="Ghi chú nhanh">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"></path><path d="M15 3v4a2 2 0 0 0 2 2h4"></path><path d="M8 13h8"></path><path d="M8 17h5"></path></svg>
+            <button id="theoryCmToggleBtn" type="button" class="th-cm-bar-btn shrink-0" style="background-color: var(--app-surface, #FFFFFF) !important; color: var(--theory-body-color, #2C3128); opacity: 1;" title="Đang hiện tất cả comment (bấm để ẩn)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+            <button id="theoryCmModeBtn" type="button" class="th-cm-bar-btn shrink-0" style="background-color: var(--app-surface, #FFFFFF); color: var(--theory-body-color, #2C3128);" title="Chế độ Xem (bấm để bật Comment)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="M8 10h8"></path><path d="M8 14h4"></path></svg>
             </button>
             <div class="relative inline-flex items-center">
               <button id="theoryCmClearBtn" type="button" class="hidden th-cm-bar-btn shrink-0" style="background-color: var(--app-surface, #FFFFFF) !important; color: var(--theory-body-color, #2C3128);" title="Xóa comment">
@@ -4851,10 +4861,12 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
             <button id="theoryDetailEditBtn" type="button" class="dev-only th-cm-bar-btn shrink-0 text-[#2C3128]" style="background-color: var(--app-surface, #FFFFFF) !important;" title="Sửa bài">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
             </button>
-            <button id="theoryCmModeBtn" type="button" class="th-cm-bar-btn shrink-0" style="background-color: var(--app-surface, #FFFFFF); color: var(--theory-body-color, #2C3128);" title="Chế độ Xem (bấm để bật Comment)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="M8 10h8"></path><path d="M8 14h4"></path></svg>
+            <button id="theoryDetailBrineToggleBtn" type="button" class="th-cm-bar-btn shrink-0" style="background-color: var(--app-surface, #FFFFFF); color: var(--theory-body-color, #2C3128);" title="Bật/Tắt bong bóng chat Brine" aria-label="Bật/Tắt bong bóng chat Brine">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg>
             </button>
-            <button id="theoryCmToggleBtn" type="button" class="th-cm-bar-btn shrink-0" style="background-color: var(--app-surface, #FFFFFF) !important; color: var(--theory-body-color, #2C3128); opacity: 1;" title="Đang hiện tất cả comment (bấm để ẩn)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+            <button id="theoryDetailQuickNoteBtn" type="button" class="th-cm-bar-btn shrink-0" style="background-color: var(--app-surface, #FFFFFF); color: var(--theory-body-color, #2C3128);" title="Tạo ghi chú nhanh" aria-label="Ghi chú nhanh">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"></path><path d="M15 3v4a2 2 0 0 0 2 2h4"></path><path d="M8 13h8"></path><path d="M8 17h5"></path></svg>
+            </button>
             <button id="theoryCmUndoBtn" type="button" class="hidden th-cm-bar-btn shrink-0" style="background-color: var(--app-surface, #FFFFFF) !important; color: var(--theory-body-color, #2C3128); opacity: 0.35;" title="Hoàn tác (Undo)">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M4 8v5h5"></path><path d="M20 17a8 8 0 0 0-8-8 8 8 0 0 0-5.4 2.1L4 13"></path></svg>
             </button>
@@ -8466,7 +8478,8 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
             THEORY_DRIVE_FILENAME,
             {
               updatedAt,
-              articles: Array.isArray(theoryList) ? theoryList : []
+              articles: Array.isArray(theoryList) ? theoryList : [],
+              categories: (typeof theoryCatsList !== 'undefined' && Array.isArray(theoryCatsList)) ? theoryCatsList : undefined
             },
             theoryFolderId,
             token,
@@ -8505,6 +8518,12 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
               if (!cur || rTs >= cTs) byId.set(r.id, r);
             });
             theoryList = Array.from(byId.values());
+            if (Array.isArray(remote && remote.categories) && remote.categories.length > 0 && typeof theoryCatsList !== 'undefined') {
+              const mergedCats = Array.from(new Set([...remote.categories, ...(Array.isArray(theoryCatsList) ? theoryCatsList : [])]));
+              theoryCatsList = mergedCats;
+              try { localStorage.setItem(THEORY_CATS_LIST_KEY, JSON.stringify(theoryCatsList)); } catch (_) {}
+              if (typeof renderDynamicTheoryCats === 'function') renderDynamicTheoryCats();
+            }
             localStorage.setItem(THEORY_META_KEY, String(remoteUpdatedAt));
             saveTheoryList(true);
             if (typeof renderTheoryTab === 'function') renderTheoryTab();
@@ -8520,6 +8539,145 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
             await pushTheoryToDrive();
             return theoryList.length;
           }
+        } catch (e) {}
+        return 0;
+      }
+
+      const NOTES_FOLDER_NAME = 'Ghi chú';
+      const NOTES_DRIVE_FILENAME = 'notes_data.json';
+      const NOTES_META_KEY = 'neuro_notes_meta_v1';
+      const NOTES_DELETED_KEY = 'neuro_notes_deleted_ids_v1';
+      const NOTES_TAG_META_KEY = 'neuro_note_tag_tree_meta_v1';
+      let pushNotesTimer = null;
+
+      function loadNotesDeletedMap() {
+        try {
+          const obj = JSON.parse(localStorage.getItem(NOTES_DELETED_KEY) || '{}');
+          return (obj && typeof obj === 'object' && !Array.isArray(obj)) ? obj : {};
+        } catch (e) { return {}; }
+      }
+      function saveNotesDeletedMap(map) {
+        try { localStorage.setItem(NOTES_DELETED_KEY, JSON.stringify(map || {})); } catch (e) {}
+      }
+      function parseNoteTs(n) {
+        if (!n) return 0;
+        const num = Number(n.updatedAtMs || n.lastActiveAt || 0);
+        if (num > 0) return num;
+        const raw = n.updatedAt;
+        if (typeof raw === 'number' && raw > 0) return raw;
+        const p = Date.parse(String(raw || ''));
+        return Number.isFinite(p) ? p : 0;
+      }
+      function scheduleNotesDrivePush() {
+        if (typeof getValidStoredToken !== 'function' || !getValidStoredToken()) return;
+        if (pushNotesTimer) clearTimeout(pushNotesTimer);
+        pushNotesTimer = setTimeout(() => {
+          pushNotesToDrive();
+        }, 1800);
+      }
+      async function pushNotesToDrive() {
+        const cfg = loadDriveConfig();
+        const token = getValidStoredToken();
+        if (!token || !cfg.folderId) return;
+        try {
+          const notesFolderId = await ensureDriveSubfolder(NOTES_FOLDER_NAME, cfg.folderId, token);
+          const remoteFiles = await driveApiList(`'${notesFolderId}' in parents and trashed=false`, token);
+          const matchFile = remoteFiles.find(f => f.name === NOTES_DRIVE_FILENAME);
+          const updatedAt = Number(localStorage.getItem(NOTES_META_KEY)) || Date.now();
+          const tagTreeUpdatedAt = Number(localStorage.getItem(NOTES_TAG_META_KEY)) || 0;
+          await upsertDriveJsonFile(
+            NOTES_DRIVE_FILENAME,
+            {
+              updatedAt,
+              notes: Array.isArray(notesList) ? notesList : [],
+              trash: Array.isArray(notesTrash) ? notesTrash : [],
+              deletedIds: loadNotesDeletedMap(),
+              tagTree: (typeof NOTE_TAG_TREE !== 'undefined' && NOTE_TAG_TREE) ? NOTE_TAG_TREE : undefined,
+              tagTreeUpdatedAt
+            },
+            notesFolderId,
+            token,
+            matchFile ? matchFile.id : null
+          );
+        } catch (e) {}
+      }
+      async function syncNotesWithGoogleDrive(cfg, token, notesFolderId) {
+        if (!token || !notesFolderId) return 0;
+        try {
+          const remoteFiles = await driveApiList(`'${notesFolderId}' in parents and trashed=false`, token);
+          const matchFile = remoteFiles.find(f => f.name === NOTES_DRIVE_FILENAME);
+          const localUpdatedAt = Number(localStorage.getItem(NOTES_META_KEY)) || 0;
+          const localTagAt = Number(localStorage.getItem(NOTES_TAG_META_KEY)) || 0;
+          if (!matchFile) {
+            await pushNotesToDrive();
+            return Array.isArray(notesList) ? notesList.length : 0;
+          }
+          const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(matchFile.id)}?alt=media`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (!res.ok) return 0;
+          const remote = await res.json();
+          const remoteUpdatedAt = Number(remote && remote.updatedAt) || 0;
+          const remoteTagAt = Number(remote && remote.tagTreeUpdatedAt) || 0;
+          const remoteNotes = Array.isArray(remote && remote.notes) ? remote.notes : [];
+          const remoteTrash = Array.isArray(remote && remote.trash) ? remote.trash : [];
+
+          // 1. Merge deletedIds tombstones (keeps newest delete timestamp per ID)
+          const mergedDeleted = { ...loadNotesDeletedMap() };
+          if (remote && remote.deletedIds && typeof remote.deletedIds === 'object') {
+            Object.entries(remote.deletedIds).forEach(([id, ts]) => {
+              const t = Number(ts) || 0;
+              if (t > (Number(mergedDeleted[id]) || 0)) mergedDeleted[id] = t;
+            });
+          }
+          saveNotesDeletedMap(mergedDeleted);
+
+          // 2. Merge notes by id (last-write-wins, respecting deletedIds tombstones)
+          const byId = new Map();
+          (Array.isArray(notesList) ? notesList : []).forEach(n => { if (n && n.id) byId.set(n.id, n); });
+          remoteNotes.forEach(r => {
+            if (!r || !r.id) return;
+            const cur = byId.get(r.id);
+            const rTs = parseNoteTs(r);
+            const cTs = cur ? parseNoteTs(cur) : -1;
+            if (!cur || rTs >= cTs) byId.set(r.id, r);
+          });
+          const mergedNotes = Array.from(byId.values()).filter(n => {
+            const delTs = Number(mergedDeleted[n.id]) || 0;
+            return !delTs || parseNoteTs(n) > delTs;
+          });
+
+          // 3. Merge trash by id
+          const trashMap = new Map();
+          (Array.isArray(notesTrash) ? notesTrash : []).forEach(t => { if (t && t.id) trashMap.set(t.id, t); });
+          remoteTrash.forEach(t => { if (t && t.id && !trashMap.has(t.id)) trashMap.set(t.id, t); });
+          const mergedTrash = Array.from(trashMap.values()).filter(t => !byId.has(t.id) || (Number(mergedDeleted[t.id]) || 0) >= parseNoteTs(byId.get(t.id)));
+
+          // 4. Sync tag tree by timestamp
+          if (remoteTagAt > localTagAt && remote && remote.tagTree && typeof remote.tagTree === 'object' && typeof NOTE_TAG_TREE !== 'undefined') {
+            Object.keys(DEFAULT_NOTE_TAG_TREE).forEach(l1 => {
+              if (Array.isArray(remote.tagTree[l1])) {
+                NOTE_TAG_TREE[l1] = remote.tagTree[l1].map(x => String(x || '').trim()).filter(Boolean);
+              }
+            });
+            try {
+              localStorage.setItem(NOTE_TAG_TREE_STORAGE_KEY, JSON.stringify(NOTE_TAG_TREE));
+              localStorage.setItem(NOTES_TAG_META_KEY, String(remoteTagAt));
+            } catch (_) {}
+          }
+
+          notesList = mergedNotes;
+          notesTrash = mergedTrash;
+          saveTrashData();
+          localStorage.setItem(NOTES_META_KEY, String(Math.max(localUpdatedAt, remoteUpdatedAt, Date.now())));
+          saveNotesList(true);
+
+          if (localUpdatedAt > remoteUpdatedAt || localTagAt > remoteTagAt || (remoteNotes.length === 0 && notesList.length > 0)) {
+            await pushNotesToDrive();
+          }
+          if (typeof renderNotesTab === 'function' && state.activeTab === 'notes') renderNotesTab();
+          if (typeof updateTrashBadges === 'function') updateTrashBadges();
+          return notesList.length;
         } catch (e) {}
         return 0;
       }
@@ -9107,6 +9265,8 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
           await syncSurgeriesWithGoogleDrive(cfg, token, _surgFId);
           const theoryFolderId = await ensureDriveSubfolder(THEORY_FOLDER_NAME, cfg.folderId, token);
           await syncTheoryWithGoogleDrive(cfg, token, theoryFolderId);
+          const notesFolderId = await ensureDriveSubfolder(NOTES_FOLDER_NAME, cfg.folderId, token);
+          await syncNotesWithGoogleDrive(cfg, token, notesFolderId);
           const updatedCfg = loadDriveConfig();
           updatedCfg.lastSync = new Date().toLocaleString('vi-VN');
           saveDriveConfig(updatedCfg);
@@ -9406,8 +9566,12 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
         Object.keys(DEFAULT_NOTE_TAG_TREE).forEach(l1 => { copy[l1] = [...DEFAULT_NOTE_TAG_TREE[l1]]; });
         return copy;
       }
-      function saveNoteTagTree() {
-        try { localStorage.setItem(NOTE_TAG_TREE_STORAGE_KEY, JSON.stringify(NOTE_TAG_TREE)); } catch (_) {}
+      function saveNoteTagTree(skipPush = false) {
+        try {
+          localStorage.setItem(NOTE_TAG_TREE_STORAGE_KEY, JSON.stringify(NOTE_TAG_TREE));
+          if (!skipPush) localStorage.setItem(NOTES_TAG_META_KEY, String(Date.now()));
+        } catch (_) {}
+        if (!skipPush && typeof scheduleNotesDrivePush === 'function') scheduleNotesDrivePush();
       }
       const NOTE_TAG_TREE = loadNoteTagTree();
       const NOTE_TAG_L1_LIST = Object.keys(NOTE_TAG_TREE);
@@ -9940,8 +10104,12 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
       })();
       
 
-      function saveNotesList() {
-        try { localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notesList)); } catch (e) {}
+      function saveNotesList(skipPush = false) {
+        try {
+          localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notesList));
+          if (!skipPush) localStorage.setItem(NOTES_META_KEY, String(Date.now()));
+        } catch (e) {}
+        if (!skipPush && typeof scheduleNotesDrivePush === 'function') scheduleNotesDrivePush();
       }
       function saveTheoryList(skipPush = false) {
         try {
@@ -11663,7 +11831,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
         if (!html) return '';
         const div = document.createElement('div');
         div.innerHTML = String(html);
-        const allowed = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'SPAN', 'BR', 'FONT']);
+        const allowed = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'SUB', 'SUP', 'SPAN', 'BR', 'FONT']);
         function clean(node) {
           Array.from(node.childNodes).forEach(ch => {
             if (ch.nodeType === 3) return;
@@ -11971,14 +12139,17 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
               const isActCell = _theoryActiveTableCell.bIdx === idx && _theoryActiveTableCell.r === rIdx && _theoryActiveTableCell.c === cIdx;
               const ring = isActCell ? 'box-shadow:inset 0 0 0 2px var(--app-c1,#0066CC);' : '';
               const savedCellHtml = (b.cellHtml && b.cellHtml[`${rIdx}:${cIdx}`]) ? b.cellHtml[`${rIdx}:${cIdx}`] : null;
-              const cellInner = savedCellHtml ? sanitizeTheoryInlineHtml(savedCellHtml) : escapeHtml(val).replace(/\r?\n/g, '<br>');
+              const cellInner = savedCellHtml ? sanitizeTheoryInlineHtml(savedCellHtml) : (/<\/?(?:b|strong|i|em|u|sub|sup|br|span)\b[^>]*>/i.test(String(val)) ? sanitizeTheoryInlineHtml(val) : escapeHtml(val).replace(/\r?\n/g, '<br>'));
               tds.push(`<td${spanAttrs} style="padding:2px !important;vertical-align:top;${bg}${br}${bb}${ring}"><div contenteditable="true" data-th-cell="${idx}:${rIdx}:${cIdx}" data-placeholder="${isHeadR ? 'Tiêu đề' : '...'}" class="w-full min-h-[28px] px-2 py-1.5 bg-transparent border-0 focus:outline-none ${isHeadR ? 'font-bold' : (isHeadC ? 'font-semibold' : '')}">${cellInner}</div></td>`);
             } else {
               const tag = isHeadR ? 'th' : 'td';
               const savedCellHtml = (b.cellHtml && b.cellHtml[`${rIdx}:${cIdx}`]) ? b.cellHtml[`${rIdx}:${cIdx}`] : null;
+              const valHasInlineHtml = !savedCellHtml && /<\/?(?:b|strong|i|em|u|sub|sup|br|span)\b[^>]*>/i.test(String(val));
               const cellHtml = savedCellHtml
                 ? renderTheoryRichLinesHtml({ html: savedCellHtml }, { theoryId: activeTheoryDetailId || '', bIdx: idx, rIdx, cIdx })
-                : renderTheoryRichLinesHtml(val, { theoryId: activeTheoryDetailId || '', bIdx: idx, rIdx, cIdx });
+                : (valHasInlineHtml
+                    ? renderTheoryRichLinesHtml({ html: val }, { theoryId: activeTheoryDetailId || '', bIdx: idx, rIdx, cIdx })
+                    : renderTheoryRichLinesHtml(val, { theoryId: activeTheoryDetailId || '', bIdx: idx, rIdx, cIdx }));
               tds.push(`<${tag}${spanAttrs} data-th-tcell="${idx}:${rIdx}:${cIdx}" style="padding:7px 10px !important;vertical-align:top;white-space:normal;word-break:normal !important;overflow-wrap:break-word !important;hyphens:none !important;${bg}${br}${bb}">${cellHtml}</${tag}>`);
             }
           }
@@ -12298,6 +12469,23 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
           bodyEl.querySelectorAll('.th-beside-float, .th-force-clear').forEach(el => {
             el.classList.remove('th-beside-float', 'th-force-clear');
           });
+          // Always restore original document order by data-th-bidx so async Drive image loads never scramble order
+          const origKids = Array.from(bodyEl.children);
+          if (origKids.length > 1 && origKids.some(el => el.hasAttribute('data-th-bidx'))) {
+            const indexed = origKids.map((el, pos) => {
+              const raw = el.getAttribute('data-th-bidx');
+              const num = raw !== null && raw !== '' ? Number(raw) : NaN;
+              return { el, key: Number.isFinite(num) ? num : pos + 100000, pos };
+            });
+            let outOfOrder = false;
+            for (let x = 1; x < indexed.length; x++) {
+              if (indexed[x].key < indexed[x - 1].key) { outOfOrder = true; break; }
+            }
+            if (outOfOrder) {
+              indexed.sort((a, b) => a.key - b.key || a.pos - b.pos);
+              indexed.forEach(item => bodyEl.appendChild(item.el));
+            }
+          }
           if (window.innerWidth < 768) return;
 
           const allChildren = Array.from(bodyEl.children);
@@ -12369,6 +12557,19 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
               }
             }
 
+            // Count images in this section: if there are 2+ images, DO NOT float them all into a single narrow right column!
+            // Leave them in exact document order so Phase 2 pairs them cleanly 2 per row in .th-pair-grid.
+            let figCountInSec = 0;
+            for (let k = anchorIdx; k <= endIdx; k++) {
+              const el = allChildren[k];
+              if (el && el.tagName === 'FIGURE') figCountInSec++;
+            }
+            if (figCountInSec >= 2) {
+              for (let k = anchorIdx; k <= endIdx; k++) {
+                if (allChildren[k] && allChildren[k].tagName === 'FIGURE') usedFig.add(k);
+              }
+              continue;
+            }
             // Check if there is any actual wrapping text/list content (or pairable neighbor) in this section.
             // If there is NO text/list content beside the figure, DO NOT float right (avoids a giant blank left column like Sơ đồ 1 + Bảng 5).
             // Instead leave it in normal document order so Phase 2 can pair it side-by-side in .th-pair-grid or keep it centered 1-col!
@@ -12441,7 +12642,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
             const b = freshChildren[i + 1];
             const aBox = isCompactBoxOrTbl(a), bBox = isCompactBoxOrTbl(b);
             const aFig = isPairableFig(a), bFig = isPairableFig(b);
-            const canPair = (aBox && bBox) || (aFig && bBox) || (aBox && bFig);
+            const canPair = (aBox && bBox) || (aFig && bBox) || (aBox && bFig) || (aFig && bFig);
             if (!canPair) continue;
             if (aBox && bBox) {
               const hA = Math.max(a.getBoundingClientRect().height || 0, 40);
@@ -12452,6 +12653,21 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
             if (!parent) continue;
             const grid = document.createElement('div');
             grid.className = 'th-pair-grid';
+            if (aFig && bFig) {
+              const imgA = a.querySelector('img');
+              const imgB = b.querySelector('img');
+              const wA = imgA && imgA.naturalWidth ? imgA.naturalWidth : 1;
+              const hA = imgA && imgA.naturalHeight ? imgA.naturalHeight : 1;
+              const wB = imgB && imgB.naturalWidth ? imgB.naturalWidth : 1;
+              const hB = imgB && imgB.naturalHeight ? imgB.naturalHeight : 1;
+              let rA = Math.max(0.35, Math.min(3.5, wA / hA));
+              let rB = Math.max(0.35, Math.min(3.5, wB / hB));
+              // Keep ratio balance sane if one image is an extreme panorama/strip
+              if (rA / rB > 2.5) rA = rB * 2.5;
+              if (rB / rA > 2.5) rB = rA * 2.5;
+              grid.classList.add('th-pair-grid-figs');
+              grid.style.gridTemplateColumns = `${rA.toFixed(3)}fr ${rB.toFixed(3)}fr`;
+            }
             parent.insertBefore(grid, a);
             grid.appendChild(a);
             grid.appendChild(b);
@@ -15023,7 +15239,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
           if (!n) return;
           openConfirm('Chuyển vào thùng rác?', `Bạn có chắc chắn muốn chuyển ghi chú "${n.title}" vào Thùng rác?`, () => {
             notesList = notesList.filter(x => x.id !== n.id);
-            notesTrash.unshift({ ...n, deletedAt: new Date().toLocaleString('vi-VN') });
+            const _dm = loadNotesDeletedMap(); _dm[n.id] = Date.now(); saveNotesDeletedMap(_dm); notesTrash.unshift({ ...n, deletedAt: new Date().toLocaleString('vi-VN') });
             clearEditorAutoDraft('note');
             saveNotesList();
             saveTrashData();
@@ -22315,15 +22531,15 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
       // ==========================================
       // 6-COLOR APP THEME SYSTEM: 6 SETS (3 LIGHT + 3 DARK)
       // ==========================================
-      const THEME_SETS_KEY = 'neuro_theme_sets_5c_v8';
+      const THEME_SETS_KEY = 'neuro_theme_sets_5c_v9';
       const THEME_ACTIVE_ID_KEY = 'neuro_theme_active_id_5c_v1';
       const NIGHT_MODE_KEY = 'neuro_night_mode_v1';
 
       // 3 Unified 5-Color Theme Sets (shared across both Light & Dark modes)
       // c1: Màu 1 (Chính 1), c2: Màu 2 (Chính 2), c3: Màu 3 (Phụ), light: Màu 4 (Trắng cơ bản), dark: Màu 5 (Đen cơ bản)
       const DEFAULT_THEME_SETS = [
-        { id: 'set_1', label: 'Bộ 1', c1: '#0066CC', c2: '#8FD01A', c3: '#614B3F', light: '#FFFFFF', dark: '#000000' },
-        { id: 'set_2', label: 'Bộ 2', c1: '#4BA5A5', c2: '#D79A6E', c3: '#2C684F', light: '#FFFFFF', dark: '#000000' },
+        { id: 'set_1', label: 'Bộ 1', c1: '#0066CC', c2: '#8FC02C', c3: '#614B3F', light: '#FFFFFF', dark: '#000000' },
+        { id: 'set_2', label: 'Bộ 2', c1: '#2872A6', c2: '#BB3D3D', c3: '#2A8064', light: '#FFFFFF', dark: '#000000' },
         { id: 'set_3', label: 'Bộ 3', c1: '#993A58', c2: '#3D799E', c3: '#E5AC49', light: '#F8FCFF', dark: '#01040D' },
         { id: 'set_4', label: 'Bộ 4', c1: '#CA6F90', c2: '#EBAD3E', c3: '#769258', light: '#FFF6F7', dark: '#282222' },
         { id: 'set_5', label: 'Bộ 5', c1: '#C04D3B', c2: '#697C83', c3: '#8D9393', light: '#F2F2F2', dark: '#1F1919' }
@@ -22332,23 +22548,24 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
       function loadThemeSets() {
         try {
           let saved = JSON.parse(localStorage.getItem(THEME_SETS_KEY) || 'null');
-          let migratedFromV7 = false;
+          let migratedFromV8 = false;
           if (!saved) {
-            saved = JSON.parse(localStorage.getItem('neuro_theme_sets_5c_v7') || 'null');
-            migratedFromV7 = !!saved;
+            saved = JSON.parse(localStorage.getItem('neuro_theme_sets_5c_v8') || 'null');
+            migratedFromV8 = !!saved;
           }
           if (Array.isArray(saved) && saved.length === DEFAULT_THEME_SETS.length) {
             return DEFAULT_THEME_SETS.map((def, idx) => {
               const s = saved[idx] || {};
-              const useNewSet5 = migratedFromV7 && def.id === 'set_5';
+              const useNewSet1C2 = migratedFromV8 && def.id === 'set_1';
+              const useNewSet2 = migratedFromV8 && def.id === 'set_2';
               return {
                 id: def.id,
                 label: def.label,
-                c1: /^#[0-9A-Fa-f]{6}$/.test(s.c1 || '') ? s.c1 : def.c1,
-                c2: /^#[0-9A-Fa-f]{6}$/.test(s.c2 || '') ? s.c2 : def.c2,
-                c3: (!useNewSet5 && /^#[0-9A-Fa-f]{6}$/.test(s.c3 || '')) ? s.c3 : def.c3,
-                light: (!useNewSet5 && /^#[0-9A-Fa-f]{6}$/.test(s.light || '')) ? s.light : def.light,
-                dark: /^#[0-9A-Fa-f]{6}$/.test(s.dark || '') ? s.dark : def.dark,
+                c1: (!useNewSet2 && /^#[0-9A-Fa-f]{6}$/.test(s.c1 || '')) ? s.c1 : def.c1,
+                c2: (!useNewSet1C2 && !useNewSet2 && /^#[0-9A-Fa-f]{6}$/.test(s.c2 || '')) ? s.c2 : def.c2,
+                c3: (!useNewSet2 && /^#[0-9A-Fa-f]{6}$/.test(s.c3 || '')) ? s.c3 : def.c3,
+                light: (!useNewSet2 && /^#[0-9A-Fa-f]{6}$/.test(s.light || '')) ? s.light : def.light,
+                dark: (!useNewSet2 && /^#[0-9A-Fa-f]{6}$/.test(s.dark || '')) ? s.dark : def.dark,
               };
             });
           }
