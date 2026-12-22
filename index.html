@@ -646,6 +646,14 @@
     .th-ref-flash {
       animation: thRefFlashAnim 1.4s ease-out;
     }
+    #searchInput, #theorySearchInput, #surgerySearchInput, #noteSearchInput, #globalSearchInput {
+      font-size: 12px !important;
+      font-weight: 500 !important;
+    }
+    #searchInput::placeholder, #theorySearchInput::placeholder, #surgerySearchInput::placeholder, #noteSearchInput::placeholder, #globalSearchInput::placeholder {
+      color: var(--app-muted, #8A8D84) !important;
+      opacity: 1 !important;
+    }
     #theoryEditorOverlay #theoryEditorPage input[data-th-field="caption"].th-ed-tbl-cap {
       font-size: 12.5px !important;
       font-weight: 600 !important;
@@ -1964,6 +1972,14 @@
             #accountLogoutBtn * {
               color: #FFFFFF !important;
             }
+            #accountBrineImportBtn {
+              background-color: var(--app-c3) !important;
+              color: #FFFFFF !important;
+              border: 0 !important;
+            }
+            #accountBrineImportBtn * {
+              color: #FFFFFF !important;
+            }
             #connectGeminiKeyBtn {
               background-color: var(--app-c3) !important;
               color: #FFFFFF !important;
@@ -2363,8 +2379,8 @@ Luôn loại trừ nguyên nhân ngoại khoa cần mổ cấp cứu (máu tụ 
       <p id="heroSubtitle" class="hidden">0 cuốn sách trong tủ cá nhân</p>
       <div class="space-y-2 !mt-0">
         <div class="relative w-full">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-          <input id="searchInput" type="text" placeholder="Tìm theo tên sách, tác giả hoặc ghi chú..." class="w-full h-[30px] pl-10 pr-9 py-0 rounded-full bg-white border-0 text-sm text-[#2C3128] placeholder:text-[#8A8D84] focus:outline-none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4 text-[#8A8D84] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          <input id="searchInput" type="text" placeholder="Tìm theo tên sách, tác giả hoặc ghi chú..." class="w-full h-[30px] pl-10 pr-9 py-0 rounded-full bg-white border-0 text-xs font-medium text-[#2C3128] placeholder:text-[#8A8D84] focus:outline-none">
           <button id="clearSearchBtn" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink" aria-label="Xóa tìm kiếm">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
           </button>
@@ -2707,8 +2723,8 @@ Luôn loại trừ nguyên nhân ngoại khoa cần mổ cấp cứu (máu tụ 
     <section id="tab-theory" class="space-y-4 pb-12 hidden">
       <div class="th-filter-grid">
         <div class="th-fg-search relative">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-          <input id="theorySearchInput" type="text" placeholder="Tìm nhanh: Tăng áp lực nội, Xuất huyết dưới nhện, Hội chứng chùm đuôi..." class="w-full h-[30px] pl-10 pr-4 py-0 rounded-full bg-white border-0 text-sm text-[#2C3128] placeholder:text-[#8A8D84] focus:outline-none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4 text-[#8A8D84] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          <input id="theorySearchInput" type="text" placeholder="Tìm nhanh: Tăng áp lực nội, Xuất huyết dưới nhện, Hội chứng chùm đuôi..." class="w-full h-[30px] pl-10 pr-4 py-0 rounded-full bg-white border-0 text-xs font-medium text-[#2C3128] placeholder:text-[#8A8D84] focus:outline-none">
         </div>
         <div id="theoryDomainPills" class="th-fg-domain flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5">
           <button type="button" data-theory-domain="all" class="theory-domain-pill h-[30px] px-3 rounded-full text-xs font-semibold bg-[#2C3128] text-white inline-flex items-center shrink-0 whitespace-nowrap">Tất cả</button>
@@ -2802,8 +2818,8 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
       <div id="surgeryFilterBar" class="space-y-2">
         <div id="surgeryTopFilterRow" class="flex flex-col gap-2">
           <div id="surgerySearchWrap" class="relative w-full">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-            <input id="surgerySearchInput" type="text" placeholder="Tìm tên bệnh nhân, mã BN, chẩn đoán, phương pháp mổ, ekip..." class="w-full h-[30px] pl-10 pr-4 py-0 rounded-full bg-white border-0 text-sm text-[#2C3128] placeholder:text-[#8A8D84] focus:outline-none">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4 text-[#8A8D84] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            <input id="surgerySearchInput" type="text" placeholder="Tìm tên bệnh nhân, mã BN, chẩn đoán, phương pháp mổ, ekip..." class="w-full h-[30px] pl-10 pr-4 py-0 rounded-full bg-white border-0 text-xs font-medium text-[#2C3128] placeholder:text-[#8A8D84] focus:outline-none">
           </div>
 
           <div id="surgeryDomainPills" class="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar">
@@ -3650,8 +3666,8 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
     <section id="tab-notes" class="space-y-4 pb-12">
       <div class="space-y-2">
         <div class="relative w-full">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-          <input id="noteSearchInput" type="text" placeholder="Tìm trong ghi chú..." class="w-full h-[30px] pl-10 pr-4 py-0 rounded-full bg-white border-0 text-sm text-[#2C3128] placeholder:text-[#8A8D84] focus:outline-none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4 text-[#8A8D84] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          <input id="noteSearchInput" type="text" placeholder="Tìm trong ghi chú..." class="w-full h-[30px] pl-10 pr-4 py-0 rounded-full bg-white border-0 text-xs font-medium text-[#2C3128] placeholder:text-[#8A8D84] focus:outline-none">
         </div>
         <div class="flex items-center gap-2">
           <div id="noteTagPills" class="flex-1 min-w-0 flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5"><button type="button" data-note-tag="all" class="note-tag-pill h-[30px] px-3 rounded-full text-xs font-semibold bg-[#2C3128] text-white inline-flex items-center shrink-0 whitespace-nowrap">Tất cả</button><button type="button" data-note-tag="Lâm sàng" class="note-tag-pill h-[30px] px-3 rounded-full text-xs font-medium bg-white border border-black/10 text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center shrink-0 whitespace-nowrap">Lâm sàng</button><button type="button" data-note-tag="Lý thuyết" class="note-tag-pill h-[30px] px-3 rounded-full text-xs font-medium bg-white border border-black/10 text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center shrink-0 whitespace-nowrap">Lý thuyết</button><button type="button" data-note-tag="Khác" class="note-tag-pill h-[30px] px-3 rounded-full text-xs font-medium bg-white border border-black/10 text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center shrink-0 whitespace-nowrap">Khác</button></div>
@@ -4000,6 +4016,9 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
           </div>
         </div>
         <div class="flex items-center gap-2">
+          <button id="accountBrineImportBtn" type="button" title="Nhập từ thư mục Brine (nhấn giữ: nhập lại file mới nhất)" aria-label="Nhập từ thư mục Brine" class="w-9 h-9 rounded-full border-0 text-white hover:opacity-90 active:scale-95 inline-flex items-center justify-center shrink-0 transition-all hidden select-none" style="background-color: var(--app-c3) !important; color: #FFFFFF !important; border: 0 !important; touch-action: manipulation;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
+          </button>
           <button id="accountSyncNowBtn" type="button" class="flex-1 py-2.5 rounded-full bg-[#819B55] hover:bg-[#708947] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" x2="3" y1="12" y2="12"></line></svg> Đăng nhập Google Drive</button>
           <button id="accountLogoutBtn" type="button" class="px-4 py-2.5 rounded-full border-0 text-white hover:opacity-90 text-xs font-semibold transition-opacity hidden" style="background-color: var(--app-c2) !important; color: #FFFFFF !important; border: 0 !important;">
             Đăng xuất
@@ -4956,7 +4975,7 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
     <div class="bg-white rounded-[28px] max-w-2xl w-full shadow-2xl border border-[#2C3128]/10 overflow-hidden flex flex-col max-h-[80vh]">
       <div class="p-4 border-b border-black/10 flex items-center gap-2.5">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4 text-[#8A8D84] shrink-0"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-        <input id="globalSearchInput" type="text" placeholder="Tìm tất cả: tên sách, thang điểm, bài lý thuyết, ghi chú..." class="flex-1 text-sm bg-transparent focus:outline-none text-[#2C3128]">
+        <input id="globalSearchInput" type="text" placeholder="Tìm tất cả: tên sách, thang điểm, bài lý thuyết, ghi chú..." class="flex-1 text-xs font-medium bg-transparent focus:outline-none text-[#2C3128] placeholder:text-[#8A8D84]">
         <button id="closeGlobalSearchBtn" type="button" class="p-1.5 rounded-full hover:bg-black/5 text-[#8A8D84]">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
         </button>
@@ -5195,14 +5214,6 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
             <span class="font-medium truncate">Đọc dữ liệu app</span>
           </span>
           <span id="geminiContextEyeBadge" class="px-2 py-0.5 rounded-full bg-black/[0.07] text-[10px] font-semibold text-[#555] shrink-0">Bật</span>
-        </button>
-        <button id="brineScanDriveBtn" type="button" class="w-full px-2.5 py-2 rounded-xl hover:bg-black/[0.05] flex items-center gap-2 text-left transition-colors" title="Quét thư mục Brine trên Drive">
-          <span class="w-6 h-6 rounded-full bg-black/[0.08] text-[#2C3128] inline-flex items-center justify-center shrink-0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5"><path d="M12 13v8l-4-4"></path><path d="m12 21 4-4"></path><path d="M4.393 15.269A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.436 8.284"></path></svg></span>
-          <span class="font-medium">Nhập từ Drive (Brine)</span>
-        </button>
-        <button id="brinePasteImportBtn" type="button" class="w-full px-2.5 py-2 rounded-xl hover:bg-black/[0.05] flex items-center gap-2 text-left transition-colors" title="Dán từ Clipboard &amp; Tự lưu vào app">
-          <span class="w-6 h-6 rounded-full bg-black/[0.08] text-[#2C3128] inline-flex items-center justify-center shrink-0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M9 14h6"></path><path d="M12 11v6"></path></svg></span>
-          <span class="font-medium">Dán nhanh &amp; Tự lưu</span>
         </button>
         <button id="brineAttachFileBtn" type="button" class="w-full px-2.5 py-2 rounded-xl hover:bg-black/[0.05] flex items-center gap-2 text-left transition-colors" title="Đính kèm ảnh, PDF hoặc tệp văn bản">
           <span class="w-6 h-6 rounded-full bg-black/[0.08] text-[#2C3128] inline-flex items-center justify-center shrink-0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg></span>
@@ -7705,6 +7716,8 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
             : '<i data-lucide="log-in" class="w-3.5 h-3.5"></i> Đăng nhập Google Drive';
         }
         if (logoutBtn) logoutBtn.classList.toggle('hidden', !connected);
+        const brineImportBtn = document.getElementById('accountBrineImportBtn');
+        if (brineImportBtn) brineImportBtn.classList.toggle('hidden', !connected);
 
         const avatarEl = document.getElementById('accountModalAvatar');
         if (connected && cfg.user && cfg.user.photoLink) {
@@ -19489,7 +19502,8 @@ ${cleaned.slice(0, 60000)}`;
         return await r.text();
       }
 
-      async function scanAndAutoImportBrineDriveFolder(silent = true) {
+      async function scanAndAutoImportBrineDriveFolder(silent = true, options = {}) {
+        const forceLatest = !!(options && options.forceLatest);
         if (brineDriveAutoScanInFlight) return 0;
         const cfg = typeof loadDriveConfig === 'function' ? loadDriveConfig() : {};
         let token = typeof getValidStoredToken === 'function' ? getValidStoredToken() : null;
@@ -19504,7 +19518,7 @@ ${cleaned.slice(0, 60000)}`;
         }
 
         brineDriveAutoScanInFlight = true;
-        const scanBtn = document.getElementById('brineScanDriveBtn');
+        const scanBtn = document.getElementById('accountBrineImportBtn');
         if (scanBtn) scanBtn.classList.add('animate-pulse');
         try {
           const folderRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent("mimeType='application/vnd.google-apps.folder' and trashed=false")}&fields=files(id,name)&pageSize=200`, {
@@ -19533,9 +19547,11 @@ ${cleaned.slice(0, 60000)}`;
           });
 
           const processed = loadProcessedBrineDriveFiles();
-          const pending = supported.filter(f => processed[f.id] !== (f.modifiedTime || '1')).slice(0, 3);
+          const pending = forceLatest
+            ? supported.slice(0, 1)
+            : supported.filter(f => processed[f.id] !== (f.modifiedTime || '1')).slice(0, 3);
           if (pending.length === 0) {
-            if (!silent) showToast('Chưa có file mới');
+            if (!silent) showToast(forceLatest ? 'Thư mục Brine đang trống' : 'Chưa có file mới');
             return 0;
           }
 
@@ -19561,7 +19577,7 @@ ${cleaned.slice(0, 60000)}`;
           saveProcessedBrineDriveFiles(processed);
           if (importedCount > 0) {
             if (typeof pushLibraryDataToDrive === 'function') pushLibraryDataToDrive();
-            showToast(`Đã nhập ${importedCount} mục`);
+            showToast(forceLatest ? `Đã nhập lại: ${importedLabels[0] || 'file mới nhất'}` : `Đã nhập ${importedCount} mục`);
             if (typeof geminiHistory !== 'undefined' && Array.isArray(geminiHistory)) {
               geminiHistory.push({
                 role: 'model',
@@ -19582,57 +19598,42 @@ ${cleaned.slice(0, 60000)}`;
         }
       }
 
-      async function importBrineFromClipboard() {
-        const btn = document.getElementById('brinePasteImportBtn');
-        let clipText = '';
-        try {
-          if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
-            clipText = await navigator.clipboard.readText();
+      (() => {
+        const btn = document.getElementById('accountBrineImportBtn');
+        if (!btn) return;
+        let holdTimer = null;
+        let longPressed = false;
+        const clearHold = () => {
+          if (holdTimer) {
+            clearTimeout(holdTimer);
+            holdTimer = null;
           }
-        } catch (e) {}
-        if (!clipText || !clipText.trim()) {
-          const inp = document.getElementById('geminiPromptInput');
-          if (inp && inp.value.trim()) {
-            clipText = inp.value.trim();
-            inp.value = '';
+        };
+        btn.addEventListener('pointerdown', (e) => {
+          if (e.button && e.button !== 0) return;
+          longPressed = false;
+          clearHold();
+          holdTimer = setTimeout(() => {
+            longPressed = true;
+            holdTimer = null;
+            if (navigator.vibrate) { try { navigator.vibrate(25); } catch (_) {} }
+            showToast('Đang nhập lại file mới nhất...');
+            scanAndAutoImportBrineDriveFolder(false, { forceLatest: true });
+          }, 600);
+        });
+        btn.addEventListener('pointerup', clearHold);
+        btn.addEventListener('pointerleave', clearHold);
+        btn.addEventListener('pointercancel', clearHold);
+        btn.addEventListener('contextmenu', (e) => e.preventDefault());
+        btn.addEventListener('click', (e) => {
+          if (longPressed) {
+            longPressed = false;
+            e.preventDefault();
+            return;
           }
-        }
-        if (!clipText || clipText.trim().length < 8) {
-          showToast('Hãy sao chép nội dung trước');
-          return;
-        }
-        if (btn) btn.classList.add('animate-pulse');
-        try {
-          showToast('Đang phân tích...');
-          const { res, actionObj } = await brineAutoParseAndApplyContent(clipText, 'Clipboard');
-          if (typeof pushLibraryDataToDrive === 'function') pushLibraryDataToDrive();
-          const kindName = res.kind === 'theory' ? 'Lý thuyết' : (res.kind === 'scale' ? 'Thang điểm' : 'Sổ tay');
-          const itemTitle = actionObj.title || actionObj.name || 'Mục mới';
-          showToast(`Đã lưu vào ${kindName}`);
-          if (typeof geminiHistory !== 'undefined' && Array.isArray(geminiHistory)) {
-            geminiHistory.push({
-              role: 'model',
-              text: `✅ Đã đọc nội dung bạn vừa dán và tự động lưu vào **${kindName}**: **${itemTitle}**.`,
-              actionApplied: true
-            });
-            if (typeof saveCurrentBrineSession === 'function') saveCurrentBrineSession();
-            if (typeof renderGeminiMessages === 'function') renderGeminiMessages();
-          }
-        } catch (err) {
-          showToast(err.message || 'Không thể tự lưu nội dung');
-        } finally {
-          if (btn) btn.classList.remove('animate-pulse');
-        }
-      }
-
-      document.getElementById('brineScanDriveBtn')?.addEventListener('click', () => {
-        document.getElementById('brineFooterMenuPopover')?.classList.add('hidden');
-        scanAndAutoImportBrineDriveFolder(false);
-      });
-      document.getElementById('brinePasteImportBtn')?.addEventListener('click', () => {
-        document.getElementById('brineFooterMenuPopover')?.classList.add('hidden');
-        importBrineFromClipboard();
-      });
+          scanAndAutoImportBrineDriveFolder(false);
+        });
+      })();
       setTimeout(() => {
         if (typeof getValidStoredToken === 'function' && getValidStoredToken()) {
           scanAndAutoImportBrineDriveFolder(true);
@@ -21820,6 +21821,14 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
               border: 0 !important;
             }
             #accountLogoutBtn * {
+              color: #FFFFFF !important;
+            }
+            #accountBrineImportBtn {
+              background-color: var(--app-c3) !important;
+              color: #FFFFFF !important;
+              border: 0 !important;
+            }
+            #accountBrineImportBtn * {
               color: #FFFFFF !important;
             }
             #connectGeminiKeyBtn {
