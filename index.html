@@ -114,7 +114,7 @@
   <script src="https://accounts.google.com/gsi/client" async="" defer=""></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,600;0,8..60,700;1,8..60,500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=Merriweather:ital,wght@0,400;0,700;1,400&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,500&amp;display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
@@ -620,6 +620,20 @@
       text-align: center;
       margin: 0.5rem 0 0.25rem;
       line-height: 1.4;
+    }
+    #theoryDetailBody.theory-article-body p,
+    #theoryDetailBody.theory-article-body ul li,
+    #theoryDetailBody.theory-article-body ol li,
+    #theoryDetailBody.theory-article-body blockquote.th-quote {
+      text-align: justify;
+      text-align-last: left;
+    }
+    :root {
+      --app-font: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    html, body,
+    body :not(.font-mono):not(code):not(pre):not(kbd):not(samp):not(svg):not(svg *):not([data-font-preview]) {
+      font-family: var(--app-font) !important;
     }
     .theory-article-body hr.th-divider {
       border: 0;
@@ -4029,6 +4043,26 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5 text-[#2C3128]"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
               </label>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- App Font Section -->
+      <div class="pt-4 border-t border-black/10 flex items-center justify-between gap-3 relative">
+        <h4 class="font-semibold text-sm text-[#2C3128] flex items-center gap-1.5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4 text-[#819B55]"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" x2="15" y1="20" y2="20"></line><line x1="12" x2="12" y1="4" y2="20"></line></svg> Phông chữ
+        </h4>
+        <div class="relative shrink-0">
+          <button id="appFontPickerBtn" type="button" class="h-[34px] pl-3.5 pr-2.5 rounded-full border border-black/15 inline-flex items-center gap-1.5 text-xs font-semibold transition-all hover:opacity-90" style="background-color: var(--app-soft, #F3F2EE); color: var(--app-text, #2C3128);">
+            <span id="appFontCurrentLabel">Inter</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 opacity-70"><path d="m6 9 6 6 6-6"></path></svg>
+          </button>
+          <div id="appFontPills" class="hidden absolute right-0 mt-1.5 w-48 p-1.5 rounded-2xl border border-black/10 shadow-xl z-50 space-y-1" style="background-color: var(--app-surface, #FFFFFF); color: var(--app-text, #2C3128);">
+            <button type="button" data-app-font="inter" data-font-preview="true" style="font-family:'Inter',system-ui,sans-serif;" class="app-font-pill w-full h-[32px] px-3 rounded-xl text-left text-xs font-medium transition-all">Inter</button>
+            <button type="button" data-app-font="bevietnam" data-font-preview="true" style="font-family:'Be Vietnam Pro',system-ui,sans-serif;" class="app-font-pill w-full h-[32px] px-3 rounded-xl text-left text-xs font-medium transition-all">Be Vietnam Pro</button>
+            <button type="button" data-app-font="ibmplex" data-font-preview="true" style="font-family:'IBM Plex Sans',system-ui,sans-serif;" class="app-font-pill w-full h-[32px] px-3 rounded-xl text-left text-xs font-medium transition-all">IBM Plex Sans</button>
+            <button type="button" data-app-font="sourceserif" data-font-preview="true" style="font-family:'Source Serif 4',Georgia,serif;" class="app-font-pill w-full h-[32px] px-3 rounded-xl text-left text-xs font-medium transition-all">Source Serif 4</button>
+            <button type="button" data-app-font="merriweather" data-font-preview="true" style="font-family:'Merriweather',Georgia,serif;" class="app-font-pill w-full h-[32px] px-3 rounded-xl text-left text-xs font-medium transition-all">Merriweather</button>
           </div>
         </div>
       </div>
@@ -21054,6 +21088,53 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
       }
       let themeSets = loadThemeSets();
       let activeThemeSetId = 'set_1';
+      const APP_FONT_STORAGE_KEY = 'neuro_app_font_v1';
+      const APP_FONT_OPTIONS = {
+        inter: { label: 'Inter', stack: "'Inter', system-ui, -apple-system, sans-serif" },
+        bevietnam: { label: 'Be Vietnam Pro', stack: "'Be Vietnam Pro', system-ui, -apple-system, sans-serif" },
+        ibmplex: { label: 'IBM Plex Sans', stack: "'IBM Plex Sans', system-ui, -apple-system, sans-serif" },
+        sourceserif: { label: 'Source Serif 4', stack: "'Source Serif 4', Georgia, serif" },
+        merriweather: { label: 'Merriweather', stack: "'Merriweather', Georgia, serif" }
+      };
+      function applyAppFont(key, silent = false) {
+        const k = APP_FONT_OPTIONS[key] ? key : 'inter';
+        const opt = APP_FONT_OPTIONS[k];
+        document.documentElement.style.setProperty('--app-font', opt.stack);
+        try { localStorage.setItem(APP_FONT_STORAGE_KEY, k); } catch (_) {}
+        const lbl = document.getElementById('appFontCurrentLabel');
+        if (lbl) lbl.textContent = opt.label;
+        document.querySelectorAll('#appFontPills [data-app-font]').forEach(btn => {
+          const active = btn.getAttribute('data-app-font') === k;
+          btn.style.backgroundColor = active ? 'var(--app-c1, #819B55)' : 'transparent';
+          btn.style.color = active ? '#FFFFFF' : 'var(--app-text, #2C3128)';
+          btn.style.borderColor = 'transparent';
+        });
+        if (!silent && typeof showToast === 'function') showToast('Phông chữ: ' + opt.label);
+      }
+      document.getElementById('appFontPickerBtn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('appFontPills')?.classList.toggle('hidden');
+      });
+      document.getElementById('appFontPills')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-app-font]');
+        if (!btn) return;
+        e.stopPropagation();
+        applyAppFont(btn.getAttribute('data-app-font'), false);
+        document.getElementById('appFontPills')?.classList.add('hidden');
+      });
+      document.addEventListener('click', (e) => {
+        const menu = document.getElementById('appFontPills');
+        const trigger = document.getElementById('appFontPickerBtn');
+        if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && !trigger?.contains(e.target)) {
+          menu.classList.add('hidden');
+        }
+      });
+      (function initAppFont() {
+        let saved = 'inter';
+        try { saved = localStorage.getItem(APP_FONT_STORAGE_KEY) || 'inter'; } catch (_) {}
+        applyAppFont(saved, true);
+      })();
+
       let themeModePref = 'auto';
       let nightMode = false;
       try {
