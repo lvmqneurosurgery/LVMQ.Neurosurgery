@@ -151,8 +151,8 @@
       overflow-x: clip;
       -webkit-tap-highlight-color: transparent;
     }
-    html.app-mobile input,
-    html.app-mobile textarea:not(#geminiPromptInput):not(#theoryEditorTitle):not(#theoryEditorSummary),
+    html.app-mobile input:not(.th-ed-tbl-cap):not(.th-ed-fig-cap),
+    html.app-mobile textarea:not(#geminiPromptInput):not(#theoryEditorTitle):not(#theoryEditorSummary):not(.th-ed-tbl-note):not(.th-ed-fig-note),
     html.app-mobile select {
       font-size: 16px !important;
     }
@@ -2173,6 +2173,19 @@
             #brineFooterMenuPopover [class~="text-[#555]"], #brineFooterMenuPopover [class~="text-[#2C3128]"] { color: inherit !important; }
             #brineFooterMenuPopover [class~="bg-black/[0.07]"], #brineFooterMenuPopover [class~="bg-black/[0.08]"] { background-color: color-mix(in srgb, var(--app-c5) 14%, transparent) !important; color: inherit !important; }
             #scaleCalculatorContainer h3 { font-size: 1.55rem !important; line-height: 1.2 !important; color: var(--app-c2) !important; }
+            #scaleCalculatorContainer button[data-gcs-key],
+            #scaleCalculatorContainer button[data-hh-val],
+            #scaleCalculatorContainer button[data-wfns-gcs],
+            #scaleCalculatorContainer button[data-wfns-def],
+            #scaleCalculatorContainer button[data-ich-key],
+            #scaleCalculatorContainer button[data-asia-val],
+            #scaleCalculatorContainer button[data-mjoa-key],
+            #scaleCalculatorContainer button[data-tlics-key],
+            #scaleCalculatorContainer button[data-mrs-val],
+            #scaleCalculatorContainer button[data-kps-val],
+            #scaleCalculatorContainer button[data-cscale-id] {
+              border-radius: 16px !important;
+            }
             #scaleCalculatorContainer button[class~="bg-[#2C3128]"]:not([data-save-scale]):not([data-edit-current-scale]),
             #scaleCalculatorContainer button[class~="bg-[#819B55]"]:not([data-save-scale]):not([data-edit-current-scale]) {
               background-color: var(--app-c3) !important;
@@ -2972,22 +2985,22 @@ Luôn loại trừ nguyên nhân ngoại khoa cần mổ cấp cứu (máu tụ 
             <h4 class="text-xs font-bold uppercase tracking-wider text-[#8A8D84]">Mắt (Eye - E)</h4>
             <div class="space-y-1.5">
               
-                  <button type="button" data-gcs-key="e" data-gcs-val="4" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-full py-2">
+                  <button type="button" data-gcs-key="e" data-gcs-val="4" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-[16px] py-2">
                     <span class="font-bold text-center tabular-nums leading-tight">4</span>
                     <span class="leading-snug">Mở mắt tự nhiên</span>
                   </button>
                 
-                  <button type="button" data-gcs-key="e" data-gcs-val="3" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-full py-2">
+                  <button type="button" data-gcs-key="e" data-gcs-val="3" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-[16px] py-2">
                     <span class="font-bold text-center tabular-nums leading-tight">3</span>
                     <span class="leading-snug">Mở khi gọi</span>
                   </button>
                 
-                  <button type="button" data-gcs-key="e" data-gcs-val="2" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-full py-2">
+                  <button type="button" data-gcs-key="e" data-gcs-val="2" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-[16px] py-2">
                     <span class="font-bold text-center tabular-nums leading-tight">2</span>
                     <span class="leading-snug">Mở khi kích thích đau</span>
                   </button>
                 
-                  <button type="button" data-gcs-key="e" data-gcs-val="1" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-full py-2">
+                  <button type="button" data-gcs-key="e" data-gcs-val="1" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-[16px] py-2">
                     <span class="font-bold text-center tabular-nums leading-tight">1</span>
                     <span class="leading-snug">Không mở mắt</span>
                   </button>
@@ -3000,27 +3013,27 @@ Luôn loại trừ nguyên nhân ngoại khoa cần mổ cấp cứu (máu tụ 
             <h4 class="text-xs font-bold uppercase tracking-wider text-[#8A8D84]">Lời nói (Verbal - V)</h4>
             <div class="space-y-1.5">
               
-                  <button type="button" data-gcs-key="v" data-gcs-val="5" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-full py-2">
+                  <button type="button" data-gcs-key="v" data-gcs-val="5" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-[16px] py-2">
                     <span class="font-bold text-center tabular-nums leading-tight">5</span>
                     <span class="leading-snug">Trả lời đúng, định hướng tốt</span>
                   </button>
                 
-                  <button type="button" data-gcs-key="v" data-gcs-val="4" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-full py-2">
+                  <button type="button" data-gcs-key="v" data-gcs-val="4" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-[16px] py-2">
                     <span class="font-bold text-center tabular-nums leading-tight">4</span>
                     <span class="leading-snug">Nói lẫn lộn, mất định hướng</span>
                   </button>
                 
-                  <button type="button" data-gcs-key="v" data-gcs-val="3" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-full py-2">
+                  <button type="button" data-gcs-key="v" data-gcs-val="3" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-[16px] py-2">
                     <span class="font-bold text-center tabular-nums leading-tight">3</span>
                     <span class="leading-snug">Dùng từ không thích hợp</span>
                   </button>
                 
-                  <button type="button" data-gcs-key="v" data-gcs-val="2" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-full py-2">
+                  <button type="button" data-gcs-key="v" data-gcs-val="2" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-[16px] py-2">
                     <span class="font-bold text-center tabular-nums leading-tight">2</span>
                     <span class="leading-snug">Âm thanh vô nghĩa</span>
                   </button>
                 
-                  <button type="button" data-gcs-key="v" data-gcs-val="1" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-full py-2">
+                  <button type="button" data-gcs-key="v" data-gcs-val="1" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-[16px] py-2">
                     <span class="font-bold text-center tabular-nums leading-tight">1</span>
                     <span class="leading-snug">Không phát âm</span>
                   </button>
@@ -3033,32 +3046,32 @@ Luôn loại trừ nguyên nhân ngoại khoa cần mổ cấp cứu (máu tụ 
             <h4 class="text-xs font-bold uppercase tracking-wider text-[#8A8D84]">Vận động (Motor - M)</h4>
             <div class="space-y-1.5">
               
-                  <button type="button" data-gcs-key="m" data-gcs-val="6" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-full py-2">
+                  <button type="button" data-gcs-key="m" data-gcs-val="6" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-[16px] py-2">
                     <span class="font-bold text-center tabular-nums leading-tight">6</span>
                     <span class="leading-snug">Làm theo y lệnh</span>
                   </button>
                 
-                  <button type="button" data-gcs-key="m" data-gcs-val="5" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-full py-2">
+                  <button type="button" data-gcs-key="m" data-gcs-val="5" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-[16px] py-2">
                     <span class="font-bold text-center tabular-nums leading-tight">5</span>
                     <span class="leading-snug">Đáp ứng chính xác khi đau</span>
                   </button>
                 
-                  <button type="button" data-gcs-key="m" data-gcs-val="4" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-full py-2">
+                  <button type="button" data-gcs-key="m" data-gcs-val="4" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-[16px] py-2">
                     <span class="font-bold text-center tabular-nums leading-tight">4</span>
                     <span class="leading-snug">Co chi rút lại khi đau</span>
                   </button>
                 
-                  <button type="button" data-gcs-key="m" data-gcs-val="3" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-full py-2">
+                  <button type="button" data-gcs-key="m" data-gcs-val="3" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-[16px] py-2">
                     <span class="font-bold text-center tabular-nums leading-tight">3</span>
                     <span class="leading-snug">Gấp bất thường (mất vỏ)</span>
                   </button>
                 
-                  <button type="button" data-gcs-key="m" data-gcs-val="2" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-full py-2">
+                  <button type="button" data-gcs-key="m" data-gcs-val="2" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-[16px] py-2">
                     <span class="font-bold text-center tabular-nums leading-tight">2</span>
                     <span class="leading-snug">Duỗi bất thường (mất não)</span>
                   </button>
                 
-                  <button type="button" data-gcs-key="m" data-gcs-val="1" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-full py-2">
+                  <button type="button" data-gcs-key="m" data-gcs-val="1" class="smart-pill w-full grid grid-cols-[36px_1fr] items-center gap-2.5 text-left px-3.5 border text-xs font-medium transition-colors border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128] rounded-[16px] py-2">
                     <span class="font-bold text-center tabular-nums leading-tight">1</span>
                     <span class="leading-snug">Không đáp ứng</span>
                   </button>
@@ -8471,6 +8484,21 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
         if (!token || !cfg.folderId) return;
         try {
           const theoryFolderId = await ensureDriveSubfolder(THEORY_FOLDER_NAME, cfg.folderId, token);
+          if (!_offloadTheoryImgsInFlight && Array.isArray(theoryList)) {
+            _offloadTheoryImgsInFlight = true;
+            try {
+              let anyThImgChanged = false;
+              for (const item of theoryList) {
+                if (item && Array.isArray(item.blocks) && item.blocks.length) {
+                  const ch = await offloadBlocksImagesToDrive(item.blocks, theoryFolderId, item.title || item.id, 'Bài lý thuyết', token);
+                  if (ch) anyThImgChanged = true;
+                }
+              }
+              if (anyThImgChanged) saveTheoryList(true);
+            } finally {
+              _offloadTheoryImgsInFlight = false;
+            }
+          }
           const remoteFiles = await driveApiList(`'${theoryFolderId}' in parents and trashed=false`, token);
           const matchFile = remoteFiles.find(f => f.name === THEORY_DRIVE_FILENAME);
           const updatedAt = Number(localStorage.getItem(THEORY_META_KEY)) || Date.now();
@@ -8581,6 +8609,21 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
         if (!token || !cfg.folderId) return;
         try {
           const notesFolderId = await ensureDriveSubfolder(NOTES_FOLDER_NAME, cfg.folderId, token);
+          if (!_offloadNotesImgsInFlight && Array.isArray(notesList)) {
+            _offloadNotesImgsInFlight = true;
+            try {
+              let anyNoteImgChanged = false;
+              for (const n of notesList) {
+                if (n && Array.isArray(n.blocks) && n.blocks.length) {
+                  const ch = await offloadBlocksImagesToDrive(n.blocks, notesFolderId, n.title || n.id, 'Ghi chú', token);
+                  if (ch) anyNoteImgChanged = true;
+                }
+              }
+              if (anyNoteImgChanged) saveNotesList(true);
+            } finally {
+              _offloadNotesImgsInFlight = false;
+            }
+          }
           const remoteFiles = await driveApiList(`'${notesFolderId}' in parents and trashed=false`, token);
           const matchFile = remoteFiles.find(f => f.name === NOTES_DRIVE_FILENAME);
           const updatedAt = Number(localStorage.getItem(NOTES_META_KEY)) || Date.now();
@@ -10541,7 +10584,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
                 const badge = opt.length >= 3 ? opt[2] : val;
                 const isAct = String(currentVal) === String(val);
                 return `
-                  <button type="button" ${dataAttr}="${val}" class="smart-pill w-full grid ${colCls} items-center gap-2.5 text-left px-3.5 py-2.5 rounded-2xl border text-xs font-medium transition-colors ${isAct ? 'border-[#2C3128] bg-[#2C3128] text-white shadow-sm' : 'border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128]'}">
+                  <button type="button" ${dataAttr}="${val}" class="smart-pill w-full grid ${colCls} items-center gap-2.5 text-left px-3.5 py-2.5 rounded-[16px] border text-xs font-medium transition-colors ${isAct ? 'border-[#2C3128] bg-[#2C3128] text-white shadow-sm' : 'border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128]'}">
                     <span class="font-bold text-center tabular-nums leading-tight">${escapeHtml(String(badge))}</span>
                     <span class="leading-snug">${label}</span>
                   </button>
@@ -10911,7 +10954,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
                       const colCls = getScaleColClass((grp.options || []).map(o => Number(o.score)));
                       return (grp.options || []).map(opt => {
                         const isAct = sel[gIdx] !== undefined && Number(sel[gIdx]) === Number(opt.score);
-                        return `<button type="button" data-cscale-id="${escapeHtml(cs.id)}" data-cscale-grp="${gIdx}" data-cscale-val="${Number(opt.score)}" class="smart-pill w-full grid ${colCls} items-center gap-2.5 text-left px-3.5 py-2 rounded-2xl text-xs font-medium transition-colors border ${isAct ? 'bg-[#819B55] text-white border-[#819B55] shadow-sm' : 'bg-white text-[#2C3128] border-black/10 hover:bg-black/5'}"><span class="font-bold text-center tabular-nums leading-tight">${Number(opt.score)}</span><span class="leading-snug">${escapeHtml(opt.label)}</span></button>`;
+                        return `<button type="button" data-cscale-id="${escapeHtml(cs.id)}" data-cscale-grp="${gIdx}" data-cscale-val="${Number(opt.score)}" class="smart-pill w-full grid ${colCls} items-center gap-2.5 text-left px-3.5 py-2 rounded-[16px] text-xs font-medium transition-colors border ${isAct ? 'bg-[#819B55] text-white border-[#819B55] shadow-sm' : 'bg-white text-[#2C3128] border-black/10 hover:bg-black/5'}"><span class="font-bold text-center tabular-nums leading-tight">${Number(opt.score)}</span><span class="leading-snug">${escapeHtml(opt.label)}</span></button>`;
                       }).join('');
                     })()}
                   </div>
@@ -11163,15 +11206,15 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
                 <h4 class="text-xs font-bold uppercase tracking-wider text-[#8A8D84] mb-2">Chọn nhanh điểm GCS</h4>
                 <div class="grid grid-cols-5 sm:grid-cols-7 gap-1.5">
                   ${[15,14,13,12,11,10,9,8,7,6,5,4,3].map(n => `
-                    <button type="button" data-wfns-gcs="${n}" class="py-2 rounded-full border text-xs font-semibold transition-colors ${wfnsState.gcs === n ? 'border-[#2C3128] bg-[#2C3128] text-white' : 'border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128]'}">${n}</button>
+                    <button type="button" data-wfns-gcs="${n}" class="py-2 rounded-[16px] border text-xs font-semibold transition-colors ${wfnsState.gcs === n ? 'border-[#2C3128] bg-[#2C3128] text-white' : 'border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128]'}">${n}</button>
                   `).join('')}
                 </div>
               </div>
               <div>
                 <h4 class="text-xs font-bold uppercase tracking-wider text-[#8A8D84] mb-2">Thiếu hụt vận động (Liệt / Thất ngôn)</h4>
                 <div class="grid grid-cols-2 gap-2">
-                  <button type="button" data-wfns-def="0" class="p-3 rounded-full border text-xs font-semibold transition-colors ${wfnsState.deficit === 0 ? 'border-[#2C3128] bg-[#2C3128] text-white' : 'border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128]'}">Không có thiếu hụt</button>
-                  <button type="button" data-wfns-def="1" class="p-3 rounded-full border text-xs font-semibold transition-colors ${wfnsState.deficit === 1 ? 'border-[#2C3128] bg-[#2C3128] text-white' : 'border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128]'}">Có thiếu hụt vận động</button>
+                  <button type="button" data-wfns-def="0" class="p-3 rounded-[16px] border text-xs font-semibold transition-colors ${wfnsState.deficit === 0 ? 'border-[#2C3128] bg-[#2C3128] text-white' : 'border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128]'}">Không có thiếu hụt</button>
+                  <button type="button" data-wfns-def="1" class="p-3 rounded-[16px] border text-xs font-semibold transition-colors ${wfnsState.deficit === 1 ? 'border-[#2C3128] bg-[#2C3128] text-white' : 'border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128]'}">Có thiếu hụt vận động</button>
                 </div>
               </div>
             </div>
@@ -11430,7 +11473,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
             })}
             <div class="space-y-2 mt-4">
               ${mrsList.map(m => `
-                <button type="button" data-mrs-val="${m[0]}" class="smart-pill w-full text-left px-4 py-2 rounded-full border text-xs sm:text-sm transition-colors grid grid-cols-[36px_1fr] items-center gap-2.5 ${mrsGrade === m[0] ? 'border-[#2C3128] bg-[#2C3128] text-white font-medium' : 'border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128]'}">
+                <button type="button" data-mrs-val="${m[0]}" class="smart-pill w-full text-left px-4 py-2 rounded-[16px] border text-xs sm:text-sm transition-colors grid grid-cols-[36px_1fr] items-center gap-2.5 ${mrsGrade === m[0] ? 'border-[#2C3128] bg-[#2C3128] text-white font-medium' : 'border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128]'}">
                   <span class="font-bold text-center tabular-nums leading-tight">${m[0]}</span>
                   <span class="leading-snug">${m[1].replace(/^\d+\s*-\s*/, '')}</span>
                 </button>
@@ -11473,7 +11516,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
             })}
             <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-4">
               ${kpsList.map(k => `
-                <button type="button" data-kps-val="${k[0]}" class="smart-pill w-full text-left px-3.5 py-2.5 rounded-2xl border text-xs transition-colors grid grid-cols-[44px_1fr] items-center gap-2.5 ${kpsScore === k[0] ? 'border-[#2C3128] bg-[#2C3128] text-white font-medium' : 'border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128]'}">
+                <button type="button" data-kps-val="${k[0]}" class="smart-pill w-full text-left px-3.5 py-2.5 rounded-[16px] border text-xs transition-colors grid grid-cols-[44px_1fr] items-center gap-2.5 ${kpsScore === k[0] ? 'border-[#2C3128] bg-[#2C3128] text-white font-medium' : 'border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128]'}">
                   <span class="font-bold text-center tabular-nums leading-tight">${k[0]}</span>
                   <span class="leading-snug">${k[1].replace(/^\d+\s*-\s*/, '')}</span>
                 </button>
@@ -11550,9 +11593,9 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
                           const isAct = sel[gIdx] !== undefined && String(sel[gIdx]) === optVal;
                           const badgeStr = isClassify ? (opt.code || '') : String(Number(opt.score));
                           if (!badgeStr) {
-                            return `<button type="button" data-cscale-id="${escapeHtml(cs.id)}" data-cscale-grp="${gIdx}" data-cscale-val="${escapeHtml(optVal)}" class="smart-pill w-full text-left px-3.5 py-2.5 rounded-2xl border text-xs font-medium transition-colors ${isAct ? 'border-[#2C3128] bg-[#2C3128] text-white shadow-sm' : 'border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128]'}">${escapeHtml(opt.label)}</button>`;
+                            return `<button type="button" data-cscale-id="${escapeHtml(cs.id)}" data-cscale-grp="${gIdx}" data-cscale-val="${escapeHtml(optVal)}" class="smart-pill w-full text-left px-3.5 py-2.5 rounded-[16px] border text-xs font-medium transition-colors ${isAct ? 'border-[#2C3128] bg-[#2C3128] text-white shadow-sm' : 'border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128]'}">${escapeHtml(opt.label)}</button>`;
                           }
-                          return `<button type="button" data-cscale-id="${escapeHtml(cs.id)}" data-cscale-grp="${gIdx}" data-cscale-val="${escapeHtml(optVal)}" class="smart-pill w-full grid ${colCls} items-center gap-2.5 text-left px-3.5 py-2.5 rounded-2xl border text-xs font-medium transition-colors ${isAct ? 'border-[#2C3128] bg-[#2C3128] text-white shadow-sm' : 'border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128]'}"><span class="font-bold text-center tabular-nums leading-tight">${escapeHtml(badgeStr)}</span><span class="leading-snug">${escapeHtml(opt.label)}</span></button>`;
+                          return `<button type="button" data-cscale-id="${escapeHtml(cs.id)}" data-cscale-grp="${gIdx}" data-cscale-val="${escapeHtml(optVal)}" class="smart-pill w-full grid ${colCls} items-center gap-2.5 text-left px-3.5 py-2.5 rounded-[16px] border text-xs font-medium transition-colors ${isAct ? 'border-[#2C3128] bg-[#2C3128] text-white shadow-sm' : 'border-black/10 bg-[#F3F2EE] hover:bg-black/5 text-[#2C3128]'}"><span class="font-bold text-center tabular-nums leading-tight">${escapeHtml(badgeStr)}</span><span class="leading-snug">${escapeHtml(opt.label)}</span></button>`;
                         }).join('');
                       })()}
                     </div>
@@ -11653,7 +11696,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
           const liveBtns = liveBox.querySelectorAll(optSel);
           const newBtns = box.querySelectorAll(optSel);
           if (liveBtns.length === newBtns.length) {
-            const shapeTokens = ['rounded-full', 'rounded-2xl', 'rounded-[18px]', 'py-2', 'py-2.5', 'py-3'];
+            const shapeTokens = ['rounded-[16px]', 'py-2', 'py-2.5', 'py-3'];
             liveBtns.forEach((lb, idx) => {
               const nb = newBtns[idx];
               if (lb.classList.contains('smart-pill')) {
@@ -11692,27 +11735,8 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
       function adjustScaleOptionShapes(rootEl) {
         if (!rootEl) return;
         rootEl.querySelectorAll('button.smart-pill').forEach(btn => {
-          const rect = btn.getBoundingClientRect();
-          if (rect.width <= 0 || rect.height <= 0) return;
-          const spans = Array.from(btn.querySelectorAll('span'));
-          const targets = spans.length > 0 ? spans : [btn];
-          const isMultiLine = targets.some(el => {
-            const cs = getComputedStyle(el);
-            const fs = parseFloat(cs.fontSize) || 12;
-            const lh = parseFloat(cs.lineHeight) || (fs * 1.375);
-            return el.getBoundingClientRect().height > lh * 1.35;
-          });
-          if (isMultiLine) {
-            if (!btn.classList.contains('rounded-2xl') || !btn.classList.contains('py-3')) {
-              btn.classList.remove('rounded-full', 'rounded-[18px]', 'py-2', 'py-2.5');
-              btn.classList.add('rounded-2xl', 'py-3');
-            }
-          } else {
-            if (!btn.classList.contains('rounded-full') || !btn.classList.contains('py-2')) {
-              btn.classList.remove('rounded-2xl', 'rounded-[18px]', 'py-2.5', 'py-3');
-              btn.classList.add('rounded-full', 'py-2');
-            }
-          }
+          btn.classList.remove('rounded-full', 'rounded-2xl', 'rounded-[18px]', 'rounded-xl');
+          btn.classList.add('rounded-[16px]');
         });
       }
       if (typeof ResizeObserver !== 'undefined' && !window._scaleOptsRO) {
@@ -12962,10 +12986,10 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
             inner = `<div class="my-1.5 space-y-1">
               <div class="flex items-center justify-center gap-1 px-1">
                 <span class="shrink-0 select-none" style="font-size:12.5px;font-weight:600;line-height:1.4;color:var(--theory-body-color,var(--app-text,#2C3128));">${escapeHtml(tLabel)}</span>
-                <input type="text" data-th-field="caption" data-th-idx="${idx}" value="${escapeHtml(stripTheoryCaptionPrefix(b.caption || ''))}" placeholder="Tên bảng..." class="th-ed-tbl-cap flex-1 min-w-0 max-w-[85%] bg-transparent border-0 focus:outline-none" style="background:transparent !important;border:0 !important;padding:0 !important;">
+                <input type="text" data-th-field="caption" data-th-idx="${idx}" value="${escapeHtml(stripTheoryCaptionPrefix(b.caption || ''))}" placeholder="Tên bảng..." class="th-ed-tbl-cap flex-1 min-w-0 max-w-[85%] bg-transparent border-0 focus:outline-none" style="background:transparent !important;border:0 !important;padding:0 !important;font-size:12.5px !important;line-height:1.4 !important;">
               </div>
               ${buildTheoryTableHtml(b, idx, true)}
-              <textarea rows="1" data-th-field="note" data-th-idx="${idx}" placeholder="Ghi chú bảng (viết tắt, chú thích)..." class="th-ed-tbl-note w-full bg-transparent border-0 resize-none overflow-hidden focus:outline-none" style="background:transparent !important;border:0 !important;padding:2px 2px 0 !important;">${escapeHtml(b.note || '')}</textarea>
+              <textarea rows="1" data-th-field="note" data-th-idx="${idx}" placeholder="Ghi chú bảng (viết tắt, chú thích)..." class="th-ed-tbl-note w-full bg-transparent border-0 resize-none overflow-hidden focus:outline-none" style="background:transparent !important;border:0 !important;padding:2px 2px 0 !important;font-size:12px !important;line-height:1.45 !important;">${escapeHtml(b.note || '')}</textarea>
               <div class="flex flex-wrap items-center gap-1.5 text-[11px] pt-0.5">
                 <button type="button" data-th-tbl="toggleHeaderRow:${idx}" class="h-[24px] px-2.5 rounded-full border text-[11px] font-medium" style="${hR ? 'background:var(--app-c1);color:var(--app-c1-on,#fff);border-color:var(--app-c1);' : 'border-color:rgba(128,128,128,0.3);'}">Hàng TĐ</button>
                 <button type="button" data-th-tbl="toggleHeaderCol:${idx}" class="h-[24px] px-2.5 rounded-full border text-[11px] font-medium" style="${hC ? 'background:var(--app-c2);color:var(--app-c2-on,#fff);border-color:var(--app-c2);' : 'border-color:rgba(128,128,128,0.3);'}">Cột TĐ</button>
@@ -12991,9 +13015,9 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
               ${b.src ? ((typeof isDriveImgRef === 'function' && isDriveImgRef(b.src)) ? `<img src="" data-drive-img-ref="${escapeHtml(b.src)}" alt="" class="max-h-72 border border-black/10 mx-auto" style="border-radius:14px !important;overflow:hidden !important;display:none;"><div data-drive-img-status="${escapeHtml(b.src)}" class="mx-auto my-1 px-3 py-2 rounded-xl border border-black/10 text-xs text-[#8A8D84] inline-flex items-center gap-2">Đang tải ảnh từ Drive...</div>` : `<img src="${escapeHtml(b.src)}" alt="" class="max-h-72 border border-black/10 mx-auto" style="border-radius:14px !important;overflow:hidden !important;">`) : '<div class="text-xs text-[#8A8D84] italic py-2 text-center">Chưa chọn ảnh</div>'}
               <div class="flex items-center justify-center gap-1 w-full px-1 mt-0.5">
                 <span class="shrink-0 select-none" style="font-size:12px;font-weight:600;line-height:1.45;color:var(--theory-body-color,var(--app-text,#2C3128));">${escapeHtml(iLabel)}</span>
-                <input type="text" data-th-field="caption" data-th-idx="${idx}" value="${escapeHtml(_figTitleVal)}" placeholder="Tên ${iKind.toLowerCase()}..." class="th-ed-fig-cap flex-1 min-w-0 max-w-[85%] bg-transparent border-0 focus:outline-none" style="background:transparent !important;border:0 !important;padding:0 !important;">
+                <input type="text" data-th-field="caption" data-th-idx="${idx}" value="${escapeHtml(_figTitleVal)}" placeholder="Tên ${iKind.toLowerCase()}..." class="th-ed-fig-cap flex-1 min-w-0 max-w-[85%] bg-transparent border-0 focus:outline-none" style="background:transparent !important;border:0 !important;padding:0 !important;font-size:12px !important;line-height:1.45 !important;">
               </div>
-              <textarea rows="1" data-th-field="note" data-th-idx="${idx}" placeholder="Chú thích ${iKind.toLowerCase()}..." class="th-ed-fig-note w-full max-w-full bg-transparent border-0 resize-none overflow-hidden focus:outline-none" style="background:transparent !important;border:0 !important;padding:0 4px !important;">${escapeHtml(_figNoteVal)}</textarea>
+              <textarea rows="1" data-th-field="note" data-th-idx="${idx}" placeholder="Chú thích ${iKind.toLowerCase()}..." class="th-ed-fig-note w-full max-w-full bg-transparent border-0 resize-none overflow-hidden focus:outline-none" style="background:transparent !important;border:0 !important;padding:0 4px !important;font-size:12px !important;line-height:1.45 !important;">${escapeHtml(_figNoteVal)}</textarea>
               <div class="flex flex-wrap items-center justify-center gap-1.5 pt-0.5">
                 ${kindBtns}
                 <button type="button" data-th-pick-img="${idx}" class="h-[24px] px-2.5 rounded-full border border-black/15 hover:bg-black/5 text-[11px] font-medium">${b.src ? 'Đổi ảnh' : 'Chọn ảnh'}</button>
@@ -20431,6 +20455,97 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
           } catch (_) { resolve(); }
         });
       }
+
+      // === Auto-offload embedded data:image/* blocks to standalone Drive image files ===
+      // Theory -> Web Neurosurgery > Lý thuyết > Hình > <tên bài>
+      // Note   -> Web Neurosurgery > Ghi chú > Hình > <tên ghi chú>
+      function _dataUrlToBlobInfo(dataUrl) {
+        try {
+          const s = String(dataUrl || '');
+          const m = s.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,([\s\S]+)$/);
+          if (!m) return null;
+          const mime = m[1].toLowerCase();
+          const bstr = atob(m[2].replace(/\s+/g, ''));
+          const len = bstr.length;
+          const u8 = new Uint8Array(len);
+          for (let i = 0; i < len; i++) u8[i] = bstr.charCodeAt(i);
+          const blob = new Blob([u8], { type: mime });
+          const ext = mime.includes('png') ? 'png' : (mime.includes('webp') ? 'webp' : (mime.includes('gif') ? 'gif' : 'jpg'));
+          return { blob, mime, ext };
+        } catch (e) {
+          return null;
+        }
+      }
+      function _sanitizeDriveFolderTitle(rawTitle, fallback) {
+        const cleaned = String(rawTitle || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+        return (cleaned || fallback || 'Chưa đặt tên').slice(0, 120);
+      }
+      async function _uploadDataUrlImageToDrive(dataUrl, { parentRootId, folderTitle, fallbackTitle, filePrefix, token }) {
+        if (!token || !parentRootId) return null;
+        const info = _dataUrlToBlobInfo(dataUrl);
+        if (!info || !info.blob) return null;
+        try {
+          const hinhFolderId = await ensureDriveSubfolder('Hình', parentRootId, token);
+          const subName = _sanitizeDriveFolderTitle(folderTitle, fallbackTitle);
+          const itemFolderId = await ensureDriveSubfolder(subName, hinhFolderId, token);
+          const safePrefix = String(filePrefix || 'hinh').replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 48) || 'hinh';
+          const fileName = `${safePrefix}_${Date.now().toString(36)}.${info.ext}`;
+          const metadata = { name: fileName, parents: [itemFolderId], mimeType: info.mime };
+          const boundary = '-------neuro_img_' + Math.random().toString(36).slice(2, 10);
+          const head = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: ${info.mime}\r\n\r\n`;
+          const tail = `\r\n--${boundary}--`;
+          const bodyBlob = new Blob([head, info.blob, tail], { type: `multipart/related; boundary=${boundary}` });
+          const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}` },
+            body: bodyBlob
+          });
+          if (!res.ok) return null;
+          const uploaded = await res.json();
+          const fileId = uploaded && uploaded.id;
+          if (!fileId) return null;
+          await _setCachedDriveImgBlob(fileId, info.blob);
+          try {
+            const objUrl = URL.createObjectURL(info.blob);
+            DRIVE_IMG_MEM_CACHE.set(fileId, objUrl);
+          } catch (_) {}
+          return `drive:${fileId}`;
+        } catch (e) {
+          console.warn('Upload ảnh Drive thất bại:', e);
+          return null;
+        }
+      }
+      async function offloadBlocksImagesToDrive(blocks, parentRootId, folderTitle, fallbackTitle, token) {
+        if (!Array.isArray(blocks) || !parentRootId || !token) return false;
+        let changed = false;
+        const walk = async (arr) => {
+          for (let i = 0; i < arr.length; i++) {
+            const b = arr[i];
+            if (!b || typeof b !== 'object') continue;
+            if (b.type === 'image' && typeof b.src === 'string' && /^data:image\//i.test(b.src.trim())) {
+              const pfx = (b.refId ? String(b.refId) : `hinh_${i + 1}`);
+              const driveRef = await _uploadDataUrlImageToDrive(b.src.trim(), {
+                parentRootId,
+                folderTitle,
+                fallbackTitle,
+                filePrefix: pfx,
+                token
+              });
+              if (driveRef) {
+                b.src = driveRef;
+                changed = true;
+              }
+            }
+            if (Array.isArray(b.children) && b.children.length) {
+              await walk(b.children);
+            }
+          }
+        };
+        await walk(blocks);
+        return changed;
+      }
+      let _offloadTheoryImgsInFlight = false;
+      let _offloadNotesImgsInFlight = false;
       async function _listDriveFoldersByParent(token, parentId) {
         const q = parentId
           ? `'${parentId}' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false`
