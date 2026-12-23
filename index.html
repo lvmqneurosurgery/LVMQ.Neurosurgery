@@ -322,7 +322,7 @@
     }
     .glass-shelf {
       background: var(--app-soft, #F3F2EE) !important;
-      box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.05), -1px 0 5px rgba(0, 0, 0, 0.05), 1px 3px 5px rgba(0, 0, 0, 0.16), 5px 10px 22px -2px rgba(0, 0, 0, 0.24) !important;
+      box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.08), 0 6px 14px -2px rgba(0, 0, 0, 0.20), 2px 4px 10px -2px rgba(0, 0, 0, 0.14) !important;
     }
     .shelf-screw {
       width: 9px;
@@ -392,6 +392,11 @@
       display: block;
       width: 100%;
       height: 100%;
+    }
+    #detailGoPageInput { background: transparent !important; background-color: transparent !important; box-shadow: none !important; }
+    #detailGoPageInput::placeholder { color: color-mix(in srgb, var(--app-c2-on, #FFFFFF) 82%, transparent) !important; opacity: 1 !important; }
+    .detail-book-cover .book-spine {
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14) !important;
     }
     .custom-scroll {
       scrollbar-width: thin;
@@ -2155,7 +2160,7 @@
             [class~="bg-[#F49B56]"][class~="text-white"] { color: var(--app-c2-on) !important; }
 
             /* Translucent / Memo Paper / Chat Surfaces */
-            .glass-shelf { background: var(--app-soft, #F3F2EE) !important; color: var(--app-surface, #FFFFFF) !important; box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.05), -1px 0 5px rgba(0, 0, 0, 0.05), 1px 3px 5px rgba(0, 0, 0, 0.16), 5px 10px 22px -2px rgba(0, 0, 0, 0.24) !important; }
+            .glass-shelf { background: var(--app-soft, #F3F2EE) !important; color: var(--app-surface, #FFFFFF) !important; box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.08), 0 6px 14px -2px rgba(0, 0, 0, 0.20), 2px 4px 10px -2px rgba(0, 0, 0, 0.14) !important; }
             .memo-paper-default { background-color: var(--app-surface) !important; color: var(--app-text) !important; }
             .memo-paper-tone1 { background-color: var(--app-c1-soft) !important; color: var(--app-c1-soft-on) !important; }
             .memo-paper-tone2 { background-color: var(--app-c2-soft) !important; color: var(--app-c2-soft-on) !important; }
@@ -4005,7 +4010,7 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
 
   <!-- BOOK DETAIL MODAL -->
   <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-[28px] max-w-3xl w-full max-h-[90dvh] overflow-y-auto custom-scroll shadow-2xl border border-[#2C3128]/10">
+    <div class="bg-white rounded-[28px] max-w-3xl w-full max-h-[90dvh] overflow-y-auto custom-scroll shadow-2xl border border-[#2C3128]/10" style="overscroll-behavior: contain; -webkit-overflow-scrolling: touch;">
       <div id="detailModalContent" class="p-5 sm:p-7">
         <!-- Populated by JS -->
       </div>
@@ -4089,9 +4094,14 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
           </div>
         </div>
 
-        <div class="flex items-center justify-end gap-2 pt-2">
-          <button id="cancelFormModalBtn" type="button" class="px-4 py-2 rounded-full border border-black/10 bg-white text-xs font-medium text-[#2C3128] hover:bg-black/5">Hủy</button>
-          <button type="submit" class="px-5 py-2 rounded-full text-xs font-semibold shadow-sm" style="background-color: var(--app-c1, #2872A6); color: var(--app-c1-on, #FFFFFF);">Lưu sách</button>
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button id="formDeleteBookBtn" type="button" class="hidden px-3.5 py-2 rounded-full border border-red-200 text-red-700 hover:bg-red-50 text-xs font-medium inline-flex items-center gap-1.5">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg> Xóa sách
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button id="cancelFormModalBtn" type="button" class="px-4 py-2 rounded-full border border-black/10 bg-white text-xs font-medium text-[#2C3128] hover:bg-black/5">Hủy</button>
+            <button type="submit" class="px-5 py-2 rounded-full text-xs font-semibold shadow-sm" style="background-color: var(--app-c1, #2872A6); color: var(--app-c1-on, #FFFFFF);">Lưu sách</button>
+          </div>
         </div>
       </form>
     </div>
@@ -6307,7 +6317,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
 
               <!-- Horizontal Book Covers + Tinted Glass Shelf -->
               <div class="relative pt-1 pb-2">
-                <div id="${shelfId}" class="flex items-end gap-4 sm:gap-5 overflow-x-auto no-scrollbar scroll-smooth px-3 pt-2 pb-2.5 mx-1 relative z-10">
+                <div id="${shelfId}" class="flex items-end gap-4 sm:gap-5 overflow-x-auto no-scrollbar scroll-smooth px-4 pt-2.5 pb-2.5 relative z-10">
                   ${groupBooks.map(book => `
                     <div class="w-[108px] sm:w-[132px] shrink-0 group cursor-pointer relative" data-open-book="${book.id}" title="${escapeHtml(book.title)} — ${escapeHtml(book.author)}">
                       <div class="relative">
@@ -6342,45 +6352,43 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
         const resumeLabel = ((Number(book.currentPage) || 0) > 0 || (Number(book.lastChapterIdx) || 0) > 0) ? 'Đọc tiếp' : 'Đọc sách';
 
         content.innerHTML = `
-          <div class="flex items-center justify-end gap-1.5 mb-3">
-            <button type="button" id="detailEditBtn" class="dev-only px-3 py-1.5 rounded-full border border-sand hover:bg-sand/40 text-xs font-medium flex items-center gap-1.5">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg> Sửa
-            </button>
-            <button type="button" id="detailDeleteBtn" class="dev-only px-3 py-1.5 rounded-full border border-red-200 text-red-700 hover:bg-red-50 text-xs font-medium flex items-center gap-1.5">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg> Xóa
-            </button>
-          </div>
-
           <div class="grid grid-cols-[112px_1fr] sm:grid-cols-[175px_1fr] gap-4 sm:gap-6 items-stretch">
-            <div class="w-full self-start">
+            <div class="w-full detail-book-cover self-start">
               ${renderCover(book, 'aspect-[2/3]')}
             </div>
-            <div class="min-w-0 flex flex-col justify-between gap-3">
-              <div>
+            <div class="min-w-0 flex flex-col justify-between gap-2">
+              <div class="space-y-1">
                 <h2 class="font-serif text-lg sm:text-2xl font-bold text-ink leading-tight">${escapeHtml(book.title)}</h2>
-                <p class="text-xs sm:text-sm text-muted mt-1">
-                  ${book.author ? `<span class="font-medium text-ink">${escapeHtml(book.author)}</span>` : ''}
-                  ${book.author && book.year ? ' • ' : ''}
-                  ${book.year ? `<span>${escapeHtml(book.year)}</span>` : ''}
-                </p>
+                <div class="flex items-start justify-between gap-2 pt-0.5">
+                  <p class="text-xs sm:text-sm text-muted leading-snug">
+                    ${book.author ? `<span class="font-medium text-ink">${escapeHtml(book.author)}</span>` : ''}
+                    ${book.author && book.year ? ' • ' : ''}
+                    ${book.year ? `<span>${escapeHtml(book.year)}</span>` : ''}
+                  </p>
+                  <button type="button" id="detailEditBtn" title="Sửa sách" aria-label="Sửa sách" class="dev-only w-7 h-7 rounded-full border border-sand hover:bg-sand/40 inline-flex items-center justify-center shrink-0">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+                  </button>
+                </div>
               </div>
 
-              <div class="mt-auto bg-paper rounded-xl p-3 border border-sand space-y-2.5 shrink-0">
-                <div class="flex items-center justify-between text-[11px] sm:text-xs">
-                  <span class="font-semibold text-ink tabular-nums">${pct}%</span>
-                  <span class="text-muted tabular-nums">${book.currentPage || 0} / ${book.totalPages || 0}</span>
-                </div>
-                <div class="w-full h-2 bg-sand rounded-full overflow-hidden">
-                  <div class="h-full rounded-full transition-all" style="width: ${pct}%; background-color: var(--app-c1, #2872A6);"></div>
+              <div class="mt-auto space-y-2 shrink-0">
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-[11px] sm:text-xs">
+                    <span class="font-semibold text-ink tabular-nums">${pct}%</span>
+                    <span class="text-muted tabular-nums">${book.currentPage || 0} / ${book.totalPages || 0}</span>
+                  </div>
+                  <div class="w-full h-2 bg-sand rounded-full overflow-hidden">
+                    <div class="h-full rounded-full transition-all" style="width: ${pct}%; background-color: var(--app-c1, #2872A6);"></div>
+                  </div>
                 </div>
                 <div class="flex items-center gap-1.5">
-                  <button type="button" id="detailReadBtn" class="flex-1 h-[32px] px-3 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap" style="background-color: var(--app-c1, #2872A6); color: var(--app-c1-on, #FFFFFF);">
+                  <button type="button" id="detailReadBtn" class="flex-1 min-w-0 h-[34px] px-3 rounded-full text-[12px] font-semibold flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap" style="background-color: var(--app-c1, #2872A6); color: var(--app-c1-on, #FFFFFF);">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 shrink-0"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
-                    ${resumeLabel}
+                    <span>${resumeLabel}</span>
                   </button>
-                  <div class="flex items-center gap-1 shrink-0">
-                    <input id="detailGoPageInput" type="number" min="1" max="${book.totalPages || 9999}" placeholder="Trang" class="w-[62px] sm:w-[70px] h-[32px] px-2.5 rounded-full bg-white border-0 text-xs font-medium text-center text-[#2C3128] focus:outline-none tabular-nums" />
-                    <button type="button" id="detailGoPageBtn" title="Mở đến trang" aria-label="Mở đến trang" class="w-[32px] h-[32px] rounded-full inline-flex items-center justify-center shrink-0 shadow-sm transition-transform active:scale-95" style="background-color: var(--app-c2, #BB3D3D); color: var(--app-c2-on, #FFFFFF);">
+                  <div class="flex items-center h-[34px] px-2.5 gap-1 rounded-full shrink-0 shadow-sm" style="background-color: var(--app-c2, #BB3D3D); color: var(--app-c2-on, #FFFFFF);">
+                    <input id="detailGoPageInput" type="number" min="1" max="${book.totalPages || 9999}" placeholder="Trang" class="w-[46px] sm:w-[52px] h-full bg-transparent border-0 text-[12px] font-medium focus:outline-none tabular-nums text-center" style="background: transparent !important; color: var(--app-c2-on, #FFFFFF) !important;" />
+                    <button type="button" id="detailGoPageBtn" title="Mở đến trang" aria-label="Mở đến trang" class="inline-flex items-center justify-center shrink-0 bg-transparent p-0.5 transition-opacity hover:opacity-80" style="color: var(--app-c2-on, #FFFFFF);">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
                     </button>
                   </div>
@@ -6393,11 +6401,11 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
             <div class="mt-6 pt-5 border-t border-sand space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <h4 class="text-base sm:text-lg font-bold text-ink tracking-tight">${book.chapters.length} chương</h4>
-                <div class="inline-flex items-center p-0.5 rounded-full bg-paper border border-sand">
-                  <button type="button" id="detailChModeGridBtn" title="Bìa chương" aria-label="Bìa chương" class="w-8 h-7 rounded-full inline-flex items-center justify-center transition-colors" style="${chMode === 'grid' ? 'background-color: var(--app-c2, #BB3D3D); color: var(--app-c2-on, #FFFFFF);' : 'color: var(--app-muted, #8A8D84);'}">
+                <div class="inline-flex items-center gap-0.5 p-0.5 rounded-full" style="background-color: var(--app-soft, #F3F2EE);">
+                  <button type="button" id="detailChModeGridBtn" title="Bìa chương" aria-label="Bìa chương" class="w-7 h-7 rounded-full inline-flex items-center justify-center transition-colors shrink-0" style="${chMode === 'grid' ? 'background-color: var(--app-surface, #FFFFFF); color: var(--app-text, #2C3128); box-shadow: 0 1px 3px rgba(0,0,0,0.12);' : 'color: var(--app-muted, #8A8D84);'}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg>
                   </button>
-                  <button type="button" id="detailChModeListBtn" title="Danh sách" aria-label="Danh sách" class="w-8 h-7 rounded-full inline-flex items-center justify-center transition-colors" style="${chMode === 'list' ? 'background-color: var(--app-c2, #BB3D3D); color: var(--app-c2-on, #FFFFFF);' : 'color: var(--app-muted, #8A8D84);'}">
+                  <button type="button" id="detailChModeListBtn" title="Danh sách" aria-label="Danh sách" class="w-7 h-7 rounded-full inline-flex items-center justify-center transition-colors shrink-0" style="${chMode === 'list' ? 'background-color: var(--app-surface, #FFFFFF); color: var(--app-text, #2C3128); box-shadow: 0 1px 3px rgba(0,0,0,0.12);' : 'color: var(--app-muted, #8A8D84);'}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><line x1="8" x2="21" y1="6" y2="6"></line><line x1="8" x2="21" y1="12" y2="12"></line><line x1="8" x2="21" y1="18" y2="18"></line><line x1="3" x2="3.01" y1="6" y2="6"></line><line x1="3" x2="3.01" y1="12" y2="12"></line><line x1="3" x2="3.01" y1="18" y2="18"></line></svg>
                   </button>
                 </div>
@@ -6427,8 +6435,8 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
           ` : ''}
         `;
 
+        if (typeof unlockBackgroundForBrineKeyboard === 'function') unlockBackgroundForBrineKeyboard();
         modal.classList.remove('hidden');
-        if (document.documentElement.classList.contains('app-mobile') && typeof lockBackgroundForBrineKeyboard === 'function') lockBackgroundForBrineKeyboard();
         refreshIcons();
 
         const jumpToEnteredPage = () => {
@@ -6444,6 +6452,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
         };
 
         document.getElementById('detailReadBtn').addEventListener('click', () => {
+          window._returnToBookDetailId = book.id;
           modal.classList.add('hidden');
           openReaderModal(book.id, hasChapters ? (book.lastChapterIdx || 0) : undefined);
         });
@@ -6451,21 +6460,10 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
         document.getElementById('detailGoPageInput')?.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') { e.preventDefault(); jumpToEnteredPage(); }
         });
-        document.getElementById('detailEditBtn').addEventListener('click', () => {
+        document.getElementById('detailEditBtn')?.addEventListener('click', () => {
+          window._returnToBookDetailId = book.id;
           modal.classList.add('hidden');
           openFormModal(book);
-        });
-        document.getElementById('detailDeleteBtn').addEventListener('click', () => {
-          openConfirm('Chuyển vào thùng rác?', `Bạn có muốn chuyển "${book.title}" vào thùng rác? Bạn vẫn có thể khôi phục lại từ mục Thùng rác.`, () => {
-            state.data.books = state.data.books.filter(b => b.id !== book.id);
-            booksTrash.unshift({ ...book, deletedAt: new Date().toLocaleString('vi-VN') });
-            saveTrashData();
-            saveData();
-            modal.classList.add('hidden');
-            renderLibrary();
-            updateTrashBadges();
-            showToast('Đã chuyển sách vào Thùng rác');
-          });
         });
 
         document.getElementById('detailChModeListBtn')?.addEventListener('click', () => {
@@ -6479,6 +6477,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
         content.querySelectorAll('[data-open-ch-idx]').forEach(btn => {
           btn.addEventListener('click', () => {
             const cIdx = Number(btn.dataset.openChIdx) || 0;
+            window._returnToBookDetailId = book.id;
             modal.classList.add('hidden');
             openReaderModal(book.id, cIdx);
           });
@@ -8072,6 +8071,11 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
       document.getElementById('closeReaderBtn').addEventListener('click', () => {
         exitImmersiveFullscreen();
         document.getElementById('readerModal').classList.add('hidden');
+        if (window._returnToBookDetailId) {
+          const retId = window._returnToBookDetailId;
+          window._returnToBookDetailId = null;
+          openDetailModal(retId);
+        }
       });
       document.querySelectorAll('.reader-theme-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -10389,7 +10393,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
           ? '<p class="text-xs text-muted italic">Chưa có sách nào trong tủ.</p>'
           : `
             <div class="relative pt-1 pb-1">
-              <div id="home_recent_shelf_track" class="flex items-end gap-4 sm:gap-5 overflow-x-auto no-scrollbar scroll-smooth px-3 pt-2 pb-2.5 mx-1 relative z-10">
+              <div id="home_recent_shelf_track" class="flex items-end gap-4 sm:gap-5 overflow-x-auto no-scrollbar scroll-smooth px-4 pt-2.5 pb-2.5 relative z-10">
                 ${showBooks.map(book => `
                   <div class="w-[108px] sm:w-[132px] shrink-0 group cursor-pointer relative" data-open-book="${book.id}" title="${escapeHtml(book.title)} — ${escapeHtml(book.author)}">
                     <div class="relative">
@@ -23233,7 +23237,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
             [class~="bg-[#F49B56]"][class~="text-white"] { color: var(--app-c2-on) !important; }
 
             /* Translucent / Memo Paper / Chat Surfaces */
-            .glass-shelf { background: var(--app-soft, #F3F2EE) !important; color: var(--app-surface, #FFFFFF) !important; box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.05), -1px 0 5px rgba(0, 0, 0, 0.05), 1px 3px 5px rgba(0, 0, 0, 0.16), 5px 10px 22px -2px rgba(0, 0, 0, 0.24) !important; }
+            .glass-shelf { background: var(--app-soft, #F3F2EE) !important; color: var(--app-surface, #FFFFFF) !important; box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.08), 0 6px 14px -2px rgba(0, 0, 0, 0.20), 2px 4px 10px -2px rgba(0, 0, 0, 0.14) !important; }
             .memo-paper-default { background-color: var(--app-surface) !important; color: var(--app-text) !important; }
             .memo-paper-tone1 { background-color: var(--app-c1-soft) !important; color: var(--app-c1-soft-on) !important; }
             .memo-paper-tone2 { background-color: var(--app-c2-soft) !important; color: var(--app-c2-soft-on) !important; }
@@ -25960,6 +25964,24 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         }
         if (e.target.closest('#cancelFormModalBtn') || e.target.closest('#closeFormModalBtn')) {
           document.getElementById('bookFormModal')?.classList.add('hidden');
+          if (window._returnToBookDetailId && typeof openDetailModal === 'function') {
+            const retId = window._returnToBookDetailId;
+            window._returnToBookDetailId = null;
+            openDetailModal(retId);
+          }
+        }
+        if (e.target.closest('#formDeleteBookBtn')) {
+          const id = (document.getElementById('formBookId')?.value || '').trim();
+          if (!id) return;
+          try {
+            const parsed = JSON.parse(localStorage.getItem('personal_book_library_v1') || '{"goal":12,"books":[]}');
+            const target = (parsed.books || []).find(b => b.id === id);
+            if (!target) return;
+            if (!confirm(`Chuyển "${target.title}" vào thùng rác?`)) return;
+            parsed.books = (parsed.books || []).filter(b => b.id !== id);
+            localStorage.setItem('personal_book_library_v1', JSON.stringify(parsed));
+            location.reload();
+          } catch (err) {}
         }
         if (e.target.closest('#formClearCoverBtn')) {
           document.getElementById('formCoverUrl').value = '';
@@ -26011,6 +26033,8 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
             }
             populateCollectionSelect(curCol);
             syncCoverPreview();
+            const delBtn = document.getElementById('formDeleteBookBtn');
+            if (delBtn) delBtn.classList.toggle('hidden', !id);
           }
         }).observe(modalEl, { attributes: true, attributeFilter: ['class'] });
       }
