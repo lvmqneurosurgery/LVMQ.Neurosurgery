@@ -152,7 +152,7 @@
       -webkit-tap-highlight-color: transparent;
     }
     html.app-mobile input:not(.th-ed-tbl-cap):not(.th-ed-fig-cap),
-    html.app-mobile textarea:not(#geminiPromptInput):not(#theoryEditorTitle):not(#theoryEditorSummary):not(.th-ed-tbl-note):not(.th-ed-fig-note),
+    html.app-mobile textarea:not(#geminiPromptInput):not(#theoryEditorTitle):not(#theoryEditorSummary):not(.th-ed-tbl-note):not(.th-ed-fig-note):not(#detailGoPageInput),
     html.app-mobile select {
       font-size: 16px !important;
     }
@@ -393,8 +393,8 @@
       width: 100%;
       height: 100%;
     }
-    #detailGoPageInput { background: transparent !important; background-color: transparent !important; box-shadow: none !important; }
-    #detailGoPageInput::placeholder { color: color-mix(in srgb, var(--app-c2-on, #FFFFFF) 82%, transparent) !important; opacity: 1 !important; }
+    #detailGoPageInput { font-size: 12px !important; line-height: 1 !important; background: transparent !important; background-color: transparent !important; box-shadow: none !important; }
+    #detailGoPageInput::placeholder { font-size: 12px !important; color: color-mix(in srgb, var(--app-c2-on, #FFFFFF) 82%, transparent) !important; opacity: 1 !important; }
     .detail-book-cover .book-spine {
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14) !important;
     }
@@ -2830,7 +2830,7 @@ Luôn loại trừ nguyên nhân ngoại khoa cần mổ cấp cứu (máu tụ 
         <div id="goalProgressBar" style="width: 0%;"></div>
         <span id="readingCountBadge">0</span>
         <div id="currentlyReadingSpotlight"></div>
-        <button id="editGoalBtn" type="button"></button>
+        
         <button id="viewGridBtn" type="button"></button>
         <button id="viewListBtn" type="button"></button>
         <button id="brandBtn" type="button"></button>
@@ -4165,10 +4165,7 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
   </div>
 
   <!-- CHAPTER PICKER MODAL (Multi-Chapter PDF Books) -->
-  <div id="chapterPickerModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-[28px] max-w-3xl w-full max-h-[90dvh] flex flex-col shadow-2xl border border-[#2C3128]/10 overflow-hidden">
-      <div id="chapterPickerHeader" class="p-4 sm:p-5 border-b border-sand/70 flex items-start gap-3.5 shrink-0">
-        <!-- Populated by JS -->
+  <!-- Populated by JS -->
       </div>
       <div id="chapterPickerList" class="flex-1 overflow-y-auto custom-scroll p-3 sm:p-4 space-y-2">
         <!-- Populated by JS -->
@@ -5734,11 +5731,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
         ]
       };
 
-      const STATUS_LABELS = {
-        reading: { label: 'Đang đọc', badge: 'bg-amber-100 text-amber-800 border-amber-200' },
-        completed: { label: 'Đã đọc', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
-        want: { label: 'Muốn đọc', badge: 'bg-stone-100 text-stone-700 border-stone-200' }
-      };
+      const STATUS_LABELS = {};
 
       let state = {
         activeTab: 'home',
@@ -5752,8 +5745,6 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
         data: loadData()
       };
 
-      let statusChartInstance = null;
-      let genreChartInstance = null;
       let confirmCallback = null;
       let toastTimer = null;
 
@@ -6125,23 +6116,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
         `;
       }
 
-      function renderStars(rating, interactiveBookId = null) {
-        const r = Number(rating) || 0;
-        let html = '<div class="inline-flex items-center gap-0.5">';
-        for (let i = 1; i <= 5; i++) {
-          const filled = i <= r;
-          if (interactiveBookId) {
-            html += `<button type="button" data-rate-book="${interactiveBookId}" data-rate-val="${i}" class="p-0.5 hover:scale-110 transition-transform" aria-label="Đánh giá ${i} sao">
-              <svg class="w-5 h-5 ${filled ? 'text-amber-500 fill-amber-500' : 'text-stone-300'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            </button>`;
-          } else {
-            html += `<svg class="w-3.5 h-3.5 ${filled ? 'text-amber-500 fill-amber-500' : 'text-stone-300'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
-          }
-        }
-        html += '</div>';
-        return html;
-      }
-
+      
       function switchTab(tab) {
         state.activeTab = tab;
         ['home', 'library', 'quotes', 'stats', 'scales', 'theory', 'surgeries', 'notes'].forEach(t => {
@@ -6323,9 +6298,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
                       <div class="relative">
                         ${renderCover(book, 'aspect-[2/3]')}
 
-                        <button type="button" data-fav-book="${book.id}" class="absolute top-2 right-2 w-6 h-6 rounded-full bg-white/85 backdrop-blur-sm shadow flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity" aria-label="Yêu thích">
-                          <svg class="w-3.5 h-3.5 ${book.favorite ? 'text-red-500 fill-red-500' : 'text-stone-500'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-                        </button>
+                        
                       </div>
                     </div>
                   `).join('')}
@@ -6559,11 +6532,9 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
         if (document.getElementById('statPagesRead')) document.getElementById('statPagesRead').textContent = pagesRead.toLocaleString('vi-VN');
         if (document.getElementById('statAvgRating')) document.getElementById('statAvgRating').textContent = avgRating;
 
-        if (statusChartInstance) statusChartInstance.destroy();
-        if (genreChartInstance) genreChartInstance.destroy();
 
         const statusCtx = document.getElementById('statusChart').getContext('2d');
-        statusChartInstance = new Chart(statusCtx, {
+        if (false) new Chart(statusCtx, {
           type: 'doughnut',
           data: {
             labels: ['Đã đọc', 'Đang đọc', 'Muốn đọc'],
@@ -6587,7 +6558,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
         });
 
         const genreCtx = document.getElementById('genreChart').getContext('2d');
-        genreChartInstance = new Chart(genreCtx, {
+        if (false) new Chart(genreCtx, {
           type: 'bar',
           data: {
             labels: Object.keys(genreCounts),
@@ -6740,20 +6711,6 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
 
       // Delegated clicks
       document.addEventListener('click', (e) => {
-        const favBtn = e.target.closest('[data-fav-book]');
-        if (favBtn) {
-          e.stopPropagation();
-          const b = state.data.books.find(x => x.id === favBtn.dataset.favBook);
-          if (b) {
-            b.favorite = !b.favorite;
-            b.updatedAt = Date.now();
-            saveData();
-            renderLibrary();
-            showToast(b.favorite ? 'Đã thêm vào Yêu thích' : 'Đã bỏ khỏi Yêu thích');
-          }
-          return;
-        }
-
         const plusBtn = e.target.closest('[data-quick-plus]');
         if (plusBtn) {
           e.stopPropagation();
@@ -6795,7 +6752,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
           e.stopPropagation();
           const rb = state.data.books.find(x => x.id === readBookEl.dataset.readBook);
           if (rb && rb.isMultiPart && Array.isArray(rb.chapters) && rb.chapters.length > 0) {
-            openChapterPickerModal(rb.id);
+            openDetailModal(rb.id);
           } else {
             openReaderModal(readBookEl.dataset.readBook);
           }
@@ -6806,7 +6763,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
         if (openBookEl) {
           const ob = state.data.books.find(x => x.id === openBookEl.dataset.openBook);
           if (ob && ob.isMultiPart && Array.isArray(ob.chapters) && ob.chapters.length > 0) {
-            openChapterPickerModal(ob.id);
+            openDetailModal(ob.id);
           } else {
             openDetailModal(openBookEl.dataset.openBook);
           }
@@ -7570,72 +7527,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
         } catch (e) {}
       }
 
-      function openChapterPickerModal(bookId) { openDetailModal(bookId); return; /* unified popup */
-        const book = state.data.books.find(b => b.id === bookId);
-        if (!book || !book.isMultiPart || !Array.isArray(book.chapters)) {
-          openDetailModal(bookId);
-          return;
-        }
-        activeChapterPickerBookId = book.id;
-        const modal = document.getElementById('chapterPickerModal');
-        const header = document.getElementById('chapterPickerHeader');
-        const lastIdx = Math.max(0, Math.min(book.chapters.length - 1, Number(book.lastChapterIdx) || 0));
-        const lastCh = book.chapters[lastIdx];
-
-        header.innerHTML = `
-          <div class="w-16 sm:w-20 shrink-0">
-            ${renderCover(book, 'aspect-[2/3]')}
-          </div>
-          <div class="flex-1 min-w-0 space-y-1.5">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-800 block">${escapeHtml(book.collection || 'Tủ sách')} • ${book.chapters.length} chương</span>
-                <h3 class="font-serif text-lg sm:text-xl font-bold text-ink leading-snug line-clamp-2">${escapeHtml(book.title)}</h3>
-              </div>
-              <button type="button" id="closeChapterPickerBtn" class="p-1.5 rounded-full hover:bg-sand/50 text-muted shrink-0" aria-label="Đóng">
-                <i data-lucide="x" class="w-5 h-5"></i>
-              </button>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 pt-1">
-              <button type="button" id="chapterContinueBtn" class="px-3.5 py-1.5 rounded-full bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold inline-flex items-center gap-1.5">
-                <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
-                <span class="truncate max-w-[200px]">Đọc tiếp: ${escapeHtml(lastCh ? lastCh.title : 'Chương 1')}</span>
-              </button>
-              <button type="button" id="chapterDetailBtn" class="px-3 py-1.5 rounded-full border border-sand hover:bg-sand/40 text-xs font-medium text-ink inline-flex items-center gap-1">
-                <i data-lucide="info" class="w-3.5 h-3.5"></i> Chi tiết
-              </button>
-            </div>
-          </div>
-        `;
-
-        renderChapterPickerShelf(book);
-        modal.classList.remove('hidden');
-        refreshIcons();
-
-        document.getElementById('closeChapterPickerBtn').addEventListener('click', () => {
-          modal.classList.add('hidden');
-          activeChapterPickerBookId = null;
-        });
-        document.getElementById('chapterContinueBtn').addEventListener('click', () => {
-          modal.classList.add('hidden');
-          activeChapterPickerBookId = null;
-          openReaderModal(book.id, lastIdx);
-        });
-        document.getElementById('chapterDetailBtn').addEventListener('click', () => {
-          modal.classList.add('hidden');
-          activeChapterPickerBookId = null;
-          openDetailModal(book.id);
-        });
-
-        hydrateChapterCoversForBook(book);
-      }
-
-      document.getElementById('chapterPickerModal')?.addEventListener('click', (e) => {
-        if (e.target.id === 'chapterPickerModal') {
-          e.currentTarget.classList.add('hidden');
-          activeChapterPickerBookId = null;
-        }
-      });
+      
 
       async function renderReaderView() {
         const book = state.data.books.find(b => b.id === readerState.bookId);
@@ -7829,7 +7721,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
       document.getElementById('readerChapterPickerBtn')?.addEventListener('click', () => {
         const book = state.data.books.find(b => b.id === readerState.bookId);
         if (!book || !book.isMultiPart) return;
-        openChapterPickerModal(book.id);
+        openDetailModal(book.id);
       });
 
       function readerStepPage(delta) {
@@ -10399,9 +10291,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
                     <div class="relative">
                       ${renderCover(book, 'aspect-[2/3]')}
 
-                      <button type="button" data-fav-book="${book.id}" class="absolute top-2 right-2 w-6 h-6 rounded-full bg-white/85 backdrop-blur-sm shadow flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity" aria-label="Yêu thích">
-                        <svg class="w-3.5 h-3.5 ${book.favorite ? 'text-red-500 fill-red-500' : 'text-stone-500'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-                      </button>
+                      
                     </div>
                   </div>
                 `).join('')}
