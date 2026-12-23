@@ -321,8 +321,8 @@
       font-family: 'Inter', system-ui, sans-serif;
     }
     .glass-shelf {
-      background: var(--app-muted, #8A8D84) !important;
-      box-shadow: 0 10px 20px -6px rgba(15, 18, 15, 0.28), 0 3px 6px -2px rgba(15, 18, 15, 0.16) !important;
+      background: var(--app-soft, #F3F2EE) !important;
+      box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.05), -1px 0 5px rgba(0, 0, 0, 0.05), 1px 3px 5px rgba(0, 0, 0, 0.16), 5px 10px 22px -2px rgba(0, 0, 0, 0.24) !important;
     }
     .shelf-screw {
       width: 9px;
@@ -363,7 +363,7 @@
       aspect-ratio: 2 / 3;
       overflow: hidden;
       border-radius: 2% 8% 8% 2% / 1.333% 5.333% 5.333% 1.333% !important;
-      box-shadow: 3px 0 8px -2px rgba(0, 0, 0, 0.12) !important;
+      box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.06), -1px 0 5px rgba(0, 0, 0, 0.06), 1px 2px 4px rgba(0, 0, 0, 0.16), 4px 7px 18px -2px rgba(0, 0, 0, 0.22) !important;
     }
     .book-spine-col {
       flex: 0 0 12.5%;
@@ -414,7 +414,7 @@
       box-shadow: 0 10px 28px -14px rgba(29, 29, 27, 0.09);
     }
     .glass-shelf {
-      background: var(--app-muted, #8A8D84) !important;
+      background: var(--app-soft, #F3F2EE) !important;
       border-color: transparent !important;
     }
     *, *::before, *::after {
@@ -2155,7 +2155,7 @@
             [class~="bg-[#F49B56]"][class~="text-white"] { color: var(--app-c2-on) !important; }
 
             /* Translucent / Memo Paper / Chat Surfaces */
-            .glass-shelf { background: var(--app-muted, #8A8D84) !important; color: var(--app-surface, #FFFFFF) !important; box-shadow: 0 10px 20px -6px rgba(15, 18, 15, 0.28), 0 3px 6px -2px rgba(15, 18, 15, 0.16) !important; }
+            .glass-shelf { background: var(--app-soft, #F3F2EE) !important; color: var(--app-surface, #FFFFFF) !important; box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.05), -1px 0 5px rgba(0, 0, 0, 0.05), 1px 3px 5px rgba(0, 0, 0, 0.16), 5px 10px 22px -2px rgba(0, 0, 0, 0.24) !important; }
             .memo-paper-default { background-color: var(--app-surface) !important; color: var(--app-text) !important; }
             .memo-paper-tone1 { background-color: var(--app-c1-soft) !important; color: var(--app-c1-soft-on) !important; }
             .memo-paper-tone2 { background-color: var(--app-c2-soft) !important; color: var(--app-c2-soft-on) !important; }
@@ -2813,7 +2813,7 @@ Luôn loại trừ nguyên nhân ngoại khoa cần mổ cấp cứu (máu tụ 
       <div id="booksContainer" class="space-y-10 w-full">
             <div class="bg-white rounded-2xl border border-black/10 p-12 text-center">
               <h3 class="font-serif text-xl font-bold text-[#2C3128]">Không tìm thấy cuốn sách nào</h3>
-              <p class="text-sm text-[#8A8D84] mt-1 mb-5">Thử đổi bộ lọc hoặc bấm nút Thêm sách bên dưới.</p>
+              <p class="text-sm text-[#8A8D84] mt-1 mb-5">Bấm nút Thêm sách phía trên để thêm sách mới vào kệ.</p>
               <button type="button" id="emptyResetFilterBtn" class="px-4 py-2 rounded-full border border-black/15 text-xs font-medium hover:bg-black/5 transition-colors">Xóa bộ lọc</button>
             </div>
           </div>
@@ -4059,7 +4059,7 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
         </div>
 
         <div class="space-y-2 p-3 rounded-xl bg-[#F3F2EE]">
-          <label class="block text-xs font-semibold text-ink">Collection (kệ sách)</label>
+          <label class="block text-xs font-semibold text-ink">Collection</label>
           <select id="formCollectionSelect" class="w-full px-3 py-2 rounded-xl bg-white border-0 text-sm text-[#2C3128] focus:outline-none">
             <option value="">— Chọn collection —</option>
           </select>
@@ -5655,84 +5655,70 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
         goal: 12,
         books: [
           {
-            id: 'demo_b6',
-            title: 'Atlas Giải phẫu Sọ não & Mạch máu',
-            author: 'Minh họa mẫu',
-            genre: 'Giải phẫu',
-            collection: 'Ngoại Thần Kinh (Mẫu)',
-            year: 2025,
-            totalPages: 412,
-            status: 'reading',
-            color: '#F2C94C',
-            isMultiPart: true,
-            chapters: Array.from({ length: 12 }, (_, i) => ({ title: 'Chương ' + (i + 1) })),
-            coverImg: 'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20300%20450%22%3E%0A%20%20%3Crect%20width%3D%22300%22%20height%3D%22450%22%20fill%3D%22%23F2C94C%22/%3E%0A%20%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22300%22%20height%3D%2212%22%20fill%3D%22%23E8BD3A%22%20opacity%3D%220.5%22/%3E%0A%20%20%3Cline%20x1%3D%2248%22%20y1%3D%2268%22%20x2%3D%22262%22%20y2%3D%2268%22%20stroke%3D%22%231F1A17%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.7%22/%3E%0A%20%20%3Ctext%20x%3D%2248%22%20y%3D%2256%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22700%22%20letter-spacing%3D%221.8%22%20fill%3D%22%231F1A17%22%20opacity%3D%220.75%22%3EATLAS%20GI%E1%BA%A2I%20PH%E1%BA%AAU%3C/text%3E%0A%20%20%3Ctext%20x%3D%2248%22%20y%3D%22106%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%231F1A17%22%3ES%E1%BB%8D%20n%C3%A3o%3C/text%3E%0A%20%20%3Ctext%20x%3D%2248%22%20y%3D%22135%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22800%22%20fill%3D%22%231F1A17%22%3E%26amp%3B%20M%E1%BA%A1ch%20m%C3%A1u%3C/text%3E%0A%20%20%3Ctext%20x%3D%2248%22%20y%3D%22160%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2213%22%20font-weight%3D%22500%22%20fill%3D%22%231F1A17%22%20opacity%3D%220.68%22%3EMinh%20h%E1%BB%8Da%20t%E1%BB%91i%20gi%E1%BA%A3n%3C/text%3E%0A%20%20%3Ccircle%20cx%3D%22162%22%20cy%3D%22295%22%20r%3D%2292%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.92%22/%3E%0A%20%20%3Cpath%20d%3D%22M108%20302c0-36%2024-64%2056-64%2014%200%2027%205%2037%2014%2014%2012%2021%2030%2019%2049-2%2023-19%2041-42%2044-7%201-14%200-21-1l-12%2026h-22l8-28c-15-9-23-23-23-40z%22%20fill%3D%22%23E76F51%22/%3E%0A%20%20%3Cpath%20d%3D%22M140%20264c12%2010%2010%2026%200%2036m26-44c10%2012%208%2028-4%2038m22-22c4%2010%200%2020-8%2026%22%20stroke%3D%22%231F1A17%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%20opacity%3D%220.82%22/%3E%0A%20%20%3Cpath%20d%3D%22M168%20345c-4-22%206-40%2024-52%22%20stroke%3D%22%232872A6%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22/%3E%0A%20%20%3Cpath%20d%3D%22M148%20346c0-18-10-32-24-40%22%20stroke%3D%22%23BB3D3D%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22/%3E%0A%20%20%3Ccircle%20cx%3D%22162%22%20cy%3D%22295%22%20r%3D%2292%22%20stroke%3D%22%231F1A17%22%20stroke-width%3D%222.5%22%20fill%3D%22none%22%20opacity%3D%220.18%22/%3E%0A%20%20%3Ctext%20x%3D%2248%22%20y%3D%22420%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2212%22%20font-weight%3D%22700%22%20letter-spacing%3D%221.2%22%20fill%3D%22%231F1A17%22%20opacity%3D%220.72%22%3EDR.%20NEUROSURGERY%3C/text%3E%0A%3C/svg%3E',
-            fileType: 'PDF',
-            quotes: []
-          },
-          {
-            id: 'demo_b1',
+            id: 'tb_1',
             title: "Greenberg's Handbook of Neurosurgery",
             author: 'Mark S. Greenberg',
-            genre: 'Tham khảo',
-            collection: 'Ngoại Thần Kinh (Mẫu)',
+            collection: 'Textbook',
             year: 2023,
             totalPages: 1884,
-            status: 'reading',
-            color: '#2872A6',
+            currentPage: 120,
+            color: '#1D4E89',
             fileType: 'PDF',
+            isMultiPart: true,
+            chapters: Array.from({ length: 12 }, (_, i) => ({ title: 'Chương ' + (i + 1) })),
+            coverImg: 'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20300%20450%22%3E%0A%20%20%3Crect%20width%3D%22300%22%20height%3D%22450%22%20fill%3D%22%231D4E89%22/%3E%0A%20%20%3Cline%20x1%3D%2236%22%20y1%3D%2262%22%20x2%3D%22264%22%20y2%3D%2262%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.55%22/%3E%0A%20%20%3Ctext%20x%3D%2236%22%20y%3D%2250%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22700%22%20letter-spacing%3D%221.8%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.78%22%3ETEXTBOOK%3C/text%3E%0A%20%20%3Ctext%20x%3D%2236%22%20y%3D%22102%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2226%22%20font-weight%3D%22800%22%20fill%3D%22%23FFFFFF%22%3EGreenberg%27s%3C/text%3E%0A%20%20%3Ctext%20x%3D%2236%22%20y%3D%22132%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2222%22%20font-weight%3D%22700%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.9%22%3ENeurosurgery%3C/text%3E%0A%20%20%3Ccircle%20cx%3D%22150%22%20cy%3D%22285%22%20r%3D%2282%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.14%22/%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%22285%22%20r%3D%2256%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%223%22%20opacity%3D%220.8%22/%3E%3Cpath%20d%3D%22M118%20285c0-20%2014-36%2032-36s32%2016%2032%2036-14%2036-32%2036-32-16-32-36z%22%20fill%3D%22%237CC6FE%22%20opacity%3D%220.88%22/%3E%3Cpath%20d%3D%22M150%20232v106M98%20285h104%22%20stroke%3D%22%231D4E89%22%20stroke-width%3D%223%22%20opacity%3D%220.6%22/%3E%0A%20%20%3Ctext%20x%3D%2236%22%20y%3D%22420%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22700%22%20letter-spacing%3D%221.2%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.72%22%3EMARK%20S.%20GREENBERG%3C/text%3E%0A%3C/svg%3E',
             quotes: []
           },
           {
-            id: 'demo_b2',
+            id: 'tb_2',
             title: 'Youmans & Winn Neurological Surgery',
             author: 'H. Richard Winn',
-            genre: 'Sọ não',
-            collection: 'Ngoại Thần Kinh (Mẫu)',
+            collection: 'Textbook',
             year: 2022,
             totalPages: 4200,
-            status: 'want',
-            color: '#BB3D3D',
+            currentPage: 0,
+            color: '#9B2C2C',
             fileType: 'PDF',
+            coverImg: 'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20300%20450%22%3E%0A%20%20%3Crect%20width%3D%22300%22%20height%3D%22450%22%20fill%3D%22%239B2C2C%22/%3E%0A%20%20%3Cline%20x1%3D%2236%22%20y1%3D%2262%22%20x2%3D%22264%22%20y2%3D%2262%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.55%22/%3E%0A%20%20%3Ctext%20x%3D%2236%22%20y%3D%2250%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22700%22%20letter-spacing%3D%221.8%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.78%22%3ETEXTBOOK%3C/text%3E%0A%20%20%3Ctext%20x%3D%2236%22%20y%3D%22102%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2226%22%20font-weight%3D%22800%22%20fill%3D%22%23FFFFFF%22%3EYoumans%20%26amp%3B%20Winn%3C/text%3E%0A%20%20%3Ctext%20x%3D%2236%22%20y%3D%22132%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2222%22%20font-weight%3D%22700%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.9%22%3ENeurological%20Surgery%3C/text%3E%0A%20%20%3Crect%20x%3D%2266%22%20y%3D%22210%22%20width%3D%22168%22%20height%3D%22150%22%20rx%3D%2218%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.12%22/%3E%3Cpath%20d%3D%22M98%20320c14-58%2046-88%2052-88s38%2030%2052%2088%22%20fill%3D%22none%22%20stroke%3D%22%23FBD38D%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%22240%22%20r%3D%2218%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.9%22/%3E%3Ccircle%20cx%3D%22118%22%20cy%3D%22306%22%20r%3D%2210%22%20fill%3D%22%23FBD38D%22/%3E%3Ccircle%20cx%3D%22182%22%20cy%3D%22306%22%20r%3D%2210%22%20fill%3D%22%23FBD38D%22/%3E%0A%20%20%3Ctext%20x%3D%2236%22%20y%3D%22420%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22700%22%20letter-spacing%3D%221.2%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.72%22%3EH.%20RICHARD%20WINN%3C/text%3E%0A%3C/svg%3E',
             quotes: []
           },
           {
-            id: 'demo_b3',
+            id: 'tb_3',
             title: "Rhoton's Cranial Anatomy",
             author: 'Albert L. Rhoton Jr.',
-            genre: 'Giải phẫu',
-            collection: 'Ngoại Thần Kinh (Mẫu)',
+            collection: 'Textbook',
             year: 2020,
             totalPages: 740,
-            status: 'completed',
-            color: '#2A8064',
+            currentPage: 210,
+            color: '#1E6B52',
             fileType: 'PDF',
+            coverImg: 'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20300%20450%22%3E%0A%20%20%3Crect%20width%3D%22300%22%20height%3D%22450%22%20fill%3D%22%231E6B52%22/%3E%0A%20%20%3Cline%20x1%3D%2236%22%20y1%3D%2262%22%20x2%3D%22264%22%20y2%3D%2262%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.55%22/%3E%0A%20%20%3Ctext%20x%3D%2236%22%20y%3D%2250%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22700%22%20letter-spacing%3D%221.8%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.78%22%3ETEXTBOOK%3C/text%3E%0A%20%20%3Ctext%20x%3D%2236%22%20y%3D%22102%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2226%22%20font-weight%3D%22800%22%20fill%3D%22%23FFFFFF%22%3ERhoton%27s%3C/text%3E%0A%20%20%3Ctext%20x%3D%2236%22%20y%3D%22132%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2222%22%20font-weight%3D%22700%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.9%22%3ECranial%20Anatomy%3C/text%3E%0A%20%20%3Ccircle%20cx%3D%22150%22%20cy%3D%22285%22%20r%3D%2286%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.13%22/%3E%3Cpath%20d%3D%22M100%20305c0-34%2022-58%2050-58%2028%200%2050%2024%2050%2058%200%2022-18%2038-50%2038s-50-16-50-38z%22%20fill%3D%22%23A7F3D0%22%20opacity%3D%220.88%22/%3E%3Cpath%20d%3D%22M126%20270c10%2010%2010%2024%200%2034m24-42c12%2012%2010%2030-2%2042m26-28c8%2010%204%2022-4%2028%22%20stroke%3D%22%231E6B52%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22/%3E%0A%20%20%3Ctext%20x%3D%2236%22%20y%3D%22420%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22700%22%20letter-spacing%3D%221.2%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.72%22%3EALBERT%20L.%20RHOTON%20JR.%3C/text%3E%0A%3C/svg%3E',
             quotes: []
           },
           {
-            id: 'demo_b4',
+            id: 'tq_1',
+            title: 'Seven Aneurysms',
+            author: 'Michael T. Lawton',
+            collection: 'Technique',
+            year: 2019,
+            totalPages: 344,
+            currentPage: 48,
+            color: '#F2C94C',
+            fileType: 'PDF',
+            coverImg: 'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20300%20450%22%3E%0A%20%20%3Crect%20width%3D%22300%22%20height%3D%22450%22%20fill%3D%22%23F2C94C%22/%3E%0A%20%20%3Cline%20x1%3D%2236%22%20y1%3D%2262%22%20x2%3D%22264%22%20y2%3D%2262%22%20stroke%3D%22%231F1A17%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.55%22/%3E%0A%20%20%3Ctext%20x%3D%2236%22%20y%3D%2250%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22700%22%20letter-spacing%3D%221.8%22%20fill%3D%22%231F1A17%22%20opacity%3D%220.78%22%3ETECHNIQUE%3C/text%3E%0A%20%20%3Ctext%20x%3D%2236%22%20y%3D%22102%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2226%22%20font-weight%3D%22800%22%20fill%3D%22%231F1A17%22%3ESeven%3C/text%3E%0A%20%20%3Ctext%20x%3D%2236%22%20y%3D%22132%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2222%22%20font-weight%3D%22700%22%20fill%3D%22%231F1A17%22%20opacity%3D%220.9%22%3EAneurysms%3C/text%3E%0A%20%20%3Ccircle%20cx%3D%22150%22%20cy%3D%22285%22%20r%3D%2284%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.86%22/%3E%3Cpath%20d%3D%22M150%20342V242%22%20stroke%3D%22%231F1A17%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M150%20295l-44-32M150%20295l44-32%22%20stroke%3D%22%231F1A17%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22258%22%20r%3D%2214%22%20fill%3D%22%23BB3D3D%22/%3E%3Ccircle%20cx%3D%22196%22%20cy%3D%22258%22%20r%3D%2214%22%20fill%3D%22%232872A6%22/%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%22232%22%20r%3D%2216%22%20fill%3D%22%23E76F51%22/%3E%0A%20%20%3Ctext%20x%3D%2236%22%20y%3D%22420%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22700%22%20letter-spacing%3D%221.2%22%20fill%3D%22%231F1A17%22%20opacity%3D%220.72%22%3EMICHAEL%20T.%20LAWTON%3C/text%3E%0A%3C/svg%3E',
+            quotes: []
+          },
+          {
+            id: 'tq_2',
             title: 'AO Spine Manual',
             author: 'Luiz Vialle',
-            genre: 'Cột sống',
-            collection: 'Ngoại Thần Kinh (Mẫu)',
+            collection: 'Technique',
             year: 2021,
             totalPages: 560,
-            status: 'reading',
-            color: '#D4A33A',
-            fileType: 'PDF',
-            quotes: []
-          },
-          {
-            id: 'demo_b5',
-            title: 'Cấp cứu Ngoại Thần Kinh',
-            author: 'BV Chợ Rẫy',
-            genre: 'Lâm sàng',
-            collection: 'Ngoại Thần Kinh (Mẫu)',
-            year: 2024,
-            totalPages: 320,
-            status: 'want',
-            color: '#4A4E69',
+            currentPage: 0,
+            color: '#3D405B',
             fileType: 'EPUB',
+            coverImg: 'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20300%20450%22%3E%0A%20%20%3Crect%20width%3D%22300%22%20height%3D%22450%22%20fill%3D%22%233D405B%22/%3E%0A%20%20%3Cline%20x1%3D%2236%22%20y1%3D%2262%22%20x2%3D%22264%22%20y2%3D%2262%22%20stroke%3D%22%23F4F1DE%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.55%22/%3E%0A%20%20%3Ctext%20x%3D%2236%22%20y%3D%2250%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22700%22%20letter-spacing%3D%221.8%22%20fill%3D%22%23F4F1DE%22%20opacity%3D%220.78%22%3ETECHNIQUE%3C/text%3E%0A%20%20%3Ctext%20x%3D%2236%22%20y%3D%22102%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2226%22%20font-weight%3D%22800%22%20fill%3D%22%23F4F1DE%22%3EAO%20Spine%3C/text%3E%0A%20%20%3Ctext%20x%3D%2236%22%20y%3D%22132%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2222%22%20font-weight%3D%22700%22%20fill%3D%22%23F4F1DE%22%20opacity%3D%220.9%22%3EManual%3C/text%3E%0A%20%20%3Crect%20x%3D%22116%22%20y%3D%22200%22%20width%3D%2268%22%20height%3D%2228%22%20rx%3D%2210%22%20fill%3D%22%23E07A5F%22/%3E%3Crect%20x%3D%22112%22%20y%3D%22238%22%20width%3D%2276%22%20height%3D%2228%22%20rx%3D%2210%22%20fill%3D%22%23F2CC8F%22/%3E%3Crect%20x%3D%22108%22%20y%3D%22276%22%20width%3D%2284%22%20height%3D%2230%22%20rx%3D%2210%22%20fill%3D%22%2381B29A%22/%3E%3Crect%20x%3D%22104%22%20y%3D%22316%22%20width%3D%2292%22%20height%3D%2232%22%20rx%3D%2210%22%20fill%3D%22%23F4F1DE%22%20opacity%3D%220.92%22/%3E%0A%20%20%3Ctext%20x%3D%2236%22%20y%3D%22420%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22700%22%20letter-spacing%3D%221.2%22%20fill%3D%22%23F4F1DE%22%20opacity%3D%220.72%22%3ELUIZ%20VIALLE%3C/text%3E%0A%3C/svg%3E',
             quotes: []
           }
         ]
@@ -5775,6 +5761,12 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
                 status: b.status || 'want',
                 quotes: Array.isArray(b.quotes) ? b.quotes : []
               }));
+              if (!localStorage.getItem('neuro_books_reset_v3')) {
+                books = SAMPLE_DATA.books.map(b => ({ ...b }));
+                localStorage.setItem('neuro_books_reset_v3', '1');
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({ goal: 12, books }));
+                return { goal: 12, books };
+              }
               if (!localStorage.getItem('neuro_cleared_sample_books_v1')) {
                 const sampleIds = new Set(['b1','b2','b3','b4','b5','b6','b7','b8']);
                 books = books.filter(b => !(sampleIds.has(b.id) && !b.driveFileId && !b.hasFile));
@@ -6191,6 +6183,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
 
       function populateGenreFilter() {
         const select = document.getElementById('genreFilter');
+        if (!select) { state.genreFilter = 'all'; return; }
         const current = state.genreFilter;
         const genres = Array.from(new Set(state.data.books.map(b => b.genre).filter(Boolean))).sort();
         select.innerHTML = '<option value="all">Tất cả thể loại</option>' +
@@ -6265,7 +6258,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
           container.innerHTML = `
             <div class="bg-white rounded-2xl border border-black/10 p-12 text-center">
               <h3 class="font-serif text-xl font-bold text-[#2C3128]">Không tìm thấy cuốn sách nào</h3>
-              <p class="text-sm text-[#8A8D84] mt-1 mb-5">Thử đổi bộ lọc hoặc bấm nút Thêm sách bên dưới.</p>
+              <p class="text-sm text-[#8A8D84] mt-1 mb-5">Bấm nút Thêm sách phía trên để thêm sách mới vào kệ.</p>
               <button type="button" id="emptyResetFilterBtn" class="px-4 py-2 rounded-full border border-black/15 text-xs font-medium hover:bg-black/5 transition-colors">Xóa bộ lọc</button>
             </div>
           `;
@@ -6314,9 +6307,9 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
 
               <!-- Horizontal Book Covers + Tinted Glass Shelf -->
               <div class="relative pt-1 pb-2">
-                <div id="${shelfId}" class="flex items-end gap-4 sm:gap-5 overflow-x-auto no-scrollbar scroll-smooth px-4 sm:px-5 pb-2.5 relative z-10">
+                <div id="${shelfId}" class="flex items-end gap-4 sm:gap-5 overflow-x-auto no-scrollbar scroll-smooth px-3 pt-2 pb-2.5 mx-1 relative z-10">
                   ${groupBooks.map(book => `
-                    <div class="w-[108px] sm:w-[132px] shrink-0 group cursor-pointer transition-transform duration-200 hover:-translate-y-1.5 relative" data-open-book="${book.id}" title="${escapeHtml(book.title)} — ${escapeHtml(book.author)}">
+                    <div class="w-[108px] sm:w-[132px] shrink-0 group cursor-pointer relative" data-open-book="${book.id}" title="${escapeHtml(book.title)} — ${escapeHtml(book.author)}">
                       <div class="relative">
                         ${renderCover(book, 'aspect-[2/3]')}
 
@@ -6344,118 +6337,119 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
         const pct = getProgressPct(book);
         const modal = document.getElementById('detailModal');
         const content = document.getElementById('detailModalContent');
+        const hasChapters = book.isMultiPart && Array.isArray(book.chapters) && book.chapters.length > 0;
+        const chMode = window._detailChapterViewMode || 'grid';
+        const resumeLabel = ((Number(book.currentPage) || 0) > 0 || (Number(book.lastChapterIdx) || 0) > 0) ? 'Đọc tiếp' : 'Đọc sách';
 
         content.innerHTML = `
-          <div class="flex items-start justify-between gap-4 mb-5">
-            <div class="flex items-center gap-2">
-              <span class="px-2.5 py-1 rounded-lg text-xs font-medium border ${(STATUS_LABELS[book.status] || STATUS_LABELS.want).badge}">${(STATUS_LABELS[book.status] || STATUS_LABELS.want).label}</span>
-              ${book.genre ? `<span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-paper border border-sand text-muted">${escapeHtml(book.genre)}</span>` : ''}
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button type="button" id="detailReadBtn" class="px-3 py-1.5 rounded-full bg-amber-800 hover:bg-amber-900 text-white text-xs font-medium flex items-center gap-1.5">
-                <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Đọc sách
-              </button>
-              <button type="button" id="detailEditBtn" class="dev-only px-3 py-1.5 rounded-full border border-sand hover:bg-sand/40 text-xs font-medium flex items-center gap-1.5">
-                <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Sửa
-              </button>
-              <button type="button" id="detailDeleteBtn" class="dev-only px-3 py-1.5 rounded-full border border-red-200 text-red-700 hover:bg-red-50 text-xs font-medium flex items-center gap-1.5">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Xóa
-              </button>
-              <button type="button" id="closeDetailBtn" class="p-1.5 rounded-full hover:bg-sand/50 text-muted ml-1">
-                <i data-lucide="x" class="w-5 h-5"></i>
-              </button>
-            </div>
+          <div class="flex items-center justify-end gap-1.5 mb-3">
+            <button type="button" id="detailEditBtn" class="dev-only px-3 py-1.5 rounded-full border border-sand hover:bg-sand/40 text-xs font-medium flex items-center gap-1.5">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg> Sửa
+            </button>
+            <button type="button" id="detailDeleteBtn" class="dev-only px-3 py-1.5 rounded-full border border-red-200 text-red-700 hover:bg-red-50 text-xs font-medium flex items-center gap-1.5">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg> Xóa
+            </button>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            <div class="sm:col-span-1 max-w-[200px] mx-auto sm:max-w-none w-full">
+          <div class="grid grid-cols-[112px_1fr] sm:grid-cols-[175px_1fr] gap-4 sm:gap-6 items-stretch">
+            <div class="w-full self-start">
               ${renderCover(book, 'aspect-[2/3]')}
             </div>
-            <div class="sm:col-span-2 space-y-4">
+            <div class="min-w-0 flex flex-col justify-between gap-3">
               <div>
-                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink leading-tight">${escapeHtml(book.title)}</h2>
-                <p class="text-sm text-muted mt-1">Tác giả: <span class="font-medium text-ink">${escapeHtml(book.author)}</span> ${book.year ? `• Xuất bản ${escapeHtml(book.year)}` : ''}</p>
+                <h2 class="font-serif text-lg sm:text-2xl font-bold text-ink leading-tight">${escapeHtml(book.title)}</h2>
+                <p class="text-xs sm:text-sm text-muted mt-1">
+                  ${book.author ? `<span class="font-medium text-ink">${escapeHtml(book.author)}</span>` : ''}
+                  ${book.author && book.year ? ' • ' : ''}
+                  ${book.year ? `<span>${escapeHtml(book.year)}</span>` : ''}
+                </p>
               </div>
 
-              <div class="flex flex-wrap items-center gap-4 py-2 border-y border-sand/70">
-                <div>
-                  <span class="text-xs text-muted block mb-1">Đánh giá của bạn</span>
-                  ${renderStars(book.rating, book.id)}
+              <div class="mt-auto bg-paper rounded-xl p-3 border border-sand space-y-2.5 shrink-0">
+                <div class="flex items-center justify-between text-[11px] sm:text-xs">
+                  <span class="font-semibold text-ink tabular-nums">${pct}%</span>
+                  <span class="text-muted tabular-nums">${book.currentPage || 0} / ${book.totalPages || 0}</span>
                 </div>
-                <div class="h-8 w-px bg-sand hidden sm:block"></div>
-                <div>
-                  <span class="text-xs text-muted block mb-1">Trạng thái đọc</span>
-                  <select id="detailStatusSelect" class="px-3 py-1.5 rounded-full border border-sand bg-paper text-xs font-medium focus:outline-none">
-                    <option value="want" ${book.status === 'want' ? 'selected' : ''}>Muốn đọc</option>
-                    <option value="reading" ${book.status === 'reading' ? 'selected' : ''}>Đang đọc</option>
-                    <option value="completed" ${book.status === 'completed' ? 'selected' : ''}>Đã đọc</option>
-                  </select>
+                <div class="w-full h-2 bg-sand rounded-full overflow-hidden">
+                  <div class="h-full rounded-full transition-all" style="width: ${pct}%; background-color: var(--app-c1, #2872A6);"></div>
                 </div>
-              </div>
-
-              <div class="bg-paper rounded-xl p-4 border border-sand space-y-2.5">
-                <div class="flex items-center justify-between text-xs">
-                  <span class="font-medium text-ink">Tiến độ đọc (${pct}%)</span>
-                  <span class="text-muted">Trang <strong id="detailPageLabel">${book.currentPage || 0}</strong> / ${book.totalPages || 0}</span>
-                </div>
-                <div class="w-full h-2.5 bg-sand rounded-full overflow-hidden">
-                  <div class="h-full bg-amber-700 rounded-full transition-all" style="width: ${pct}%"></div>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 pt-1">
-                  <input id="detailPageInput" type="number" min="0" max="${book.totalPages || 9999}" value="${book.currentPage || 0}" class="w-24 px-2.5 py-1.5 rounded-full border border-sand bg-white text-xs font-medium" />
-                  <button type="button" id="detailSavePageBtn" class="px-3 py-1.5 rounded-full bg-ink text-white text-xs font-medium hover:bg-ink/90">Cập nhật trang</button>
-                  <button type="button" id="detailPlus10Btn" class="px-3 py-1.5 rounded-full bg-white border border-sand text-xs font-medium hover:bg-sand/40">+10 trang</button>
-                  ${book.status !== 'completed' ? `<button type="button" id="detailFinishBtn" class="px-3 py-1.5 rounded-full bg-sage text-white text-xs font-medium hover:opacity-90">Hoàn thành</button>` : ''}
-                </div>
-              </div>
-
-              <div>
-                <h4 class="text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Cảm nhận & Ghi chú</h4>
-                <p class="text-sm text-ink/90 leading-relaxed whitespace-pre-line">${book.notes ? escapeHtml(book.notes) : '<span class="italic text-muted">Chưa có ghi chú cho cuốn sách này.</span>'}</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="mt-6 pt-5 border-t border-sand space-y-3">
-            <h4 class="text-sm font-semibold text-ink flex items-center gap-1.5">
-              <i data-lucide="quote" class="w-4 h-4 text-amber-700"></i> Trích dẫn từ sách (${(book.quotes || []).length})
-            </h4>
-            <div class="space-y-2.5">
-              ${(book.quotes || []).length === 0
-                ? '<p class="text-xs text-muted italic">Chưa có trích dẫn nào được lưu.</p>'
-                : (book.quotes || []).map(q => `
-                  <div class="p-3.5 rounded-xl bg-paper border border-sand flex items-start justify-between gap-3">
-                    <div>
-                      <p class="font-serif italic text-sm text-ink">“${escapeHtml(q.text)}”</p>
-                      ${q.page ? `<span class="text-[11px] text-muted mt-1 block">Trang ${escapeHtml(q.page)}</span>` : ''}
-                    </div>
-                    <button type="button" data-del-quote="${q.id}" class="dev-only p-1.5 text-muted hover:text-red-600 rounded-full" aria-label="Xóa trích dẫn">
-                      <i data-lucide="trash" class="w-3.5 h-3.5"></i>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="detailReadBtn" class="flex-1 h-[32px] px-3 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap" style="background-color: var(--app-c1, #2872A6); color: var(--app-c1-on, #FFFFFF);">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 shrink-0"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                    ${resumeLabel}
+                  </button>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <input id="detailGoPageInput" type="number" min="1" max="${book.totalPages || 9999}" placeholder="Trang" class="w-[62px] sm:w-[70px] h-[32px] px-2.5 rounded-full bg-white border-0 text-xs font-medium text-center text-[#2C3128] focus:outline-none tabular-nums" />
+                    <button type="button" id="detailGoPageBtn" title="Mở đến trang" aria-label="Mở đến trang" class="w-[32px] h-[32px] rounded-full inline-flex items-center justify-center shrink-0 shadow-sm transition-transform active:scale-95" style="background-color: var(--app-c2, #BB3D3D); color: var(--app-c2-on, #FFFFFF);">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
                     </button>
                   </div>
-                `).join('')
-              }
+                </div>
+              </div>
             </div>
-            <form id="detailAddQuoteForm" class="flex flex-col sm:flex-row gap-2 pt-1">
-              <input id="detailQuoteText" type="text" required placeholder="Thêm câu trích dẫn tâm đắc..." class="flex-1 px-3 py-2 rounded-full border border-sand bg-paper text-xs focus:outline-none focus:ring-2 focus:ring-amber-700/30" />
-              <input id="detailQuotePage" type="number" min="1" placeholder="Trang" class="w-20 px-3 py-2 rounded-full border border-sand bg-paper text-xs focus:outline-none" />
-              <button type="submit" class="px-4 py-2 rounded-full bg-amber-800 hover:bg-amber-900 text-white text-xs font-medium shrink-0">Lưu trích dẫn</button>
-            </form>
           </div>
+
+          ${hasChapters ? `
+            <div class="mt-6 pt-5 border-t border-sand space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="text-base sm:text-lg font-bold text-ink tracking-tight">${book.chapters.length} chương</h4>
+                <div class="inline-flex items-center p-0.5 rounded-full bg-paper border border-sand">
+                  <button type="button" id="detailChModeGridBtn" title="Bìa chương" aria-label="Bìa chương" class="w-8 h-7 rounded-full inline-flex items-center justify-center transition-colors" style="${chMode === 'grid' ? 'background-color: var(--app-c2, #BB3D3D); color: var(--app-c2-on, #FFFFFF);' : 'color: var(--app-muted, #8A8D84);'}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg>
+                  </button>
+                  <button type="button" id="detailChModeListBtn" title="Danh sách" aria-label="Danh sách" class="w-8 h-7 rounded-full inline-flex items-center justify-center transition-colors" style="${chMode === 'list' ? 'background-color: var(--app-c2, #BB3D3D); color: var(--app-c2-on, #FFFFFF);' : 'color: var(--app-muted, #8A8D84);'}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><line x1="8" x2="21" y1="6" y2="6"></line><line x1="8" x2="21" y1="12" y2="12"></line><line x1="8" x2="21" y1="18" y2="18"></line><line x1="3" x2="3.01" y1="6" y2="6"></line><line x1="3" x2="3.01" y1="12" y2="12"></line><line x1="3" x2="3.01" y1="18" y2="18"></line></svg>
+                  </button>
+                </div>
+              </div>
+              ${chMode === 'list' ? `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  ${book.chapters.map((ch, idx) => `
+                    <button type="button" data-open-ch-idx="${idx}" class="text-left px-3 py-2 rounded-xl bg-paper border border-sand hover:bg-sand/40 text-xs font-medium text-ink truncate">
+                      ${escapeHtml(ch.title || ('Chương ' + (idx + 1)))}
+                    </button>
+                  `).join('')}
+                </div>
+              ` : `
+                <div class="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                  ${book.chapters.map((ch, idx) => {
+                    const chCard = { ...book, title: ch.title || ('Chương ' + (idx + 1)), coverImg: ch.coverImg || book.coverImg || '' };
+                    return `
+                      <button type="button" data-open-ch-idx="${idx}" class="text-left">
+                        ${renderCover(chCard, 'aspect-[2/3]', true)}
+                        <div class="mt-1 text-[11px] font-medium text-ink truncate">${escapeHtml(ch.title || ('Chương ' + (idx + 1)))}</div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+          ` : ''}
         `;
 
         modal.classList.remove('hidden');
         if (document.documentElement.classList.contains('app-mobile') && typeof lockBackgroundForBrineKeyboard === 'function') lockBackgroundForBrineKeyboard();
         refreshIcons();
 
-        document.getElementById('closeDetailBtn').addEventListener('click', () => modal.classList.add('hidden'));
+        const jumpToEnteredPage = () => {
+          const raw = Number(document.getElementById('detailGoPageInput')?.value);
+          if (!raw || raw < 1) return;
+          const target = book.totalPages > 0 ? Math.min(book.totalPages, Math.floor(raw)) : Math.floor(raw);
+          book.currentPage = target;
+          book.updatedAt = Date.now();
+          saveData();
+          modal.classList.add('hidden');
+          openReaderModal(book.id, hasChapters ? (book.lastChapterIdx || 0) : undefined);
+          setTimeout(() => { if (typeof readerGoToPage === 'function') readerGoToPage(target); }, 250);
+        };
+
         document.getElementById('detailReadBtn').addEventListener('click', () => {
           modal.classList.add('hidden');
-          if (book.isMultiPart && Array.isArray(book.chapters) && book.chapters.length > 0) {
-            openChapterPickerModal(book.id);
-          } else {
-            openReaderModal(book.id);
-          }
+          openReaderModal(book.id, hasChapters ? (book.lastChapterIdx || 0) : undefined);
+        });
+        document.getElementById('detailGoPageBtn')?.addEventListener('click', jumpToEnteredPage);
+        document.getElementById('detailGoPageInput')?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); jumpToEnteredPage(); }
         });
         document.getElementById('detailEditBtn').addEventListener('click', () => {
           modal.classList.add('hidden');
@@ -6474,77 +6468,19 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
           });
         });
 
-        document.getElementById('detailStatusSelect').addEventListener('change', (e) => {
-          book.status = e.target.value;
-            book.updatedAt = Date.now();
-          if (book.status === 'completed' && book.totalPages > 0) {
-            book.currentPage = book.totalPages;
-          }
-          saveData();
-          renderLibrary();
-          openDetailModal(book.id);
-          showToast('Đã cập nhật trạng thái');
-        });
-
-        document.getElementById('detailSavePageBtn').addEventListener('click', () => {
-          const val = Math.max(0, Number(document.getElementById('detailPageInput').value) || 0);
-          book.currentPage = book.totalPages > 0 ? Math.min(book.totalPages, val) : val;
-            book.updatedAt = Date.now();
-          if (book.totalPages > 0 && book.currentPage >= book.totalPages) {
-            book.status = 'completed';
-          } else if (book.currentPage > 0 && book.status === 'want') {
-            book.status = 'reading';
-          }
-          saveData();
-          renderLibrary();
-          openDetailModal(book.id);
-          showToast('Đã cập nhật tiến độ đọc');
-        });
-
-        document.getElementById('detailPlus10Btn').addEventListener('click', () => {
-          const next = (Number(book.currentPage) || 0) + 10;
-          book.currentPage = book.totalPages > 0 ? Math.min(book.totalPages, next) : next;
-          if (book.totalPages > 0 && book.currentPage >= book.totalPages) {
-            book.status = 'completed';
-          } else if (book.status === 'want') {
-            book.status = 'reading';
-          }
-          saveData();
-          renderLibrary();
+        document.getElementById('detailChModeListBtn')?.addEventListener('click', () => {
+          window._detailChapterViewMode = 'list';
           openDetailModal(book.id);
         });
-
-        const finishBtn = document.getElementById('detailFinishBtn');
-        if (finishBtn) {
-          finishBtn.addEventListener('click', () => {
-            book.status = 'completed';
-            if (book.totalPages > 0) book.currentPage = book.totalPages;
-            saveData();
-            renderLibrary();
-            openDetailModal(book.id);
-            showToast('Chúc mừng bạn đã đọc xong cuốn sách!');
-          });
-        }
-
-        document.getElementById('detailAddQuoteForm').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const text = document.getElementById('detailQuoteText').value.trim();
-          const page = document.getElementById('detailQuotePage').value.trim();
-          if (!text) return;
-          if (!Array.isArray(book.quotes)) book.quotes = [];
-          book.quotes.unshift({ id: 'q_' + Date.now(), text, page: page ? Number(page) : null });
-          saveData();
+        document.getElementById('detailChModeGridBtn')?.addEventListener('click', () => {
+          window._detailChapterViewMode = 'grid';
           openDetailModal(book.id);
-          showToast('Đã lưu trích dẫn');
         });
-
-        content.querySelectorAll('[data-del-quote]').forEach(btn => {
+        content.querySelectorAll('[data-open-ch-idx]').forEach(btn => {
           btn.addEventListener('click', () => {
-            const qId = btn.dataset.delQuote;
-            book.quotes = (book.quotes || []).filter(q => q.id !== qId);
-            saveData();
-            openDetailModal(book.id);
-            showToast('Đã xóa trích dẫn');
+            const cIdx = Number(btn.dataset.openChIdx) || 0;
+            modal.classList.add('hidden');
+            openReaderModal(book.id, cIdx);
           });
         });
       }
@@ -7527,7 +7463,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
                     coverImg: cov
                   };
                   return `
-                    <button type="button" data-pick-chapter="${idx}" class="w-full text-left group cursor-pointer transition-transform duration-200 hover:-translate-y-1.5 relative focus:outline-none" title="${escapeHtml(ch.title)}">
+                    <button type="button" data-pick-chapter="${idx}" class="w-full text-left group cursor-pointer relative focus:outline-none" title="${escapeHtml(ch.title)}">
                       <div class="relative ${isLast ? 'ring-2 ring-[#F6C86E] rounded-xl' : ''}">
                         ${renderCover(cardBook, 'aspect-[2/3]', true)}
                         ${(totP > 1 || curP > 1) ? `<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded text-[9px] font-semibold bg-black/65 text-white backdrop-blur-sm">${curP}${totP > 1 ? '/' + totP : ''}</span>` : ''}
@@ -7537,7 +7473,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
                   `;
                 }).join('')}
               </div>
-              <div class="glass-shelf relative z-0 -mt-2 h-3.5 sm:h-4 rounded-xl pointer-events-none"></div>
+              <div class="glass-shelf relative z-20 -mt-2.5 h-3.5 sm:h-4 rounded-xl pointer-events-none"></div>
             </div>
           `;
         }).join('')}</div>`;
@@ -7635,7 +7571,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
         } catch (e) {}
       }
 
-      function openChapterPickerModal(bookId) {
+      function openChapterPickerModal(bookId) { openDetailModal(bookId); return; /* unified popup */
         const book = state.data.books.find(b => b.id === bookId);
         if (!book || !book.isMultiPart || !Array.isArray(book.chapters)) {
           openDetailModal(bookId);
@@ -10453,9 +10389,9 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
           ? '<p class="text-xs text-muted italic">Chưa có sách nào trong tủ.</p>'
           : `
             <div class="relative pt-1 pb-1">
-              <div id="home_recent_shelf_track" class="flex items-end gap-4 sm:gap-5 overflow-x-auto no-scrollbar scroll-smooth px-2 sm:px-3 pb-2.5 relative z-10">
+              <div id="home_recent_shelf_track" class="flex items-end gap-4 sm:gap-5 overflow-x-auto no-scrollbar scroll-smooth px-3 pt-2 pb-2.5 mx-1 relative z-10">
                 ${showBooks.map(book => `
-                  <div class="w-[108px] sm:w-[132px] shrink-0 group cursor-pointer transition-transform duration-200 hover:-translate-y-1.5 relative" data-open-book="${book.id}" title="${escapeHtml(book.title)} — ${escapeHtml(book.author)}">
+                  <div class="w-[108px] sm:w-[132px] shrink-0 group cursor-pointer relative" data-open-book="${book.id}" title="${escapeHtml(book.title)} — ${escapeHtml(book.author)}">
                     <div class="relative">
                       ${renderCover(book, 'aspect-[2/3]')}
 
@@ -10466,7 +10402,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
                   </div>
                 `).join('')}
               </div>
-              <div class="glass-shelf relative z-0 -mt-2 h-3.5 sm:h-4 rounded-xl pointer-events-none"></div>
+              <div class="glass-shelf relative z-20 -mt-2.5 h-3.5 sm:h-4 rounded-xl pointer-events-none"></div>
             </div>
           `;
 
@@ -23297,7 +23233,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
             [class~="bg-[#F49B56]"][class~="text-white"] { color: var(--app-c2-on) !important; }
 
             /* Translucent / Memo Paper / Chat Surfaces */
-            .glass-shelf { background: var(--app-muted, #8A8D84) !important; color: var(--app-surface, #FFFFFF) !important; box-shadow: 0 10px 20px -6px rgba(15, 18, 15, 0.28), 0 3px 6px -2px rgba(15, 18, 15, 0.16) !important; }
+            .glass-shelf { background: var(--app-soft, #F3F2EE) !important; color: var(--app-surface, #FFFFFF) !important; box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.05), -1px 0 5px rgba(0, 0, 0, 0.05), 1px 3px 5px rgba(0, 0, 0, 0.16), 5px 10px 22px -2px rgba(0, 0, 0, 0.24) !important; }
             .memo-paper-default { background-color: var(--app-surface) !important; color: var(--app-text) !important; }
             .memo-paper-tone1 { background-color: var(--app-c1-soft) !important; color: var(--app-c1-soft-on) !important; }
             .memo-paper-tone2 { background-color: var(--app-c2-soft) !important; color: var(--app-c2-soft-on) !important; }
