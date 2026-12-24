@@ -395,6 +395,53 @@
     }
     #detailGoPageInput { font-size: 12px !important; line-height: 1 !important; background: transparent !important; background-color: transparent !important; box-shadow: none !important; }
     #detailGoPageInput::placeholder { font-size: 12px !important; color: color-mix(in srgb, var(--app-c2-on, #FFFFFF) 82%, transparent) !important; opacity: 1 !important; }
+        /* Reader 2-page spread, horizontal scroll, and comment highlight */
+    #readerContentBody.reader-spread-2 {
+      max-width: 1120px !important;
+      column-count: 2;
+      column-gap: 3rem;
+      column-rule: 1px solid rgba(128, 128, 128, 0.2);
+    }
+    #readerScrollArea.reader-scroll-horizontal {
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
+    }
+    #readerScrollArea.reader-scroll-horizontal #readerContentBody {
+      height: calc(100vh - 150px);
+      max-width: none !important;
+      column-fill: auto;
+      column-width: 440px;
+      column-gap: 2.5rem;
+    }
+    #readerScrollArea.reader-scroll-horizontal #readerContentBody.reader-spread-2 {
+      column-width: 480px;
+    }
+    .reader-cm-mark { cursor: pointer; transition: opacity 0.15s ease; }
+    .reader-cm-mark:hover { opacity: 0.85; }
+    html.app-night #readerSelBar, #readerModal.reader-dark #readerSelBar { background-color: #24211E; color: #F5F2EC; border-color: rgba(255,255,255,0.14); }
+    #readerModal.reader-light { background-color: #FFFFFF !important; color: #18181B !important; }
+    #readerModal.reader-paper { background-color: #FAF7F2 !important; color: #1F1A17 !important; }
+    #readerModal.reader-dark { background-color: #181615 !important; color: #E7E2DA !important; }
+    #readerModal.reader-dark #readerHeader, #readerModal.reader-dark #readerFooter, #readerModal.reader-dark #readerSubbar { border-color: rgba(255,255,255,0.12) !important; background-color: #181615 !important; color: #E7E2DA !important; }
+    #readerModal.reader-light #readerHeader, #readerModal.reader-light #readerFooter, #readerModal.reader-light #readerSubbar { border-color: rgba(0,0,0,0.08) !important; background-color: #FFFFFF !important; color: #18181B !important; }
+    #readerModal.reader-paper #readerHeader, #readerModal.reader-paper #readerFooter, #readerModal.reader-paper #readerSubbar { border-color: rgba(0,0,0,0.08) !important; background-color: #FAF7F2 !important; color: #1F1A17 !important; }
+    #readerModal.reader-dark #readerScrollArea { background-color: #181615 !important; color: #E7E2DA !important; }
+    #readerModal.reader-dark #readerContentBody, #readerModal.reader-dark #readerContentBody * { color: inherit; }
+    #readerModal.reader-dark #readerJumpInput { background-color: rgba(255,255,255,0.12) !important; color: #FFFFFF !important; border-color: rgba(255,255,255,0.2) !important; }
+    #readerContentBody { font-family: var(--reader-font, 'Source Serif 4', Georgia, serif) !important; line-height: var(--reader-lh, 1.75) !important; }
+    #readerContentBody p, #readerContentBody li, #readerContentBody blockquote, #readerContentBody span, #readerContentBody div, #readerContentBody h1, #readerContentBody h2, #readerContentBody h3, #readerContentBody h4 { font-family: inherit !important; line-height: inherit; }
+    #readerModal.reader-dark .th-cm-hl-c1 { background-color: color-mix(in srgb, color-mix(in srgb, var(--app-c1, #2872A6) 74%, #FFFFFF) 44%, transparent) !important; color: #FFFFFF !important; }
+    #readerModal.reader-dark .th-cm-hl-c2 { background-color: color-mix(in srgb, color-mix(in srgb, var(--app-c2, #8FD01A) 78%, #FFFFFF) 40%, transparent) !important; color: #FFFFFF !important; }
+    #readerModal.reader-dark .th-cm-hl-c3 { background-color: color-mix(in srgb, color-mix(in srgb, var(--app-c3, #614B3F) 68%, #FFFFFF) 48%, transparent) !important; color: #FFFFFF !important; }
+    #pdfCanvas { transition: filter 0.2s ease; }
+    #readerModal.reader-dark #readerFontMenu, #readerModal.reader-dark #readerLineHeightMenu { background-color: #24211E; color: #F5F2EC; border-color: rgba(255,255,255,0.14); }
+    #readerModal.reader-dark #readerFontMenu button:hover, #readerModal.reader-dark #readerLineHeightMenu button:hover { background-color: rgba(255,255,255,0.08); }
+    .reader-comment-mark {
+      background: color-mix(in srgb, var(--app-c1, #2872A6) 18%, transparent);
+      border-bottom: 2px solid var(--app-c1, #2872A6);
+      border-radius: 2px;
+      cursor: pointer;
+    }
     .detail-book-cover .book-spine {
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14) !important;
     }
@@ -4174,7 +4221,7 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
   </div>
 
   <!-- READER MODE MODAL -->
-  <div id="readerModal" class="hidden fixed inset-0 z-50 flex flex-col transition-colors duration-200 bg-paper text-ink">
+  <div id="readerModal" class="hidden fixed inset-0 z-50 flex flex-col transition-colors duration-200 reader-paper">
     <!-- Reader Top Bar -->
     <div id="readerHeader" class="border-b border-sand/80 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 shrink-0">
       <div class="flex items-center gap-3 min-w-0">
@@ -4187,55 +4234,71 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
         </div>
       </div>
 
-      <!-- Reader Controls -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- Theme Pills -->
-        <div class="hidden sm:flex items-center gap-1 p-1 rounded-xl border border-current/15 mr-1">
-          <button type="button" data-reader-theme="paper" class="reader-theme-btn w-6 h-6 rounded-full bg-[#FAF7F2] border border-stone-300" title="Nền giấy kem" aria-label="Nền giấy kem"></button>
-          <button type="button" data-reader-theme="light" class="reader-theme-btn w-6 h-6 rounded-full bg-white border border-stone-300" title="Nền sáng" aria-label="Nền sáng"></button>
-          <button type="button" data-reader-theme="dark" class="reader-theme-btn w-6 h-6 rounded-full bg-[#181615] border border-stone-600" title="Nền ban đêm" aria-label="Nền ban đêm"></button>
-        </div>
-
-        <!-- Font size -->
-        <button id="readerFontDecBtn" type="button" class="px-2.5 py-1.5 rounded-full border border-current/15 text-xs font-semibold hover:bg-black/5" title="Giảm cỡ chữ">A-</button>
-        <button id="readerFontIncBtn" type="button" class="px-2.5 py-1.5 rounded-full border border-current/15 text-xs font-semibold hover:bg-black/5" title="Tăng cỡ chữ">A+</button>
-        <button id="readerFontToggleBtn" type="button" class="px-2.5 py-1.5 rounded-full border border-current/15 text-xs font-medium hover:bg-black/5 hidden sm:inline-flex" title="Đổi kiểu chữ">Serif</button>
-
-        <!-- Upload / Paste text -->
-        <button id="readerImportToggleBtn" type="button" class="px-2.5 py-1.5 rounded-full border border-current/15 text-xs font-medium hover:bg-black/5 inline-flex items-center gap-1" title="Nạp nội dung sách (.txt hoặc dán văn bản)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
-          <span class="hidden md:inline">Nạp chữ</span>
+      <!-- Reader Controls (Icon-only) -->
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <!-- Light/Dark Mode Toggle (Icon-only, mobile + PC) -->
+        <button id="readerThemeToggleBtn" type="button" class="w-8 h-8 rounded-full border border-current/15 hover:bg-black/5 inline-flex items-center justify-center" title="Chế độ sáng / tối" aria-label="Chế độ sáng / tối">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
         </button>
 
-        <!-- Fullscreen -->
-        <button id="readerFullscreenBtn" type="button" class="px-2.5 py-1.5 rounded-full border border-current/15 text-xs font-medium hover:bg-black/5 inline-flex items-center gap-1" title="Toàn màn hình">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" x2="14" y1="3" y2="10"></line><line x1="3" x2="10" y1="21" y2="14"></line></svg>
-          <span class="hidden lg:inline">Toàn màn hình</span>
+        <!-- Font size (temporarily hidden) & Font family toggle (icon-only) -->
+        <button id="readerFontDecBtn" type="button" class="hidden w-8 h-8 rounded-full border border-current/15 text-xs font-semibold hover:bg-black/5 items-center justify-center" title="Giảm cỡ chữ" aria-label="Giảm cỡ chữ">A-</button>
+        <button id="readerFontIncBtn" type="button" class="hidden w-8 h-8 rounded-full border border-current/15 text-xs font-semibold hover:bg-black/5 items-center justify-center" title="Tăng cỡ chữ" aria-label="Tăng cỡ chữ">A+</button>
+        <div id="readerFontWrap" class="relative hidden inline-flex items-center gap-1">
+          <button id="readerFontToggleBtn" type="button" class="w-8 h-8 rounded-full border border-current/15 hover:bg-black/5 inline-flex items-center justify-center" title="Đổi font chữ đọc sách" aria-label="Đổi font chữ đọc sách">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" x2="15" y1="20" y2="20"></line><line x1="12" x2="12" y1="4" y2="20"></line></svg>
+          </button>
+          <div id="readerFontMenu" class="hidden absolute right-0 top-10 z-[72] w-48 p-1.5 rounded-2xl bg-white text-[#2C3128] border border-black/10 shadow-2xl space-y-0.5 text-xs">
+            <button type="button" data-rfont="'Source Serif 4', Georgia, serif" class="w-full text-left px-3 py-1.5 rounded-xl hover:bg-black/5" style="font-family: 'Source Serif 4', Georgia, serif !important;">Source Serif 4</button>
+            <button type="button" data-rfont="'Merriweather', Georgia, serif" class="w-full text-left px-3 py-1.5 rounded-xl hover:bg-black/5" style="font-family: 'Merriweather', Georgia, serif !important;">Merriweather</button>
+            <button type="button" data-rfont="Georgia, 'Times New Roman', serif" class="w-full text-left px-3 py-1.5 rounded-xl hover:bg-black/5" style="font-family: Georgia, serif !important;">Georgia</button>
+            <button type="button" data-rfont="'Times New Roman', Times, serif" class="w-full text-left px-3 py-1.5 rounded-xl hover:bg-black/5" style="font-family: 'Times New Roman', serif !important;">Times New Roman</button>
+            <button type="button" data-rfont="'Be Vietnam Pro', system-ui, sans-serif" class="w-full text-left px-3 py-1.5 rounded-xl hover:bg-black/5" style="font-family: 'Be Vietnam Pro', sans-serif !important;">Be Vietnam Pro</button>
+            <button type="button" data-rfont="'IBM Plex Sans', system-ui, sans-serif" class="w-full text-left px-3 py-1.5 rounded-xl hover:bg-black/5" style="font-family: 'IBM Plex Sans', sans-serif !important;">IBM Plex Sans</button>
+            <button type="button" data-rfont="'Inter', system-ui, sans-serif" class="w-full text-left px-3 py-1.5 rounded-xl hover:bg-black/5" style="font-family: 'Inter', sans-serif !important;">Inter</button>
+            <button type="button" data-rfont="ui-monospace, SFMono-Regular, Menlo, monospace" class="w-full text-left px-3 py-1.5 rounded-xl hover:bg-black/5" style="font-family: ui-monospace, monospace !important;">Monospace</button>
+          </div>
+
+          <div class="relative inline-flex">
+            <button id="readerLineHeightBtn" type="button" class="w-8 h-8 rounded-full border border-current/15 hover:bg-black/5 inline-flex items-center justify-center" title="Dãn dòng" aria-label="Dãn dòng">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="m6 7 3-3 3 3"></path><path d="m6 17 3 3 3-3"></path><line x1="9" x2="9" y1="4" y2="20"></line><line x1="15" x2="21" y1="6" y2="6"></line><line x1="15" x2="21" y1="12" y2="12"></line><line x1="15" x2="21" y1="18" y2="18"></line></svg>
+            </button>
+            <div id="readerLineHeightMenu" class="hidden absolute right-0 top-10 z-[72] w-28 p-1.5 rounded-2xl bg-white text-[#2C3128] border border-black/10 shadow-2xl space-y-0.5 text-xs">
+              <button type="button" data-rlh="1.35" class="w-full text-left px-3 py-1.5 rounded-xl hover:bg-black/5 tabular-nums">1.35</button>
+              <button type="button" data-rlh="1.55" class="w-full text-left px-3 py-1.5 rounded-xl hover:bg-black/5 tabular-nums">1.55</button>
+              <button type="button" data-rlh="1.75" class="w-full text-left px-3 py-1.5 rounded-xl hover:bg-black/5 tabular-nums">1.75</button>
+              <button type="button" data-rlh="2.0" class="w-full text-left px-3 py-1.5 rounded-xl hover:bg-black/5 tabular-nums">2.0</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contents (TOC) -->
+        <button id="readerContentsBtn" type="button" class="w-8 h-8 rounded-full border border-current/15 hover:bg-black/5 inline-flex items-center justify-center" title="Mục lục" aria-label="Mục lục">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><line x1="8" x2="21" y1="6" y2="6"></line><line x1="8" x2="21" y1="12" y2="12"></line><line x1="8" x2="21" y1="18" y2="18"></line><line x1="3" x2="3.01" y1="6" y2="6"></line><line x1="3" x2="3.01" y1="12" y2="12"></line><line x1="3" x2="3.01" y1="18" y2="18"></line></svg>
         </button>
 
-        <!-- Quick Quote -->
-        <button id="readerQuickQuoteBtn" type="button" class="px-2.5 py-1.5 rounded-full bg-amber-800 text-white text-xs font-medium hover:bg-amber-900 inline-flex items-center gap-1" title="Lưu trích dẫn nhanh">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"></path><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"></path></svg>
-          <span class="hidden sm:inline">Lưu trích dẫn</span>
+        <!-- View Layout Controls (Icon-only) -->
+        <button id="readerSpreadBtn" type="button" class="w-8 h-8 rounded-full border border-current/15 hover:bg-black/5 inline-flex items-center justify-center" title="Chế độ 1 trang / 2 trang" aria-label="Chế độ 1 trang / 2 trang">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><rect x="5" y="3" width="14" height="18" rx="2"></rect></svg>
         </button>
-      </div>
-    </div>
+        <button id="readerScrollDirBtn" type="button" class="w-8 h-8 rounded-full border border-current/15 hover:bg-black/5 inline-flex items-center justify-center" title="Cuộn dọc / ngang" aria-label="Cuộn dọc / ngang">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="m8 7 4-4 4 4"></path><path d="m8 17 4 4 4-4"></path><line x1="12" x2="12" y1="3" y2="21"></line></svg>
+        </button>
+        <button id="readerFlowModeBtn" type="button" class="w-8 h-8 rounded-full border border-current/15 hover:bg-black/5 inline-flex items-center justify-center" title="Liên tục / Từng trang" aria-label="Liên tục / Từng trang">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><rect x="5" y="2" width="14" height="8" rx="1.5"></rect><rect x="5" y="14" width="14" height="8" rx="1.5"></rect></svg>
+        </button>
 
-    <!-- Optional Paste/Upload Drawer inside Reader -->
-    <div id="readerImportPanel" class="hidden border-b border-current/15 px-4 sm:px-6 py-4 bg-black/5">
-      <div class="max-w-2xl mx-auto space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider opacity-80">Nạp nội dung đọc cho cuốn sách này</span>
-          <label class="px-3 py-1.5 rounded-lg bg-amber-800 text-white text-xs font-medium cursor-pointer hover:bg-amber-900 inline-flex items-center gap-1.5">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" x2="12" y1="3" y2="15"></line></svg> Chọn tệp .txt
-            <input id="readerTxtFileInput" type="file" accept=".txt" class="hidden">
-          </label>
-        </div>
-        <textarea id="readerCustomTextInput" rows="4" placeholder="Hoặc dán nội dung chương sách / ghi chú dài vào đây để đọc ở chế độ toàn màn hình..." class="w-full p-3 rounded-[20px] border border-current/20 bg-white/80 text-ink text-sm focus:outline-none"></textarea>
-        <div class="flex justify-end gap-2">
-          <button id="readerImportCancelBtn" type="button" class="px-3 py-1.5 rounded-full border border-current/20 text-xs font-medium">Đóng</button>
-          <button id="readerImportSaveBtn" type="button" class="px-4 py-1.5 rounded-full bg-amber-800 text-white text-xs font-medium">Lưu &amp; Đọc ngay</button>
-        </div>
+        <!-- Reader Comments (Icon + count badge) -->
+        <button id="readerCommentsBtn" type="button" class="relative w-8 h-8 rounded-full border border-current/15 hover:bg-black/5 inline-flex items-center justify-center" title="Bình luận" aria-label="Bình luận">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          <span id="readerCommentsCount" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-bold leading-4 text-center tabular-nums" style="background-color: var(--app-c1, #2872A6); color: #FFFFFF;">0</span>
+        </button>
+
+        <!-- Fullscreen (Icon-only) -->
+        <button id="readerFullscreenBtn" type="button" class="w-8 h-8 rounded-full border border-current/15 hover:bg-black/5 inline-flex items-center justify-center" title="Toàn màn hình" aria-label="Toàn màn hình">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" x2="14" y1="3" y2="10"></line><line x1="3" x2="10" y1="21" y2="14"></line></svg>
+        </button>
+
       </div>
     </div>
 
@@ -4257,13 +4320,24 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
           <span class="hidden sm:inline">Chương sau</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5"><path d="m9 18 6-6-6-6"></path></svg>
         </button>
       </div>
-      <div id="pdfZoomWrap" class="hidden items-center gap-1 ml-auto flex-wrap">
-        <button id="pdfFitWidthBtn" data-pdf-fit="width" type="button" title="Vừa chiều rộng" class="px-2 py-1 rounded-full border border-current/20 hover:bg-black/5 text-[11px] font-semibold transition-colors">Rộng</button>
-        <button id="pdfFitHeightBtn" data-pdf-fit="height" type="button" title="Vừa chiều dài" class="px-2 py-1 rounded-full border border-current/20 hover:bg-black/5 text-[11px] font-semibold transition-colors">Dài</button>
-        <button id="pdfFitPageBtn" data-pdf-fit="page" type="button" title="Vừa toàn trang" class="px-2 py-1 rounded-full border border-current/20 hover:bg-black/5 text-[11px] font-semibold transition-colors">Trang</button>
-        <button id="pdfZoomOutBtn" type="button" class="px-2 py-1 rounded-full border border-current/20 hover:bg-black/5 font-semibold">-</button>
-        <span id="pdfZoomLabel" class="px-1.5 font-medium tabular-nums min-w-[42px] text-center">100%</span>
-        <button id="pdfZoomInBtn" type="button" class="px-2 py-1 rounded-full border border-current/20 hover:bg-black/5 font-semibold">+</button>
+      <div id="pdfZoomWrap" class="hidden items-center gap-1 ml-auto">
+        <button id="pdfFitWidthBtn" data-pdf-fit="width" type="button" title="Vừa theo chiều ngang" aria-label="Vừa theo chiều ngang" class="w-8 h-8 rounded-full border border-current/20 hover:bg-black/5 inline-flex items-center justify-center transition-colors">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="m7 8-4 4 4 4"></path><path d="m17 8 4 4-4 4"></path><line x1="3" x2="21" y1="12" y2="12"></line></svg>
+        </button>
+        <button id="pdfFitHeightBtn" data-pdf-fit="height" type="button" title="Vừa theo chiều dọc" aria-label="Vừa theo chiều dọc" class="w-8 h-8 rounded-full border border-current/20 hover:bg-black/5 inline-flex items-center justify-center transition-colors">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="m8 7 4-4 4 4"></path><path d="m8 17 4 4 4-4"></path><line x1="12" x2="12" y1="3" y2="21"></line></svg>
+        </button>
+        <button id="pdfFitPageBtn" data-pdf-fit="page" type="button" title="Vừa toàn trang" aria-label="Vừa toàn trang" class="w-8 h-8 rounded-full border border-current/20 hover:bg-black/5 inline-flex items-center justify-center transition-colors">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="m9 15 6-6"></path><path d="M15 13V9h-4"></path></svg>
+        </button>
+        <span class="w-px h-4 bg-current/15 mx-0.5"></span>
+        <button id="pdfZoomOutBtn" type="button" title="Thu nhỏ" aria-label="Thu nhỏ" class="w-8 h-8 rounded-full border border-current/20 hover:bg-black/5 inline-flex items-center justify-center transition-colors">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line><line x1="8" x2="14" y1="11" y2="11"></line></svg>
+        </button>
+        <span id="pdfZoomLabel" class="px-1 text-[11px] font-medium tabular-nums min-w-[38px] text-center">100%</span>
+        <button id="pdfZoomInBtn" type="button" title="Phóng to" aria-label="Phóng to" class="w-8 h-8 rounded-full border border-current/20 hover:bg-black/5 inline-flex items-center justify-center transition-colors">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line><line x1="11" x2="11" y1="8" y2="14"></line><line x1="8" x2="14" y1="11" y2="11"></line></svg>
+        </button>
       </div>
     </div>
 
@@ -4280,15 +4354,71 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
       </div>
     </div>
 
-    <!-- Reader Footer Navigation -->
+        <!-- Floating Exit Fullscreen Button (icon-only, visible only in fullscreen/immersive mode) -->
+    <button id="readerExitFullscreenBtn" type="button" title="Thoát toàn màn hình" aria-label="Thoát toàn màn hình" class="hidden fixed top-3 right-3 z-[65] w-9 h-9 rounded-full bg-black/70 text-white shadow-lg backdrop-blur-sm inline-flex items-center justify-center hover:bg-black/90 transition-opacity">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><polyline points="4 14 10 14 10 20"></polyline><polyline points="20 10 14 10 14 4"></polyline><line x1="14" x2="21" y1="10" y2="3"></line><line x1="3" x2="10" y1="21" y2="14"></line></svg>
+    </button>
+
+    <!-- Floating Text Selection Toolbar (matches Theory comment bar: hl/ul/st/sq + 3 colors + note) -->
+    <div id="readerSelBar" class="hidden fixed z-[75] px-2 py-1.5 rounded-full bg-white text-[#2C3128] border border-black/10 shadow-2xl inline-flex items-center gap-1 select-none" style="backdrop-filter: blur(8px);">
+      <button type="button" data-rcm-style="hl" class="w-7 h-7 rounded-full hover:bg-black/5 inline-flex items-center justify-center" title="Highlight" aria-label="Highlight">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="m9 11-6 6v3h9l3-3"></path><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"></path></svg>
+      </button>
+      <button type="button" data-rcm-style="ul" class="w-7 h-7 rounded-full hover:bg-black/5 inline-flex items-center justify-center" title="Gạch chân" aria-label="Gạch chân">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M6 4v6a6 6 0 0 0 12 0V4"></path><line x1="4" x2="20" y1="20" y2="20"></line></svg>
+      </button>
+      <button type="button" data-rcm-style="st" class="w-7 h-7 rounded-full hover:bg-black/5 inline-flex items-center justify-center" title="Gạch ngang" aria-label="Gạch ngang">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M16 4H9a3 3 0 0 0-2.83 4"></path><path d="M14 12a4 4 0 0 1 0 8H6"></path><line x1="4" x2="20" y1="12" y2="12"></line></svg>
+      </button>
+      <button type="button" data-rcm-style="sq" class="w-7 h-7 rounded-full hover:bg-black/5 inline-flex items-center justify-center" title="Gạch sóng" aria-label="Gạch sóng">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M6 4v6a6 6 0 0 0 12 0V4"></path><path d="M3 19c1.5-2 3-2 4.5 0s3 2 4.5 0 3-2 4.5 0 3 2 4.5 0"></path></svg>
+      </button>
+      <span class="w-px h-4 bg-black/15 mx-0.5"></span>
+      <button type="button" data-rcm-color="c1" class="w-5 h-5 rounded-full ring-2 ring-offset-1 ring-black/40 transition-transform" style="background-color: var(--app-c1, #2872A6);" title="Màu 1" aria-label="Màu 1"></button>
+      <button type="button" data-rcm-color="c2" class="w-5 h-5 rounded-full border border-black/10 transition-transform" style="background-color: var(--app-c2, #8FD01A);" title="Màu 2" aria-label="Màu 2"></button>
+      <button type="button" data-rcm-color="c3" class="w-5 h-5 rounded-full border border-black/10 transition-transform" style="background-color: var(--app-c3, #614B3F);" title="Màu 3" aria-label="Màu 3"></button>
+      <span class="w-px h-4 bg-black/15 mx-0.5"></span>
+      <button type="button" id="readerSelCommentBtn" class="w-7 h-7 rounded-full inline-flex items-center justify-center hover:opacity-90" style="background-color: var(--app-c1, #2872A6); color: #FFFFFF;" title="Thêm bình luận" aria-label="Thêm bình luận">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+      </button>
+    </div>
+
+    <!-- Contents (TOC) Slide-Over Drawer -->
+    <div id="readerContentsDrawer" class="hidden fixed inset-y-0 left-0 z-[68] w-72 sm:w-80 bg-white text-[#2C3128] shadow-2xl border-r border-black/10 flex flex-col">
+      <div class="px-4 py-3 border-b border-black/10 flex items-center justify-between">
+        <h3 class="font-bold text-sm">Contents</h3>
+        <button id="closeReaderContentsBtn" type="button" class="p-1.5 rounded-full hover:bg-black/5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <div id="readerContentsList" class="flex-1 overflow-y-auto p-3 space-y-1 text-xs"></div>
+    </div>
+
+    <!-- Comments Slide-Over Drawer -->
+    <div id="readerCommentsDrawer" class="hidden fixed inset-y-0 right-0 z-[68] w-80 sm:w-96 bg-white text-[#2C3128] shadow-2xl border-l border-black/10 flex flex-col">
+      <div class="px-4 py-3 border-b border-black/10 flex items-center justify-between">
+        <h3 class="font-bold text-sm">Bình luận</h3>
+        <button id="closeReaderCommentsBtn" type="button" class="p-1.5 rounded-full hover:bg-black/5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <div id="readerNewCommentBox" class="p-3 border-b border-black/10 space-y-2">
+        <div id="readerPendingQuote" class="hidden px-2.5 py-2 rounded-lg bg-[#F3F2EE] text-[11px] italic border-l-2" style="border-color: var(--app-c1, #2872A6);"></div>
+        <textarea id="readerCommentInput" rows="2" placeholder="Nhập bình luận cho đoạn đã chọn..." class="w-full px-3 py-2 rounded-xl bg-[#F3F2EE] text-xs focus:outline-none"></textarea>
+        <div class="flex justify-end">
+          <button id="readerSaveCommentBtn" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-semibold" style="background-color: var(--app-c1, #2872A6); color: var(--app-c1-on, #FFFFFF);">Lưu bình luận</button>
+        </div>
+      </div>
+      <div id="readerCommentsList" class="flex-1 overflow-y-auto p-3 space-y-2 text-xs"></div>
+    </div>
+
+<!-- Reader Footer Navigation -->
     <div id="readerFooter" class="border-t border-current/10 px-4 sm:px-6 py-3 shrink-0">
       <div class="max-w-2xl mx-auto space-y-2">
-        <div class="w-full h-1.5 bg-current/10 rounded-full overflow-hidden">
-          <div id="readerProgressBar" class="h-full bg-amber-700 rounded-full transition-all duration-300" style="width: 0%"></div>
-        </div>
+
         <div class="flex items-center justify-between gap-2 sm:gap-3">
-          <button id="readerPrevBtn" type="button" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full border border-current/15 text-xs sm:text-sm font-medium hover:bg-black/5">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><path d="m15 18-6-6 6-6"></path></svg> <span class="hidden sm:inline">Trang trước</span>
+          <button id="readerPrevBtn" type="button" title="Trang trước" aria-label="Trang trước" class="w-9 h-9 inline-flex items-center justify-center rounded-full border border-current/15 hover:bg-black/5">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><path d="m15 18-6-6 6-6"></path></svg>
           </button>
           <div class="flex items-center gap-1.5 text-xs opacity-85 font-medium">
             <span>Trang</span>
@@ -4296,8 +4426,8 @@ Dấu hiệu cờ đỏ, chỉ định MRI khẩn và khung thời gian giải �
             <span id="readerPageIndicator">/ 1</span>
             <span class="opacity-70">(<span id="readerPctIndicator">0%</span>)</span>
           </div>
-          <button id="readerNextBtn" type="button" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-amber-800 text-white text-xs sm:text-sm font-medium hover:bg-amber-900">
-            <span class="hidden sm:inline">Trang sau</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><path d="m9 18 6-6-6-6"></path></svg>
+          <button id="readerNextBtn" type="button" title="Trang sau" aria-label="Trang sau" class="w-9 h-9 inline-flex items-center justify-center rounded-full bg-amber-800 text-white hover:bg-amber-900">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><path d="m9 18 6-6-6-6"></path></svg>
           </button>
         </div>
       </div>
@@ -5672,7 +5802,20 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
             color: '#1D4E89',
             fileType: 'PDF',
             isMultiPart: true,
-            chapters: Array.from({ length: 12 }, (_, i) => ({ title: 'Chương ' + (i + 1) })),
+            chapters: [
+              { title: 'Chương 1. Giải phẫu sọ não ứng dụng', content: '<h2>Chương 1. Giải phẫu sọ não ứng dụng</h2><p>Hộp sọ bảo vệ nhu mô não và chia thành vòm sọ cùng nền sọ. Ba hố sọ (trước, giữa, sau) chứa các cấu trúc giải phẫu quan trọng liên quan trực tiếp đến đường tiếp cận phẫu thuật ngoại thần kinh.</p><p>Màng cứng gồm hai lá: lá ngoài dính sát mặt trong xương sọ (đóng vai trò màng xương) và lá trong tạo nên các vách như liềm đại não và lều tiểu não. Các xoang tĩnh mạch màng cứng nằm giữa hai lá này, đặc biệt là xoang dọc trên và xoang ngang.</p><p>Hiểu rõ vị trí các động mạch màng não giữa, vòng động mạch Willis và hệ thống dẫn lưu tĩnh mạch giúp phẫu thuật viên giảm thiểu mất máu và tránh tổn thương nhu mô trong khi mở sọ.</p>' },
+              { title: 'Chương 2. Tăng áp lực nội sọ (TALNS)', content: '<h2>Chương 2. Tăng áp lực nội sọ</h2><p>Áp lực nội sọ bình thường ở người lớn nằm khoảng 5–15 mmHg. Theo học thuyết Monro-Kellie, tổng thể tích của ba thành phần (nhu mô não, dịch não tủy và máu nội sọ) luôn giữ ở mức hằng định trong hộp sọ cứng.</p><p>Khi một thành phần tăng thể tích, các thành phần còn lại phải bù trừ. Khi mất bù, áp lực nội sọ tăng nhanh dẫn đến giảm áp lực tưới máu não (CPP = MAP − ICP) và nguy cơ thoát vị não.</p><p>Xử trí bậc 1 gồm nâng đầu 30 độ, an thần, giảm đau, tránh tăng CO₂ máu, kiểm soát thân nhiệt và dùng liệu pháp thẩm thấu như mannitol hoặc nước muối ưu trương.</p>' },
+              { title: 'Chương 3. Chấn thương sọ não cấp', content: '<h2>Chương 3. Chấn thương sọ não cấp</h2><p>Đánh giá ban đầu bệnh nhân chấn thương sọ não luôn tuân theo nguyên tắc ABCDE kết hợp thang điểm hôn mê Glasgow (GCS). Cần ghi nhận kích thước, phản xạ đồng tử hai bên và dấu thần kinh khu trú.</p><p>Tụ máu ngoài màng cứng thường có hình thấu kính hai mặt lồi trên CT, liên quan đến rách động mạch màng não giữa. Tụ máu dưới màng cứng có hình liềm, thường gặp do đứt tĩnh mạch cầu.</p><p>Chỉ định phẫu thuật lấy máu tụ dựa vào độ dày khối máu tụ, mức độ di lệch đường giữa, tình trạng chèn ép bể đáy và diễn tiến lâm sàng của người bệnh.</p>' },
+              { title: 'Chương 4. Xuất huyết dưới nhện (SAH)', content: '<h2>Chương 4. Xuất huyết dưới nhện do vỡ phình mạch</h2><p>Triệu chứng điển hình là đau đầu đột ngột dữ dội nhất trong đời, kèm nôn ói, sợ ánh sáng và cứng gáy. Thang điểm Hunt & Hess và WFNS được dùng để phân độ nặng lâm sàng.</p><p>CT sọ không cản quang độ nhạy cao nhất trong 24 giờ đầu. Nếu CT âm tính nhưng nghi ngờ lâm sàng cao, cần chọc dò dịch não tủy tìm hồng cầu không thoái biến hoặc sắc tố vàng.</p><p>Phòng ngừa co thắt mạch não bằng nimodipine đường uống 60 mg mỗi 4 giờ trong 21 ngày và duy trì đẳng thể tích tuần hoàn.</p>' },
+              { title: 'Chương 5. U thần kinh đệm (Gliomas)', content: '<h2>Chương 5. U thần kinh đệm</h2><p>Theo phân loại WHO, chẩn đoán u thần kinh đệm hiện đại kết hợp mô bệnh học với dấu ấn phân tử như đột biến IDH1/2, đồng mất đoạn 1p/19q, methyl hóa MGMT và đột biến H3 K27M.</p><p>Nguyên tắc phẫu thuật là lấy u tối đa an toàn (maximal safe resection), bảo tồn vùng chức năng ngôn ngữ và vận động nhờ theo dõi điện sinh lý thần kinh trong mổ.</p>' },
+              { title: 'Chương 6. U màng não (Meningioma)', content: '<h2>Chương 6. U màng não</h2><p>U màng não là khối u ngoài trục phổ biến nhất ở người lớn, thường lành tính (WHO độ 1) và phát triển chậm từ tế bào nhung mao màng nhện.</p><p>Trên MRI có tiêm cản quang, u ngấm thuốc mạnh đồng nhất và thường có dấu hiệu đuôi màng cứng. Mức độ cắt bỏ được đánh giá theo thang Simpson độ I đến V.</p>' },
+              { title: 'Chương 7. U tuyến yên & vùng hố yên', content: '<h2>Chương 7. U tuyến yên</h2><p>Bệnh nhân có thể biểu hiện hội chứng tăng tiết nội tiết (prolactinoma, acromegaly, Cushing), suy tuyến yên hoặc triệu chứng chèn ép giao thoa thị giác gây bán manh thái dương hai bên.</p><p>Đường mổ nội soi qua xoang bướm là lựa chọn ưu tiên cho đa số u tuyến yên, giúp giảm sang chấn và phục hồi nhanh.</p>' },
+              { title: 'Chương 8. Não úng thủy', content: '<h2>Chương 8. Não úng thủy</h2><p>Não úng thủy gồm thể tắc nghẽn và thể thông. Triệu chứng cấp tính bao gồm đau đầu, buồn nôn, phù gai thị và rối loạn ý thức.</p><p>Điều trị phẫu thuật thường là dẫn lưu não thất – ổ bụng (VP shunt) hoặc mở thông sàn não thất ba nội soi (ETV) trong trường hợp hẹp cống não.</p>' },
+              { title: 'Chương 9. Chấn thương cột sống cổ', content: '<h2>Chương 9. Chấn thương cột sống cổ</h2><p>Bất động cổ sớm tại hiện trường là nguyên tắc bắt buộc. Thăm khám thần kinh chi tiết theo chuẩn ASIA để xác định mức tổn thương vận động, cảm giác và phân độ A–E.</p><p>Chụp CT cột sống cổ là phương tiện chuẩn để phát hiện gãy xương và đánh giá vững mất vững cột sống.</p>' },
+              { title: 'Chương 10. Chấn thương cột sống ngực – thắt lưng', content: '<h2>Chương 10. Chấn thương ngực – thắt lưng</h2><p>Hệ thống phân loại TLICS chấm điểm dựa trên hình thái gãy, tình trạng phức hợp dây chằng sau (PLC) và tình trạng thần kinh.</p><p>Tổng điểm ≤ 3 thường điều trị bảo tồn, 4 điểm cân nhắc theo từng bệnh nhân, và ≥ 5 điểm thường có chỉ định phẫu thuật giải ép – cố định.</p>' },
+              { title: 'Chương 11. Thoát vị đĩa đệm cột sống', content: '<h2>Chương 11. Thoát vị đĩa đệm</h2><p>Thoát vị đĩa đệm L4–L5 và L5–S1 chiếm đa số trường hợp chèn ép rễ thắt lưng. Hội chứng chùm đuôi ngựa (rối loạn cơ tròn, tê vùng yên ngựa, yếu hai chân) là cấp cứu ngoại khoa cần giải ép sớm.</p>' },
+              { title: 'Chương 12. Nhiễm trùng hệ thần kinh trung ương', content: '<h2>Chương 12. Áp xe não & nhiễm trùng</h2><p>Áp xe não cần phối hợp kháng sinh đường tĩnh mạch thấm tốt qua hàng rào máu não cùng chọc hút hoặc dẫn lưu ổ áp xe khi kích thước lớn hoặc có hiệu ứng choán chỗ.</p>' }
+            ],
             coverImg: 'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20300%20450%22%3E%0A%20%20%3Crect%20width%3D%22300%22%20height%3D%22450%22%20fill%3D%22%231D4E89%22/%3E%0A%20%20%3Cline%20x1%3D%2236%22%20y1%3D%2262%22%20x2%3D%22264%22%20y2%3D%2262%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%222%22%20stroke-opacity%3D%220.55%22/%3E%0A%20%20%3Ctext%20x%3D%2236%22%20y%3D%2250%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22700%22%20letter-spacing%3D%221.8%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.78%22%3ETEXTBOOK%3C/text%3E%0A%20%20%3Ctext%20x%3D%2236%22%20y%3D%22102%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2226%22%20font-weight%3D%22800%22%20fill%3D%22%23FFFFFF%22%3EGreenberg%27s%3C/text%3E%0A%20%20%3Ctext%20x%3D%2236%22%20y%3D%22132%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2222%22%20font-weight%3D%22700%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.9%22%3ENeurosurgery%3C/text%3E%0A%20%20%3Ccircle%20cx%3D%22150%22%20cy%3D%22285%22%20r%3D%2282%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.14%22/%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%22285%22%20r%3D%2256%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%223%22%20opacity%3D%220.8%22/%3E%3Cpath%20d%3D%22M118%20285c0-20%2014-36%2032-36s32%2016%2032%2036-14%2036-32%2036-32-16-32-36z%22%20fill%3D%22%237CC6FE%22%20opacity%3D%220.88%22/%3E%3Cpath%20d%3D%22M150%20232v106M98%20285h104%22%20stroke%3D%22%231D4E89%22%20stroke-width%3D%223%22%20opacity%3D%220.6%22/%3E%0A%20%20%3Ctext%20x%3D%2236%22%20y%3D%22420%22%20font-family%3D%22Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2211%22%20font-weight%3D%22700%22%20letter-spacing%3D%221.2%22%20fill%3D%22%23FFFFFF%22%20opacity%3D%220.72%22%3EMARK%20S.%20GREENBERG%3C/text%3E%0A%3C/svg%3E',
             quotes: []
           },
@@ -6526,11 +6669,11 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
         const rated = books.filter(b => Number(b.rating) > 0);
         const avgRating = rated.length > 0 ? (rated.reduce((s, b) => s + Number(b.rating), 0) / rated.length).toFixed(1) : '0.0';
 
-        if (document.getElementById('statTotalBooks')) document.getElementById('statTotalBooks').textContent = total;
-        if (document.getElementById('statCompletedBooks')) document.getElementById('statCompletedBooks').textContent = completed;
-        if (document.getElementById('statCompletionRate')) document.getElementById('statCompletionRate').textContent = `${total > 0 ? Math.round((completed / total) * 100) : 0}% thư viện`;
-        if (document.getElementById('statPagesRead')) document.getElementById('statPagesRead').textContent = pagesRead.toLocaleString('vi-VN');
-        if (document.getElementById('statAvgRating')) document.getElementById('statAvgRating').textContent = avgRating;
+        if (document.getElementById('statTotalBooks')) if (document.getElementById('statTotalBooks')) document.getElementById('statTotalBooks').textContent = total;
+        if (document.getElementById('statCompletedBooks')) if (document.getElementById('statCompletedBooks')) document.getElementById('statCompletedBooks').textContent = completed;
+        if (document.getElementById('statCompletionRate')) if (document.getElementById('statCompletionRate')) document.getElementById('statCompletionRate').textContent = `${total > 0 ? Math.round((completed / total) * 100) : 0}% thư viện`;
+        if (document.getElementById('statPagesRead')) if (document.getElementById('statPagesRead')) document.getElementById('statPagesRead').textContent = pagesRead.toLocaleString('vi-VN');
+        if (document.getElementById('statAvgRating')) if (document.getElementById('statAvgRating')) document.getElementById('statAvgRating').textContent = avgRating;
 
 
         const statusCtx = document.getElementById('statusChart').getContext('2d');
@@ -6628,7 +6771,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
         const id = document.getElementById('formBookId').value;
         const title = document.getElementById('formTitle').value.trim();
         const author = document.getElementById('formAuthor').value.trim();
-        if (!title || !author) return;
+        if (!title) return;
 
         const totalPages = Math.max(1, Number(document.getElementById('formTotalPages').value) || 250);
         let currentPage = Math.max(0, Number(document.getElementById('formCurrentPage').value) || 0);
@@ -7327,13 +7470,42 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
       function applyReaderAppearance() {
         const modal = document.getElementById('readerModal');
         const t = READER_THEMES[readerState.theme] || READER_THEMES.paper;
-        modal.style.backgroundColor = t.bg;
-        modal.style.color = t.text;
+        const isDark = readerState.theme === 'dark';
+        const isPaper = readerState.theme === 'paper';
+        const isLight = !isDark && !isPaper;
+        modal.classList.toggle('reader-dark', isDark);
+        modal.classList.toggle('reader-paper', isPaper);
+        modal.classList.toggle('reader-light', isLight);
+        modal.style.setProperty('background-color', t.bg, 'important');
+        modal.style.setProperty('color', t.text, 'important');
 
         const body = document.getElementById('readerContentBody');
+        const keepSpread = !!(window._readerOpts && window._readerOpts.spread === 2);
         body.style.fontSize = readerState.fontSize + 'px';
-        body.className = `max-w-2xl mx-auto leading-relaxed space-y-5 ${readerState.fontFamily === 'serif' ? 'font-serif' : 'font-sans'}`;
-        document.getElementById('readerFontToggleBtn').textContent = readerState.fontFamily === 'serif' ? 'Serif' : 'Sans';
+        body.className = `max-w-2xl mx-auto leading-relaxed space-y-5 ${readerState.fontFamily === 'serif' ? 'font-serif' : 'font-sans'}${keepSpread ? ' reader-spread-2' : ''}`;
+        const _ftb = document.getElementById('readerFontToggleBtn'); if (_ftb) { _ftb.title = readerState.fontFamily === 'serif' ? 'Đang dùng Serif (nhấn đổi Sans)' : 'Đang dùng Sans (nhấn đổi Serif)'; _ftb.style.opacity = readerState.fontFamily === 'serif' ? '1' : '0.72'; }
+
+        // PDF Canvas smart light/dark/paper filter
+        const pdfCanvas = document.getElementById('pdfCanvas');
+        const pdfWrap = document.getElementById('pdfPageWrapper');
+        if (pdfCanvas) {
+          pdfCanvas.style.filter = isDark
+            ? 'invert(0.88) hue-rotate(180deg)'
+            : (isPaper ? 'sepia(0.16) brightness(0.97)' : 'none');
+        }
+        if (pdfWrap) {
+          pdfWrap.style.backgroundColor = isDark ? '#1e1c1a' : (isPaper ? '#f5f0e6' : '#ffffff');
+        }
+
+        // Update Light/Dark icon button
+        const ttBtn = document.getElementById('readerThemeToggleBtn');
+        if (ttBtn) {
+          ttBtn.title = isDark ? 'Chuyển sang nền sáng' : 'Chuyển sang nền tối';
+          ttBtn.setAttribute('aria-label', ttBtn.title);
+          ttBtn.innerHTML = isDark
+            ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>'
+            : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>';
+        }
       }
 
       async function renderPdfPage(pageNum) {
@@ -7545,6 +7717,11 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
         document.getElementById('readerSubbar').classList.toggle('hidden', readerState.barsHidden || (!isPdf && !isEpub && !isMulti));
         document.getElementById('pdfZoomWrap').classList.toggle('hidden', !isPdf);
         document.getElementById('pdfZoomWrap').classList.toggle('flex', isPdf);
+        const _fDec = document.getElementById('readerFontDecBtn');
+        const _fInc = document.getElementById('readerFontIncBtn');
+        if (_fDec) { _fDec.classList.toggle('hidden', isPdf); _fDec.classList.toggle('inline-flex', !isPdf); }
+        if (_fInc) { _fInc.classList.toggle('hidden', isPdf); _fInc.classList.toggle('inline-flex', !isPdf); }
+        const _fWrap = document.getElementById('readerFontWrap'); if (_fWrap) { _fWrap.classList.toggle('hidden', isPdf); _fWrap.classList.toggle('inline-flex', !isPdf); }
         document.getElementById('epubChapterWrap').classList.toggle('hidden', !isEpub);
         document.getElementById('epubChapterWrap').classList.toggle('flex', isEpub);
 
@@ -7596,7 +7773,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
         document.getElementById('readerJumpInput').max = total;
         document.getElementById('readerPageIndicator').textContent = `/ ${total}`;
         document.getElementById('readerPctIndicator').textContent = `${pct}%`;
-        document.getElementById('readerProgressBar').style.width = `${pct}%`;
+        const _rpb = document.getElementById('readerProgressBar'); if (_rpb) _rpb.style.width = `${pct}%`;
 
         applyReaderAppearance();
         refreshIcons();
@@ -7625,7 +7802,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
         applyImmersiveBars();
         updateFullscreenUI(false);
         readerState.pdfDoc = null;
-        document.getElementById('readerImportPanel').classList.add('hidden');
+        document.getElementById('readerImportPanel')?.classList.add('hidden');
         document.getElementById('readerModal').classList.remove('hidden');
 
         let binKey = book.id;
@@ -7814,10 +7991,11 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
       function updateFullscreenUI(active) {
         const btn = document.getElementById('readerFullscreenBtn');
         if (!btn) return;
+        btn.title = active ? 'Thu gọn' : 'Toàn màn hình';
+        btn.setAttribute('aria-label', btn.title);
         btn.innerHTML = active
-          ? '<i data-lucide="minimize-2" class="w-3.5 h-3.5"></i><span class="hidden lg:inline">Thu gọn</span>'
-          : '<i data-lucide="maximize-2" class="w-3.5 h-3.5"></i><span class="hidden lg:inline">Toàn màn hình</span>';
-        refreshIcons();
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><polyline points="4 14 10 14 10 20"></polyline><polyline points="20 10 14 10 14 4"></polyline><line x1="14" x2="21" y1="10" y2="3"></line><line x1="3" x2="10" y1="21" y2="14"></line></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" x2="14" y1="3" y2="10"></line><line x1="3" x2="10" y1="21" y2="14"></line></svg>';
       }
 
       function exitImmersiveFullscreen() {
@@ -7833,6 +8011,8 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
           } catch (e) {}
         }
       }
+
+      window._getReaderBridge = () => ({ state, readerState, saveData, applyReaderAppearance, exitImmersiveFullscreen });
 
       document.getElementById('readerFullscreenBtn').addEventListener('click', async () => {
         const modal = document.getElementById('readerModal');
@@ -7983,10 +8163,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
         readerState.fontSize = Math.min(26, readerState.fontSize + 2);
         applyReaderAppearance();
       });
-      document.getElementById('readerFontToggleBtn').addEventListener('click', () => {
-        readerState.fontFamily = readerState.fontFamily === 'serif' ? 'sans' : 'serif';
-        applyReaderAppearance();
-      });
+      // Font & line-height dropdown popovers handled in upgradeBookReader()
       document.querySelectorAll('[data-pdf-fit]').forEach(btn => {
         btn.addEventListener('click', () => {
           readerState.pdfFitMode = btn.dataset.pdfFit || 'width';
@@ -8014,36 +8191,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
       document.getElementById('readerPrevBtn').addEventListener('click', () => readerStepPage(-1));
       document.getElementById('readerNextBtn').addEventListener('click', () => readerStepPage(1));
 
-      document.getElementById('readerImportToggleBtn').addEventListener('click', () => {
-        const panel = document.getElementById('readerImportPanel');
-        const book = state.data.books.find(b => b.id === readerState.bookId);
-        if (book) document.getElementById('readerCustomTextInput').value = book.customContent || '';
-        panel.classList.toggle('hidden');
-      });
-      document.getElementById('readerImportCancelBtn').addEventListener('click', () => {
-        document.getElementById('readerImportPanel').classList.add('hidden');
-      });
-      document.getElementById('readerImportSaveBtn').addEventListener('click', () => {
-        const book = state.data.books.find(b => b.id === readerState.bookId);
-        if (!book) return;
-        book.customContent = document.getElementById('readerCustomTextInput').value;
-        saveData();
-        readerState.chunkIndex = 0;
-        document.getElementById('readerImportPanel').classList.add('hidden');
-        renderReaderView();
-        showToast('Đã nạp nội dung đọc');
-      });
-      document.getElementById('readerTxtFileInput').addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          document.getElementById('readerCustomTextInput').value = reader.result || '';
-        };
-        reader.readAsText(file);
-        e.target.value = '';
-      });
-      document.getElementById('readerQuickQuoteBtn').addEventListener('click', () => {
+      document.getElementById('readerQuickQuoteBtn')?.addEventListener('click', () => {
         const book = state.data.books.find(b => b.id === readerState.bookId);
         if (!book) return;
         const sel = document.getElementById('quoteBookSelect');
@@ -8928,7 +9076,7 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
         return `${key}.${ext}`;
       }
 
-      async function uploadBookCoverToDrive(book, dataUrl, token, coversFolderId, existingFiles = null) {
+      async function uploadBookCoverToDrive(book, dataUrl, token, coversFolderId, existingFiles = null, forceOverwrite = false) {
         const driveKey = book ? (book.driveFolderId || book.driveFileId) : '';
         if (!book || !driveKey || !dataUrl || !dataUrl.startsWith('data:image/') || !token || !coversFolderId) return;
         try {
@@ -8936,8 +9084,15 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
           if (!blob) return;
           const fname = getCoverDriveFilename(book, dataUrl);
           const files = existingFiles || await driveApiList(`'${coversFolderId}' in parents and trashed=false`, token);
-          const match = files.find(f => f.name === fname || f.name.startsWith(`${driveKey}.`));
-          if (match) return;
+          const matches = files.filter(f => f.name === fname || f.name.startsWith(`${driveKey}.`));
+          if (matches.length > 0) {
+            if (!forceOverwrite) return;
+            await Promise.all(matches.map(m => fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(m.id)}`, {
+              method: 'PATCH',
+              headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ trashed: true })
+            }).catch(() => {})));
+          }
           const form = new FormData();
           form.append('metadata', new Blob([JSON.stringify({ name: fname, parents: [coversFolderId] })], { type: 'application/json' }));
           form.append('file', blob);
@@ -9044,6 +9199,48 @@ Học thuyết Monro-Kellie, ngưỡng CPP, đánh giá CT và phác đồ bậc
           }
         } catch (e) {}
       }
+
+      window._syncBookCoverToDrive = async function(bookId, dataUrl) {
+        try {
+          const book = state.data.books.find(b => b.id === bookId);
+          if (!book) return;
+          const driveKey = book.driveFolderId || book.driveFileId;
+          if (!driveKey || !dataUrl || !dataUrl.startsWith('data:image/')) return;
+          const cfg = loadDriveConfig();
+          const token = getValidStoredToken();
+          if (!token || !cfg || !cfg.libraryFolderId) return;
+          const coversFolderId = await ensureDriveSubfolder(COVERS_FOLDER_NAME, cfg.libraryFolderId, token);
+          if (!coversFolderId) return;
+          await uploadBookCoverToDrive(book, dataUrl, token, coversFolderId, null, true);
+          showToast('Đã đồng bộ ảnh bìa mới lên Google Drive');
+        } catch (e) {}
+      };
+
+      window._trashBookById = async function(bookId) {
+        const book = state.data.books.find(b => b.id === bookId);
+        if (!book) return false;
+        state.data.books = state.data.books.filter(b => b.id !== book.id);
+        booksTrash.unshift({ ...book, deletedAt: new Date().toLocaleString('vi-VN') });
+        saveTrashData();
+        saveData();
+        if (typeof renderLibrary === 'function') renderLibrary();
+        if (typeof updateTrashBadges === 'function') updateTrashBadges();
+        const cfg = loadDriveConfig();
+        const token = getValidStoredToken();
+        if (token && (book.driveFileId || book.driveFolderId)) {
+          if (book.driveFileId) await trashDriveFile(book.driveFileId, book.id);
+          if (book.driveFolderId && book.driveFolderId !== book.driveFileId) {
+            await trashDriveFile(book.driveFolderId, book.id);
+          }
+          if (cfg && cfg.libraryFolderId) {
+            await trashDriveCoverForFile(book.driveFolderId || book.driveFileId, token, cfg);
+          }
+          showToast(`Đã chuyển "${book.title}" vào thùng rác & xóa trên Drive`);
+        } else {
+          showToast(`Đã chuyển "${book.title}" vào thùng rác`);
+        }
+        return true;
+      };
 
       async function trashDriveFile(driveFileId, bookId = '') {
         if (bookId) await deleteBookLocalCache(bookId);
@@ -25863,15 +26060,18 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         if (e.target.closest('#formDeleteBookBtn')) {
           const id = (document.getElementById('formBookId')?.value || '').trim();
           if (!id) return;
+          let title = 'cuốn sách này';
           try {
-            const parsed = JSON.parse(localStorage.getItem('personal_book_library_v1') || '{"goal":12,"books":[]}');
+            const parsed = JSON.parse(localStorage.getItem('personal_book_library_v1') || '{}');
             const target = (parsed.books || []).find(b => b.id === id);
-            if (!target) return;
-            if (!confirm(`Chuyển "${target.title}" vào thùng rác?`)) return;
-            parsed.books = (parsed.books || []).filter(b => b.id !== id);
-            localStorage.setItem('personal_book_library_v1', JSON.stringify(parsed));
-            location.reload();
+            if (target && target.title) title = target.title;
           } catch (err) {}
+          if (!confirm(`Chuyển "${title}" vào thùng rác và xóa file trên Google Drive?`)) return;
+          window._returnToBookDetailId = null;
+          document.getElementById('bookFormModal')?.classList.add('hidden');
+          if (typeof window._trashBookById === 'function') {
+            window._trashBookById(id);
+          }
         }
         if (e.target.closest('#formClearCoverBtn')) {
           document.getElementById('formCoverUrl').value = '';
@@ -25946,10 +26146,602 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
             if (target) {
               target.collection = chosen;
               localStorage.setItem('personal_book_library_v1', JSON.stringify(parsed));
+              const covUrl = (document.getElementById('formCoverUrl')?.value || '').trim();
+              if (covUrl && covUrl.startsWith('data:image/') && typeof window._syncBookCoverToDrive === 'function') {
+                window._syncBookCoverToDrive(target.id, covUrl);
+              }
             }
           } catch (e) {}
-        }, 60);
+          if (window._returnToBookDetailId && typeof openDetailModal === 'function') {
+            const retId = window._returnToBookDetailId;
+            window._returnToBookDetailId = null;
+            openDetailModal(retId);
+          }
+        }, 80);
       });
+    })();
+  </script>
+
+  <script>
+    (function upgradeBookReader() {
+      const isDesktopInit = window.innerWidth >= 768;
+      let savedRFont = '';
+      let savedRLh = '1.75';
+      try {
+        savedRFont = localStorage.getItem('neuro_reader_font_v1') || '';
+        savedRLh = localStorage.getItem('neuro_reader_lh_v1') || '1.75';
+      } catch (e) {}
+
+      window._readerOpts = {
+        spread: isDesktopInit ? 2 : 1,
+        scrollDir: 'vertical',
+        flowMode: 'continuous',
+        fontFamilyCss: savedRFont,
+        lineHeight: savedRLh,
+        pendingQuote: '',
+        pendingRange: null,
+        pendingStyle: 'hl',
+        pendingColor: 'c1',
+        pendingCommentId: ''
+      };
+
+      function applyReaderTypography() {
+        const body = document.getElementById('readerContentBody');
+        if (!body) return;
+        if (window._readerOpts.fontFamilyCss) {
+          body.style.setProperty('--reader-font', window._readerOpts.fontFamilyCss);
+          body.style.setProperty('font-family', window._readerOpts.fontFamilyCss, 'important');
+        }
+        if (window._readerOpts.lineHeight) {
+          body.style.setProperty('--reader-lh', String(window._readerOpts.lineHeight));
+          body.style.setProperty('line-height', String(window._readerOpts.lineHeight), 'important');
+        }
+        document.querySelectorAll('#readerFontMenu [data-rfont]').forEach(btn => {
+          const active = btn.dataset.rfont === window._readerOpts.fontFamilyCss;
+          btn.style.fontWeight = active ? '700' : '';
+          btn.style.color = active ? 'var(--app-c1, #2872A6)' : '';
+        });
+        document.querySelectorAll('#readerLineHeightMenu [data-rlh]').forEach(btn => {
+          const active = btn.dataset.rlh === String(window._readerOpts.lineHeight);
+          btn.style.fontWeight = active ? '700' : '';
+          btn.style.color = active ? 'var(--app-c1, #2872A6)' : '';
+        });
+      }
+
+      const ICONS = {
+        spread1: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><rect x="5" y="3" width="14" height="18" rx="2"></rect></svg>',
+        spread2: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><rect x="2" y="4" width="9" height="16" rx="1.5"></rect><rect x="13" y="4" width="9" height="16" rx="1.5"></rect></svg>',
+        dirV: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="m8 7 4-4 4 4"></path><path d="m8 17 4 4 4-4"></path><line x1="12" x2="12" y1="3" y2="21"></line></svg>',
+        dirH: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="m7 8-4 4 4 4"></path><path d="m17 8 4 4-4 4"></path><line x1="3" x2="21" y1="12" y2="12"></line></svg>',
+        flowCont: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><rect x="5" y="2" width="14" height="8" rx="1.5"></rect><rect x="5" y="14" width="14" height="8" rx="1.5"></rect></svg>',
+        flowPaged: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><rect x="4" y="4" width="16" height="16" rx="2"></rect><line x1="12" x2="12" y1="4" y2="20"></line></svg>'
+      };
+
+      const STYLE_CLASS = (style, color) => {
+        const s = ['hl', 'ul', 'st', 'sq'].includes(style) ? style : 'hl';
+        const c = ['c1', 'c2', 'c3'].includes(color) ? color : 'c1';
+        return `th-cm-${s}-${c}`;
+      };
+      const COLOR_VAR = (color) => {
+        if (color === 'c2') return 'var(--app-c2, #8FD01A)';
+        if (color === 'c3') return 'var(--app-c3, #614B3F)';
+        return 'var(--app-c1, #2872A6)';
+      };
+
+      function getBridge() {
+        return (typeof window._getReaderBridge === 'function') ? window._getReaderBridge() : null;
+      }
+
+      function getCurrentReaderBook() {
+        try {
+          const br = getBridge();
+          const title = (document.getElementById('readerBookTitle')?.textContent || '').trim();
+          if (br && br.state && br.state.data && Array.isArray(br.state.data.books)) {
+            const byId = (br.readerState && br.readerState.bookId)
+              ? br.state.data.books.find(b => b.id === br.readerState.bookId)
+              : null;
+            if (byId) return { live: true, bridge: br, parsed: null, book: byId };
+            const byTitle = br.state.data.books.find(b => b.title === title);
+            if (byTitle) return { live: true, bridge: br, parsed: null, book: byTitle };
+          }
+          const parsed = JSON.parse(localStorage.getItem('personal_book_library_v1') || '{"books":[]}');
+          return { live: false, bridge: br, parsed, book: (parsed.books || []).find(b => b.title === title) || null };
+        } catch (e) { return { live: false, bridge: null, parsed: null, book: null }; }
+      }
+
+      function saveBookObj(res) {
+        if (!res || !res.book) return;
+        try {
+          if (res.live && res.bridge && typeof res.bridge.saveData === 'function') {
+            res.bridge.saveData();
+          } else if (res.parsed) {
+            localStorage.setItem('personal_book_library_v1', JSON.stringify(res.parsed));
+          }
+        } catch (e) {}
+      }
+
+      function wrapRangeWithMark(range, id, style, color) {
+        if (!range) return null;
+        try {
+          const span = document.createElement('span');
+          span.className = 'reader-cm-mark ' + STYLE_CLASS(style, color);
+          span.dataset.rcmId = id;
+          range.surroundContents(span);
+          return span;
+        } catch (e) {
+          // Cross-node fallback: highlight extracted fragment safely
+          try {
+            const frag = range.extractContents();
+            const span = document.createElement('span');
+            span.className = 'reader-cm-mark ' + STYLE_CLASS(style, color);
+            span.dataset.rcmId = id;
+            span.appendChild(frag);
+            range.insertNode(span);
+            return span;
+          } catch (err) { return null; }
+        }
+      }
+
+      function unwrapMarkById(id) {
+        const body = document.getElementById('readerContentBody');
+        if (!body || !id) return;
+        body.querySelectorAll(`[data-rcm-id="${id}"]`).forEach(el => {
+          const parent = el.parentNode;
+          if (!parent) return;
+          while (el.firstChild) parent.insertBefore(el.firstChild, el);
+          parent.removeChild(el);
+          parent.normalize();
+        });
+      }
+
+      function hydrateMarksInBody() {
+        const body = document.getElementById('readerContentBody');
+        const { book } = getCurrentReaderBook();
+        if (!body || !book || !Array.isArray(book.readerComments)) return;
+        book.readerComments.forEach(c => {
+          if (!c.quote || body.querySelector(`[data-rcm-id="${c.id}"]`)) return;
+          const q = String(c.quote).trim();
+          if (q.length < 2) return;
+          const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, null);
+          let node;
+          while ((node = walker.nextNode())) {
+            const idx = node.nodeValue ? node.nodeValue.indexOf(q) : -1;
+            if (idx !== -1 && !(node.parentElement && node.parentElement.closest('.reader-cm-mark'))) {
+              try {
+                const r = document.createRange();
+                r.setStart(node, idx);
+                r.setEnd(node, idx + q.length);
+                wrapRangeWithMark(r, c.id, c.style || 'hl', c.color || 'c1');
+                break;
+              } catch (e) {}
+            }
+          }
+        });
+      }
+
+      function updateSwatchUI() {
+        const bar = document.getElementById('readerSelBar');
+        if (!bar) return;
+        bar.querySelectorAll('[data-rcm-color]').forEach(btn => {
+          const active = btn.dataset.rcmColor === window._readerOpts.pendingColor;
+          btn.classList.toggle('ring-2', active);
+          btn.classList.toggle('ring-offset-1', active);
+          btn.classList.toggle('ring-black/50', active);
+          btn.classList.toggle('scale-110', active);
+        });
+      }
+
+      function hideSelBar() {
+        document.getElementById('readerSelBar')?.classList.add('hidden');
+      }
+
+      function showSelectionBar() {
+        const bar = document.getElementById('readerSelBar');
+        const modal = document.getElementById('readerModal');
+        const body = document.getElementById('readerContentBody');
+        if (!bar || !modal || modal.classList.contains('hidden') || !body) return;
+        const sel = window.getSelection();
+        const txt = sel ? sel.toString().trim() : '';
+        if (!txt || txt.length < 2 || !sel.rangeCount) { hideSelBar(); return; }
+        const range = sel.getRangeAt(0);
+        if (!body.contains(range.commonAncestorContainer)) { hideSelBar(); return; }
+        const rect = range.getBoundingClientRect();
+        window._readerOpts.pendingQuote = txt.slice(0, 400);
+        window._readerOpts.pendingRange = range.cloneRange();
+        window._readerOpts.pendingCommentId = '';
+        updateSwatchUI();
+        const barW = 290;
+        bar.style.left = Math.max(8, Math.min(window.innerWidth - barW - 8, rect.left + rect.width / 2 - barW / 2)) + 'px';
+        const barH = 44;
+        const belowY = rect.bottom + 8;
+        const topPos = (belowY + barH > window.innerHeight - 10) ? Math.max(10, rect.top - barH - 8) : belowY;
+        bar.style.top = topPos + 'px';
+        bar.classList.remove('hidden');
+      }
+
+      function applyReaderLayout() {
+        const area = document.getElementById('readerScrollArea');
+        const body = document.getElementById('readerContentBody');
+        const spreadBtn = document.getElementById('readerSpreadBtn');
+        const dirBtn = document.getElementById('readerScrollDirBtn');
+        const flowBtn = document.getElementById('readerFlowModeBtn');
+        if (!area || !body) return;
+
+        body.classList.toggle('reader-spread-2', window._readerOpts.spread === 2);
+        area.classList.toggle('reader-scroll-horizontal', window._readerOpts.scrollDir === 'horizontal');
+
+        if (spreadBtn) {
+          const two = window._readerOpts.spread === 2;
+          spreadBtn.innerHTML = two ? ICONS.spread2 : ICONS.spread1;
+          spreadBtn.title = two ? 'Chế độ 2 trang (nhấn đổi 1 trang)' : 'Chế độ 1 trang (nhấn đổi 2 trang)';
+          spreadBtn.setAttribute('aria-label', spreadBtn.title);
+        }
+        if (dirBtn) {
+          const horiz = window._readerOpts.scrollDir === 'horizontal';
+          dirBtn.innerHTML = horiz ? ICONS.dirH : ICONS.dirV;
+          dirBtn.title = horiz ? 'Cuộn ngang (nhấn đổi dọc)' : 'Cuộn dọc (nhấn đổi ngang)';
+          dirBtn.setAttribute('aria-label', dirBtn.title);
+        }
+        if (flowBtn) {
+          const cont = window._readerOpts.flowMode === 'continuous';
+          flowBtn.innerHTML = cont ? ICONS.flowCont : ICONS.flowPaged;
+          flowBtn.title = cont ? 'Cuộn liên tục (nhấn đổi từng trang)' : 'Từng trang (nhấn đổi liên tục)';
+          flowBtn.setAttribute('aria-label', flowBtn.title);
+        }
+      }
+
+      function updateExitFullscreenBtn() {
+        const exitBtn = document.getElementById('readerExitFullscreenBtn');
+        const header = document.getElementById('readerHeader');
+        const modal = document.getElementById('readerModal');
+        if (!exitBtn || !modal) return;
+        const readerOpen = !modal.classList.contains('hidden');
+        const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || (header && header.classList.contains('hidden')));
+        exitBtn.classList.toggle('hidden', !(readerOpen && isFs));
+      }
+
+      function renderContentsDrawer() {
+        const list = document.getElementById('readerContentsList');
+        if (!list) return;
+        const { book } = getCurrentReaderBook();
+        if (!book) { list.innerHTML = '<div class="text-muted italic p-2">Trống</div>'; return; }
+        const chapters = Array.isArray(book.chapters) ? book.chapters : [];
+        if (chapters.length === 0) {
+          list.innerHTML = '<div class="text-muted italic p-2">Chưa có mục lục.</div>';
+          return;
+        }
+        list.innerHTML = chapters.map((ch, idx) => `
+          <button type="button" data-toc-ch="${idx}" class="w-full text-left px-3 py-2 rounded-xl hover:bg-[#F3F2EE] font-medium truncate transition-colors">
+            ${String(ch.title || ('Chương ' + (idx + 1))).replace(/</g, '&lt;')}
+          </button>
+        `).join('');
+        list.querySelectorAll('[data-toc-ch]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const cIdx = Number(btn.dataset.tocCh) || 0;
+            const body = document.getElementById('readerContentBody');
+            const area = document.getElementById('readerScrollArea');
+            const ch = chapters[cIdx];
+            if (body && ch && ch.content) {
+              body.innerHTML = ch.content;
+              setTimeout(hydrateMarksInBody, 30);
+            }
+            const sel = document.getElementById('epubChapterSelect');
+            if (sel && sel.options.length > cIdx) {
+              sel.value = String(cIdx);
+              sel.dispatchEvent(new Event('change'));
+            }
+            if (area) { area.scrollTop = 0; area.scrollLeft = 0; }
+            document.getElementById('readerContentsDrawer')?.classList.add('hidden');
+          });
+        });
+      }
+
+      function renderCommentsDrawer(focusId) {
+        const list = document.getElementById('readerCommentsList');
+        const cntEl = document.getElementById('readerCommentsCount');
+        const { book } = getCurrentReaderBook();
+        const comments = (book && Array.isArray(book.readerComments)) ? book.readerComments : [];
+        if (cntEl) {
+          cntEl.textContent = String(comments.length);
+          cntEl.classList.toggle('hidden', comments.length === 0);
+        }
+        if (!list) return;
+        if (comments.length === 0) {
+          list.innerHTML = '<div class="text-muted italic p-2">Chưa có bình luận.</div>';
+          return;
+        }
+        list.innerHTML = comments.map(c => {
+          const isFocus = focusId && c.id === focusId;
+          const borderCol = COLOR_VAR(c.color || 'c1');
+          const styleCls = STYLE_CLASS(c.style || 'hl', c.color || 'c1');
+          return `
+            <div data-rcm-card="${c.id}" class="p-2.5 rounded-xl bg-[#F3F2EE] space-y-1.5 ${isFocus ? 'ring-2 ring-offset-1' : ''}" style="${isFocus ? `--tw-ring-color:${borderCol};` : ''}">
+              ${c.quote ? `<div class="text-[11px] leading-snug border-l-2 pl-2" style="border-color: ${borderCol};"><span class="${styleCls}">“${String(c.quote).replace(/</g, '&lt;')}”</span></div>` : ''}
+              ${c.note ? `<div class="text-xs leading-snug">${String(c.note).replace(/</g, '&lt;')}</div>` : ''}
+              <div class="flex items-center justify-between text-[10px] opacity-60">
+                <span>${c.createdAt || ''}</span>
+                <button type="button" data-del-rcomment="${c.id}" class="text-red-600 hover:underline" aria-label="Xóa">Xóa</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        list.querySelectorAll('[data-del-rcomment]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const cid = btn.dataset.delRcomment;
+            const cur = getCurrentReaderBook();
+            if (!cur.book) return;
+            cur.book.readerComments = (cur.book.readerComments || []).filter(x => x.id !== cid);
+            saveBookObj(cur);
+            unwrapMarkById(cid);
+            renderCommentsDrawer();
+          });
+        });
+        if (focusId) {
+          setTimeout(() => {
+            const card = list.querySelector(`[data-rcm-card="${focusId}"]`);
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 40);
+        }
+      }
+
+      function createAnnotation(style, color, openNoteDrawer) {
+        const cur = getCurrentReaderBook();
+        if (!cur.book) return null;
+        const quote = window._readerOpts.pendingQuote || '';
+        if (!quote) return null;
+        if (!Array.isArray(cur.book.readerComments)) cur.book.readerComments = [];
+        const id = 'rc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+        const entry = {
+          id,
+          quote,
+          note: '',
+          style: style || 'hl',
+          color: color || 'c1',
+          createdAt: new Date().toLocaleString('vi-VN')
+        };
+        cur.book.readerComments.unshift(entry);
+        saveBookObj(cur);
+        if (window._readerOpts.pendingRange) {
+          wrapRangeWithMark(window._readerOpts.pendingRange, id, entry.style, entry.color);
+        }
+        try { window.getSelection()?.removeAllRanges(); } catch (e) {}
+        window._readerOpts.pendingRange = null;
+        hideSelBar();
+        if (openNoteDrawer) {
+          window._readerOpts.pendingCommentId = id;
+          const qEl = document.getElementById('readerPendingQuote');
+          if (qEl) {
+            qEl.textContent = '“' + quote + '”';
+            qEl.style.borderColor = COLOR_VAR(entry.color);
+            qEl.classList.remove('hidden');
+          }
+          renderCommentsDrawer(id);
+          document.getElementById('readerCommentsDrawer')?.classList.remove('hidden');
+          setTimeout(() => document.getElementById('readerCommentInput')?.focus(), 80);
+        } else {
+          renderCommentsDrawer();
+        }
+        return id;
+      }
+
+      document.addEventListener('mousedown', (e) => {
+        if (e.target.closest && e.target.closest('#readerSelBar')) {
+          e.preventDefault();
+        }
+      });
+      document.addEventListener('mouseup', (e) => {
+        if (e.target.closest && e.target.closest('#readerSelBar')) return;
+        setTimeout(showSelectionBar, 30);
+      });
+      document.addEventListener('touchend', (e) => {
+        if (e.target.closest && e.target.closest('#readerSelBar')) return;
+        setTimeout(showSelectionBar, 140);
+      });
+      document.addEventListener('selectionchange', () => {
+        clearTimeout(window._rcmSelTimer);
+        window._rcmSelTimer = setTimeout(() => {
+          const modal = document.getElementById('readerModal');
+          if (!modal || modal.classList.contains('hidden')) return;
+          showSelectionBar();
+        }, 180);
+      });
+
+      document.addEventListener('click', (e) => {
+        // Swatch selection inside floating bar
+        const colorBtn = e.target.closest('#readerSelBar [data-rcm-color]');
+        if (colorBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          window._readerOpts.pendingColor = colorBtn.dataset.rcmColor;
+          updateSwatchUI();
+          return;
+        }
+        // Style button (hl / ul / st / sq) applies immediately
+        const styleBtn = e.target.closest('#readerSelBar [data-rcm-style]');
+        if (styleBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          window._readerOpts.pendingStyle = styleBtn.dataset.rcmStyle;
+          createAnnotation(styleBtn.dataset.rcmStyle, window._readerOpts.pendingColor, false);
+          return;
+        }
+        // Comment icon inside floating bar applies highlight + opens note input
+        if (e.target.closest('#readerSelCommentBtn')) {
+          e.preventDefault();
+          e.stopPropagation();
+          createAnnotation(window._readerOpts.pendingStyle || 'hl', window._readerOpts.pendingColor || 'c1', true);
+          return;
+        }
+        // Clicking an existing highlight mark in text opens drawer focused on that mark
+        const markEl = e.target.closest('#readerContentBody .reader-cm-mark');
+        if (markEl && !(window.getSelection()?.toString() || '').trim()) {
+          const cid = markEl.dataset.rcmId;
+          if (cid) {
+            renderCommentsDrawer(cid);
+            document.getElementById('readerCommentsDrawer')?.classList.remove('hidden');
+          }
+          return;
+        }
+
+        if (e.target.closest('#readerFontToggleBtn')) {
+          e.stopPropagation();
+          document.getElementById('readerLineHeightMenu')?.classList.add('hidden');
+          document.getElementById('readerFontMenu')?.classList.toggle('hidden');
+          applyReaderTypography();
+          return;
+        }
+        const rfBtn = e.target.closest('#readerFontMenu [data-rfont]');
+        if (rfBtn) {
+          e.stopPropagation();
+          window._readerOpts.fontFamilyCss = rfBtn.dataset.rfont;
+          try { localStorage.setItem('neuro_reader_font_v1', rfBtn.dataset.rfont); } catch (err) {}
+          applyReaderTypography();
+          document.getElementById('readerFontMenu')?.classList.add('hidden');
+          return;
+        }
+        if (e.target.closest('#readerLineHeightBtn')) {
+          e.stopPropagation();
+          document.getElementById('readerFontMenu')?.classList.add('hidden');
+          document.getElementById('readerLineHeightMenu')?.classList.toggle('hidden');
+          applyReaderTypography();
+          return;
+        }
+        const rlhBtn = e.target.closest('#readerLineHeightMenu [data-rlh]');
+        if (rlhBtn) {
+          e.stopPropagation();
+          window._readerOpts.lineHeight = rlhBtn.dataset.rlh;
+          try { localStorage.setItem('neuro_reader_lh_v1', rlhBtn.dataset.rlh); } catch (err) {}
+          applyReaderTypography();
+          document.getElementById('readerLineHeightMenu')?.classList.add('hidden');
+          return;
+        }
+        if (!e.target.closest('#readerFontWrap')) {
+          document.getElementById('readerFontMenu')?.classList.add('hidden');
+          document.getElementById('readerLineHeightMenu')?.classList.add('hidden');
+        }
+        if (e.target.closest('#readerSpreadBtn')) {
+          window._readerOpts.spread = window._readerOpts.spread === 2 ? 1 : 2;
+          applyReaderLayout();
+        }
+        if (e.target.closest('#readerScrollDirBtn')) {
+          window._readerOpts.scrollDir = window._readerOpts.scrollDir === 'vertical' ? 'horizontal' : 'vertical';
+          applyReaderLayout();
+        }
+        if (e.target.closest('#readerFlowModeBtn')) {
+          window._readerOpts.flowMode = window._readerOpts.flowMode === 'continuous' ? 'paged' : 'continuous';
+          applyReaderLayout();
+        }
+        if (e.target.closest('#readerContentsBtn')) {
+          renderContentsDrawer();
+          document.getElementById('readerContentsDrawer')?.classList.toggle('hidden');
+        }
+        if (e.target.closest('#closeReaderContentsBtn')) {
+          document.getElementById('readerContentsDrawer')?.classList.add('hidden');
+        }
+        if (e.target.closest('#readerCommentsBtn')) {
+          renderCommentsDrawer();
+          document.getElementById('readerCommentsDrawer')?.classList.toggle('hidden');
+        }
+        if (e.target.closest('#closeReaderCommentsBtn')) {
+          document.getElementById('readerCommentsDrawer')?.classList.add('hidden');
+        }
+        if (e.target.closest('#readerSaveCommentBtn')) {
+          const inp = document.getElementById('readerCommentInput');
+          const note = (inp?.value || '').trim();
+          const cur = getCurrentReaderBook();
+          if (!cur.book) return;
+          if (!Array.isArray(cur.book.readerComments)) cur.book.readerComments = [];
+          const pendingId = window._readerOpts.pendingCommentId;
+          if (pendingId) {
+            const target = cur.book.readerComments.find(x => x.id === pendingId);
+            if (target) target.note = note;
+            saveBookObj(cur);
+            window._readerOpts.pendingCommentId = '';
+          } else {
+            const quote = window._readerOpts.pendingQuote || '';
+            if (!note && !quote) return;
+            cur.book.readerComments.unshift({
+              id: 'rc_' + Date.now().toString(36),
+              quote,
+              note,
+              style: window._readerOpts.pendingStyle || 'hl',
+              color: window._readerOpts.pendingColor || 'c1',
+              createdAt: new Date().toLocaleString('vi-VN')
+            });
+            saveBookObj(cur);
+          }
+          if (inp) inp.value = '';
+          window._readerOpts.pendingQuote = '';
+          document.getElementById('readerPendingQuote')?.classList.add('hidden');
+          renderCommentsDrawer();
+        }
+        if (e.target.closest('#readerThemeToggleBtn')) {
+          const br = getBridge();
+          if (br && br.readerState && typeof br.applyReaderAppearance === 'function') {
+            br.readerState.theme = br.readerState.theme === 'dark' ? 'light' : 'dark';
+            br.applyReaderAppearance();
+          }
+          return;
+        }
+        if (e.target.closest('#readerExitFullscreenBtn')) {
+          const br = getBridge();
+          if (br && typeof br.exitImmersiveFullscreen === 'function') {
+            br.exitImmersiveFullscreen();
+            updateExitFullscreenBtn();
+            return;
+          }
+          if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+            try { document.webkitExitFullscreen(); } catch (err) {}
+          }
+          document.getElementById('readerHeader')?.classList.remove('hidden');
+          document.getElementById('readerFooter')?.classList.remove('hidden');
+          const fsBtn = document.getElementById('readerFullscreenBtn');
+          if (fsBtn) {
+            fsBtn.title = 'Toàn màn hình';
+            fsBtn.setAttribute('aria-label', 'Toàn màn hình');
+            fsBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" x2="14" y1="3" y2="10"></line><line x1="3" x2="10" y1="21" y2="14"></line></svg>';
+          }
+          updateExitFullscreenBtn();
+        }
+        if (e.target.closest('#readerFullscreenBtn')) {
+          setTimeout(updateExitFullscreenBtn, 150);
+        }
+      });
+
+      document.addEventListener('fullscreenchange', updateExitFullscreenBtn);
+      document.addEventListener('webkitfullscreenchange', updateExitFullscreenBtn);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          hideSelBar();
+          setTimeout(updateExitFullscreenBtn, 100);
+          document.getElementById('readerContentsDrawer')?.classList.add('hidden');
+          document.getElementById('readerCommentsDrawer')?.classList.add('hidden');
+        }
+      });
+
+      const rModal = document.getElementById('readerModal');
+      if (rModal && typeof MutationObserver !== 'undefined') {
+        new MutationObserver(() => {
+          if (!rModal.classList.contains('hidden')) {
+            applyReaderLayout();
+            applyReaderTypography();
+            renderCommentsDrawer();
+            updateExitFullscreenBtn();
+            setTimeout(hydrateMarksInBody, 80);
+          } else {
+            document.getElementById('readerContentsDrawer')?.classList.add('hidden');
+            document.getElementById('readerCommentsDrawer')?.classList.add('hidden');
+            hideSelBar();
+            document.getElementById('readerExitFullscreenBtn')?.classList.add('hidden');
+          }
+        }).observe(rModal, { attributes: true, attributeFilter: ['class'] });
+      }
+      const rHeader = document.getElementById('readerHeader');
+      if (rHeader && typeof MutationObserver !== 'undefined') {
+        new MutationObserver(updateExitFullscreenBtn).observe(rHeader, { attributes: true, attributeFilter: ['class'] });
+      }
     })();
   </script>
 </body></html>
