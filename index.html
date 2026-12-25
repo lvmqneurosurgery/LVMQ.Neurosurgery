@@ -6330,7 +6330,9 @@
             tx.oncomplete = () => res();
             tx.onerror = () => rej(tx.error);
           });
-        } catch (e) {}
+        } catch (e) {
+          console.warn('saveBookCover failed:', e);
+        }
       }
 
       async function getBookCoverFromDB(bookId) {
@@ -8788,6 +8790,10 @@
         if (!token || !cfg.folderId || !fileObj) return;
         try {
           const libraryFolderId = await ensureDriveSubfolder(LIBRARY_FOLDER_NAME, cfg.folderId, token);
+          if (libraryFolderId && cfg.libraryFolderId !== libraryFolderId) {
+            cfg.libraryFolderId = libraryFolderId;
+            try { saveDriveConfig(cfg); } catch (_) {}
+          }
           const targetCol = book.collection || book.genre || 'Sách tải lên';
           const folderId = await ensureDriveSubfolder(targetCol, libraryFolderId, token);
           const metadata = { name: fileObj.name, parents: [folderId] };
@@ -8886,8 +8892,17 @@
           if (!driveKey || !dataUrl || !dataUrl.startsWith('data:image/')) return;
           const cfg = loadDriveConfig();
           const token = getValidStoredToken();
-          if (!token || !cfg || !cfg.libraryFolderId) return;
-          const coversFolderId = await ensureDriveSubfolder(COVERS_FOLDER_NAME, cfg.libraryFolderId, token);
+          if (!token || !cfg) return;
+          let libFolderId = cfg.libraryFolderId || '';
+          if (!libFolderId && cfg.folderId) {
+            libFolderId = await ensureDriveSubfolder(LIBRARY_FOLDER_NAME, cfg.folderId, token);
+            if (libFolderId) {
+              cfg.libraryFolderId = libFolderId;
+              try { saveDriveConfig(cfg); } catch (_) {}
+            }
+          }
+          if (!libFolderId) return;
+          const coversFolderId = await ensureDriveSubfolder(COVERS_FOLDER_NAME, libFolderId, token);
           if (!coversFolderId) return;
           await uploadBookCoverToDrive(book, dataUrl, token, coversFolderId, null, true);
           book.coverUpdatedAt = Date.now();
@@ -9026,6 +9041,10 @@
         if (!token || !cfg.folderId) return;
         try {
           const libraryFolderId = await ensureDriveSubfolder(LIBRARY_FOLDER_NAME, cfg.folderId, token);
+          if (libraryFolderId && cfg.libraryFolderId !== libraryFolderId) {
+            cfg.libraryFolderId = libraryFolderId;
+            try { saveDriveConfig(cfg); } catch (_) {}
+          }
           const payloadStr = JSON.stringify(buildLibraryMetaPayload(), null, 2);
           const existingId = await findLibraryDataFileId(libraryFolderId, token);
           if (existingId) {
@@ -9188,6 +9207,10 @@
           }
 
           const libraryFolderId = await findDriveSubfolderCaseInsensitive(LIBRARY_FOLDER_NAME, cfg.folderId, token);
+          if (libraryFolderId && cfg.libraryFolderId !== libraryFolderId) {
+            cfg.libraryFolderId = libraryFolderId;
+            try { saveDriveConfig(cfg); } catch (_) {}
+          }
           const scalesFolderId = await ensureDriveSubfolder(SCALES_FOLDER_NAME, cfg.folderId, token);
           const coversFolderId = await ensureDriveSubfolder(COVERS_FOLDER_NAME, libraryFolderId || cfg.folderId, token);
 
@@ -9559,10 +9582,19 @@
             try {
               const token = (typeof getValidStoredToken === 'function') ? getValidStoredToken() : null;
               const cfg = (typeof loadDriveConfig === 'function') ? loadDriveConfig() : null;
-              if (!token || !cfg || !cfg.libraryFolderId) return;
+              if (!token || !cfg) return;
               const hasMissing = Array.isArray(state.data.books) && state.data.books.some(b => (b.driveFolderId || b.driveFileId) && !getBookCover(b));
               if (!hasMissing) return;
-              const coversFolderId = await ensureDriveSubfolder(COVERS_FOLDER_NAME, cfg.libraryFolderId, token);
+              let libFolderId = cfg.libraryFolderId || '';
+              if (!libFolderId && cfg.folderId) {
+                libFolderId = await findDriveSubfolderCaseInsensitive(LIBRARY_FOLDER_NAME, cfg.folderId, token);
+                if (libFolderId) {
+                  cfg.libraryFolderId = libFolderId;
+                  try { saveDriveConfig(cfg); } catch (_) {}
+                }
+              }
+              if (!libFolderId) return;
+              const coversFolderId = await ensureDriveSubfolder(COVERS_FOLDER_NAME, libFolderId, token);
               if (coversFolderId) hydrateDriveBookCovers(token, coversFolderId);
             } catch (_) {}
           });
@@ -25811,10 +25843,33 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         if (!file) return;
         const reader = new FileReader();
         reader.onload = () => {
-          if (typeof reader.result === 'string') {
+          if (typeof reader.result !== 'string') return;
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const maxW = 640;
+              const scale = img.naturalWidth > maxW ? (maxW / img.naturalWidth) : 1;
+              const w = Math.max(1, Math.round(img.naturalWidth * scale));
+              const h = Math.max(1, Math.round(img.naturalHeight * scale));
+              const cvs = document.createElement('canvas');
+              cvs.width = w;
+              cvs.height = h;
+              const ctx = cvs.getContext('2d');
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              const compressed = cvs.toDataURL('image/jpeg', 0.86);
+              document.getElementById('formCoverUrl').value = compressed;
+            } catch (_) {
+              document.getElementById('formCoverUrl').value = reader.result;
+            }
+            syncCoverPreview();
+          };
+          img.onerror = () => {
             document.getElementById('formCoverUrl').value = reader.result;
             syncCoverPreview();
-          }
+          };
+          img.src = reader.result;
         };
         reader.readAsDataURL(file);
       });
