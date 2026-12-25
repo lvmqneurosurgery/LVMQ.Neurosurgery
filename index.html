@@ -6268,10 +6268,15 @@
       const STORE_NAME = 'files';
       const memoryFileStore = new Map();
 
+      let _cachedFilesDBPromise = null;
       function openFilesDB() {
-        return new Promise((resolve, reject) => {
+        if (_cachedFilesDBPromise) return _cachedFilesDBPromise;
+        _cachedFilesDBPromise = new Promise((resolve, reject) => {
           try {
-            if (!window.indexedDB) return reject(new Error('No IDB'));
+            if (!window.indexedDB) {
+              _cachedFilesDBPromise = null;
+              return reject(new Error('No IDB'));
+            }
             const req = indexedDB.open(DB_NAME, 1);
             req.onupgradeneeded = () => {
               const db = req.result;
@@ -6279,12 +6284,29 @@
                 db.createObjectStore(STORE_NAME);
               }
             };
-            req.onsuccess = () => resolve(req.result);
-            req.onerror = () => reject(req.error);
+            req.onsuccess = () => {
+              const db = req.result;
+              db.onversionchange = () => {
+                try { db.close(); } catch (_) {}
+                _cachedFilesDBPromise = null;
+              };
+              db.onclose = () => { _cachedFilesDBPromise = null; };
+              resolve(db);
+            };
+            req.onerror = () => {
+              _cachedFilesDBPromise = null;
+              reject(req.error);
+            };
+            req.onblocked = () => {
+              _cachedFilesDBPromise = null;
+              reject(new Error('IDB blocked'));
+            };
           } catch (e) {
+            _cachedFilesDBPromise = null;
             reject(e);
           }
         });
+        return _cachedFilesDBPromise;
       }
 
       async function saveBookBinary(bookId, arrayBuffer) {
@@ -6398,18 +6420,20 @@
 
       async function restoreCachedBookCovers() {
         let updated = false;
-        for (const b of state.data.books) {
+        const stats = { restored: 0, validInDb: 0, emptyInDb: 0, toWrite: [] };
+        const toReadBooks = [];
+        const toReadChapters = [];
+        const books = (state && state.data && Array.isArray(state.data.books)) ? state.data.books : [];
+
+        for (const b of books) {
+          if (!b || !b.id) continue;
           if (b.coverImg) {
             memoryCoverStore.set(b.id, b.coverImg);
             if (typeof b.coverImg === 'string' && b.coverImg.startsWith('data:')) {
-              saveBookCover(b.id, b.coverImg);
+              stats.toWrite.push([b.id, b.coverImg]);
             }
           } else {
-            const cached = await getBookCoverFromDB(b.id);
-            if (cached) {
-              b.coverImg = cached;
-              updated = true;
-            }
+            toReadBooks.push(b);
           }
           if (b.isMultiPart && Array.isArray(b.chapters)) {
             for (const ch of b.chapters) {
@@ -6418,24 +6442,66 @@
               if (ch.coverImg) {
                 memoryCoverStore.set(chKey, ch.coverImg);
                 if (typeof ch.coverImg === 'string' && ch.coverImg.startsWith('data:')) {
-                  saveBookCover(chKey, ch.coverImg);
+                  stats.toWrite.push([chKey, ch.coverImg]);
                 }
               } else {
-                const chCached = await getBookCoverFromDB(chKey);
-                if (chCached) {
-                  ch.coverImg = chCached;
-                  memoryCoverStore.set(chKey, chCached);
-                  updated = true;
-                }
+                toReadChapters.push({ ch, chKey });
               }
             }
           }
         }
-        if (updated) {
-          renderLibrary();
-          if (typeof renderHomeTab === 'function' && state.activeTab === 'home') renderHomeTab();
-          if (typeof window._scheduleHomeRefresh === 'function') window._scheduleHomeRefresh();
+
+        if (toReadBooks.length > 0 || toReadChapters.length > 0) {
+          try {
+            const db = await openFilesDB();
+            const readOne = (store, key) => new Promise((res) => {
+              try {
+                const req = store.get(key);
+                req.onsuccess = () => res(req.result || '');
+                req.onerror = () => res('');
+              } catch (_) { res(''); }
+            });
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const store = tx.objectStore(STORE_NAME);
+            const [bookVals, chVals] = await Promise.all([
+              Promise.all(toReadBooks.map(b => readOne(store, 'cover_' + b.id))),
+              Promise.all(toReadChapters.map(x => readOne(store, 'cover_' + x.chKey)))
+            ]);
+            toReadBooks.forEach((b, i) => {
+              const val = bookVals[i];
+              if (typeof val === 'string' && val.length > 20) {
+                b.coverImg = val;
+                memoryCoverStore.set(b.id, val);
+                stats.restored++;
+                stats.validInDb++;
+                updated = true;
+              } else {
+                stats.emptyInDb++;
+              }
+            });
+            toReadChapters.forEach((x, i) => {
+              const val = chVals[i];
+              if (typeof val === 'string' && val.length > 20) {
+                x.ch.coverImg = val;
+                memoryCoverStore.set(x.chKey, val);
+                updated = true;
+              }
+            });
+          } catch (e) {
+            console.warn('restoreCachedBookCovers failed:', e);
+          }
         }
+
+        if (updated) {
+          try { renderLibrary(); } catch (_) {}
+          try { if (typeof renderHomeTab === 'function' && state.activeTab === 'home') renderHomeTab(); } catch (_) {}
+          try { if (typeof window._scheduleHomeRefresh === 'function') window._scheduleHomeRefresh(); } catch (_) {}
+        }
+        // Only write missing/updated data URLs back after reading is completely done
+        for (const [k, v] of stats.toWrite) {
+          try { saveBookCover(k, v); } catch (_) {}
+        }
+        return stats;
       }
 
       // EPUB Parser using JSZip
@@ -9461,19 +9527,22 @@
           const fileKeys = allKeys.filter(k => !String(k).startsWith('cover_'));
           const coverKeySet = new Set(coverKeys.map(String));
           const matchedBooks = books.filter(b => b && b.id && coverKeySet.has('cover_' + b.id)).length;
-          const memCovers = books.filter(b => b && b.coverImg).length;
+          const memBefore = books.filter(b => b && b.coverImg).length;
+          let stats = null;
+          if (typeof restoreCachedBookCovers === 'function') {
+            stats = await restoreCachedBookCovers();
+          }
+          const memAfter = books.filter(b => b && b.coverImg).length;
           const cfg = (typeof loadDriveConfig === 'function') ? loadDriveConfig() : {};
           const hasLibId = !!(cfg && cfg.libraryFolderId);
+          const extra = stats ? ` · Khôi phục: <b>${stats.restored}</b> (rỗng: ${stats.emptyInDb})` : '';
           out.innerHTML =
             `Sách: <b>${books.length}</b> (LS: ${lsBooks}, ${lsSizeKB} KB) · ` +
-            `Bìa đang hiện: <b>${memCovers}</b> · ` +
-            `Bìa trong LS: <b>${lsWithCover}</b> · ` +
-            `Bìa trong IDB: <b>${coverKeys.length}</b> (khớp <b>${matchedBooks}</b>/${books.length}) · ` +
-            `File cache IDB: <b>${fileKeys.length}</b> · ` +
+            `Bìa hiện: <b>${memBefore} → ${memAfter}</b> · ` +
+            `LS: <b>${lsWithCover}</b> · ` +
+            `IDB: <b>${coverKeys.length}</b> (khớp <b>${matchedBooks}</b>/${books.length})${extra} · ` +
+            `File IDB: <b>${fileKeys.length}</b> · ` +
             `libId: <b>${hasLibId ? 'có' : 'không'}</b>`;
-          if (typeof restoreCachedBookCovers === 'function') {
-            await restoreCachedBookCovers();
-          }
         } catch (err) {
           out.textContent = 'Lỗi đọc IndexedDB: ' + (err && err.message ? err.message : String(err));
         }
@@ -9631,18 +9700,17 @@
             try {
               const token = (typeof getValidStoredToken === 'function') ? getValidStoredToken() : null;
               const cfg = (typeof loadDriveConfig === 'function') ? loadDriveConfig() : null;
-              if (!token || !cfg) return;
-              const hasMissing = Array.isArray(state.data.books) && state.data.books.some(b => (b.driveFolderId || b.driveFileId) && !getBookCover(b));
-              if (!hasMissing) return;
+              if (!token || !cfg || !cfg.folderId) return;
               let libFolderId = cfg.libraryFolderId || '';
-              if (!libFolderId && cfg.folderId) {
+              if (!libFolderId) {
                 libFolderId = await findDriveSubfolderCaseInsensitive(LIBRARY_FOLDER_NAME, cfg.folderId, token);
                 if (libFolderId) {
                   cfg.libraryFolderId = libFolderId;
                   try { saveDriveConfig(cfg); } catch (_) {}
                 }
               }
-              if (!libFolderId) return;
+              const hasMissing = Array.isArray(state.data.books) && state.data.books.some(b => (b.driveFolderId || b.driveFileId) && !getBookCover(b));
+              if (!hasMissing || !libFolderId) return;
               const coversFolderId = await ensureDriveSubfolder(COVERS_FOLDER_NAME, libFolderId, token);
               if (coversFolderId) hydrateDriveBookCovers(token, coversFolderId);
             } catch (_) {}
