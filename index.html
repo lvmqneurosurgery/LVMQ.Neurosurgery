@@ -3707,6 +3707,10 @@
             Đăng xuất
           </button>
         </div>
+        <div class="mt-2.5 flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-black/[0.03] border border-black/[0.06]">
+          <div id="coverDiagText" class="text-[11px] leading-snug text-muted min-w-0">Bấm "Kiểm tra bìa" để xem trạng thái lưu trữ trên máy.</div>
+          <button id="checkCoverStorageBtn" type="button" class="shrink-0 px-2.5 py-1 rounded-full bg-black/5 hover:bg-black/10 text-[11px] font-semibold text-[#2C3128] transition-colors">Kiểm tra bìa</button>
+        </div>
       </div>
 
       <!-- Gemini AI Linking Section -->
@@ -9428,6 +9432,51 @@
       document.getElementById('accountSyncNowBtn').addEventListener('click', async () => {
         document.getElementById('accountModal').classList.add('hidden');
         await syncWithGoogleDrive(false);
+      });
+
+      document.getElementById('checkCoverStorageBtn')?.addEventListener('click', async () => {
+        const out = document.getElementById('coverDiagText');
+        if (!out) return;
+        out.textContent = 'Đang kiểm tra IndexedDB & localStorage...';
+        try {
+          const books = (state && state.data && Array.isArray(state.data.books)) ? state.data.books : [];
+          let lsBooks = 0, lsWithCover = 0, lsSizeKB = 0;
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY) || '';
+            lsSizeKB = Math.round((raw.length * 2) / 1024);
+            const parsed = raw ? JSON.parse(raw) : null;
+            if (parsed && Array.isArray(parsed.books)) {
+              lsBooks = parsed.books.length;
+              lsWithCover = parsed.books.filter(b => b && b.coverImg).length;
+            }
+          } catch (_) {}
+          const db = await openFilesDB();
+          const allKeys = await new Promise((res, rej) => {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const req = tx.objectStore(STORE_NAME).getAllKeys();
+            req.onsuccess = () => res(req.result || []);
+            req.onerror = () => rej(req.error);
+          });
+          const coverKeys = allKeys.filter(k => String(k).startsWith('cover_'));
+          const fileKeys = allKeys.filter(k => !String(k).startsWith('cover_'));
+          const coverKeySet = new Set(coverKeys.map(String));
+          const matchedBooks = books.filter(b => b && b.id && coverKeySet.has('cover_' + b.id)).length;
+          const memCovers = books.filter(b => b && b.coverImg).length;
+          const cfg = (typeof loadDriveConfig === 'function') ? loadDriveConfig() : {};
+          const hasLibId = !!(cfg && cfg.libraryFolderId);
+          out.innerHTML =
+            `Sách: <b>${books.length}</b> (LS: ${lsBooks}, ${lsSizeKB} KB) · ` +
+            `Bìa đang hiện: <b>${memCovers}</b> · ` +
+            `Bìa trong LS: <b>${lsWithCover}</b> · ` +
+            `Bìa trong IDB: <b>${coverKeys.length}</b> (khớp <b>${matchedBooks}</b>/${books.length}) · ` +
+            `File cache IDB: <b>${fileKeys.length}</b> · ` +
+            `libId: <b>${hasLibId ? 'có' : 'không'}</b>`;
+          if (typeof restoreCachedBookCovers === 'function') {
+            await restoreCachedBookCovers();
+          }
+        } catch (err) {
+          out.textContent = 'Lỗi đọc IndexedDB: ' + (err && err.message ? err.message : String(err));
+        }
       });
 
       document.getElementById('accountLogoutBtn').addEventListener('click', () => {
