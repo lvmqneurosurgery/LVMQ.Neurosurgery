@@ -19674,6 +19674,50 @@
 
       function applyAppAction(actionObj) {
         if (!actionObj || !actionObj.type) return null;
+        const normalizeBrineText = (v, allowInlineHtml) => {
+          if (typeof v !== 'string') return v;
+          let s = v
+            .replace(/[\uFEFF\u200B-\u200D\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+            .replace(/\\n/g, '\n')
+            .replace(/\\t/g, '  ')
+            .replace(/&nbsp;/gi, ' ')
+            .replace(/&amp;/gi, '&')
+            .replace(/&lt;/gi, '<')
+            .replace(/&gt;/gi, '>')
+            .replace(/&quot;/gi, '"')
+            .replace(/&#39;/gi, "'")
+            .replace(/<span[^>]*class=["'][^"']*th-hl-c[123][^"']*["'][^>]*>([\s\S]*?)<\/span>/gi, '$1')
+            .replace(/<mark[^>]*>([\s\S]*?)<\/mark>/gi, '$1');
+          if (allowInlineHtml) {
+            s = s.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
+          } else {
+            s = s.replace(/\*\*([^*\n]+)\*\*/g, '$1');
+          }
+          return s.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+        };
+        const normalizeBrineBlockItem = (b) => {
+          if (!b || typeof b !== 'object' || !b.type) return null;
+          const nb = Object.assign({}, b);
+          if (typeof nb.text === 'string') nb.text = normalizeBrineText(nb.text, false);
+          if (typeof nb.html === 'string') nb.html = normalizeBrineText(nb.html, true);
+          if (typeof nb.title === 'string') nb.title = normalizeBrineText(nb.title, false);
+          if (typeof nb.caption === 'string') nb.caption = normalizeBrineText(nb.caption, false);
+          if (nb.type === 'image' && !nb.src && typeof nb.url === 'string') nb.src = nb.url;
+          if (Array.isArray(nb.rows)) {
+            nb.rows = nb.rows.map(r => Array.isArray(r) ? r.map(c => normalizeBrineText(String(c ?? ''), false)) : r);
+          }
+          if (Array.isArray(nb.cellHtml)) {
+            nb.cellHtml = nb.cellHtml.map(r => Array.isArray(r) ? r.map(c => normalizeBrineText(String(c ?? ''), true)) : r);
+          }
+          if (Array.isArray(nb.children)) {
+            nb.children = nb.children.map(ch => normalizeBrineBlockItem(ch)).filter(Boolean);
+          }
+          return nb;
+        };
+        const normalizeBrineBlocks = (rawArr) => {
+          if (!Array.isArray(rawArr)) return [];
+          return rawArr.map(normalizeBrineBlockItem).filter(Boolean);
+        };
         if (actionObj.type === 'theory') {
           const validDomains = ['Sọ não', 'Cột sống', 'Khác'];
           const rawDoms = Array.isArray(actionObj.domains) && actionObj.domains.length
@@ -19687,44 +19731,8 @@
           const rawCat = String(actionObj.category || '').trim();
           const category = validCats.includes(rawCat) ? rawCat : 'Tổng hợp';
           const title = (actionObj.title || '').trim();
-          const normalizeBrineText = (v, allowInlineHtml) => {
-            if (typeof v !== 'string') return v;
-            let s = v
-              .replace(/[\uFEFF\u200B-\u200D\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
-              .replace(/\\n/g, '\n')
-              .replace(/\\t/g, '  ')
-              .replace(/&nbsp;/gi, ' ')
-              .replace(/&amp;/gi, '&')
-              .replace(/&lt;/gi, '<')
-              .replace(/&gt;/gi, '>')
-              .replace(/&quot;/gi, '"')
-              .replace(/&#39;/gi, "'")
-              .replace(/<span[^>]*class=["'][^"']*th-hl-c[123][^"']*["'][^>]*>([\s\S]*?)<\/span>/gi, '$1')
-              .replace(/<mark[^>]*>([\s\S]*?)<\/mark>/gi, '$1');
-            if (allowInlineHtml) {
-              s = s.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
-            } else {
-              s = s.replace(/\*\*([^*\n]+)\*\*/g, '$1');
-            }
-            return s.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-          };
           const cleanSummary = normalizeBrineText((actionObj.summary || '').trim(), false);
-          const richBlocksRaw = Array.isArray(actionObj.blocks) ? actionObj.blocks.filter(b => b && typeof b === 'object' && b.type) : [];
-          const richBlocks = [];
-          richBlocksRaw.forEach(b => {
-            if (b.type === 'checkbox') return;
-            if (b.type === 'toggle') {
-              if (b.title) richBlocks.push({ type: 'h3', text: normalizeBrineText(String(b.title), false) });
-              if (b.text) richBlocks.push({ type: 'paragraph', text: normalizeBrineText(String(b.text), false) });
-              return;
-            }
-            const nb = Object.assign({}, b);
-            if (typeof nb.text === 'string') nb.text = normalizeBrineText(nb.text, false);
-            if (typeof nb.html === 'string') nb.html = normalizeBrineText(nb.html, true);
-            if (typeof nb.title === 'string') nb.title = normalizeBrineText(nb.title, false);
-            if (Array.isArray(nb.rows)) nb.rows = nb.rows.map(r => Array.isArray(r) ? r.map(c => normalizeBrineText(String(c ?? ''), false)) : r);
-            richBlocks.push(nb);
-          });
+          const richBlocks = normalizeBrineBlocks(actionObj.blocks);
           let bullets = Array.isArray(actionObj.bullets) ? actionObj.bullets.map(b => String(b).trim()).filter(Boolean) : [];
           if (!title || (richBlocks.length === 0 && bullets.length === 0)) return null;
           const blocks = richBlocks.length > 0 ? richBlocks : bullets.map(text => ({ type: 'bullet', level: 0, text }));
@@ -19751,7 +19759,8 @@
           const content = (actionObj.content || '').trim();
           const tags = Array.isArray(actionObj.tags) && actionObj.tags.length > 0 ? actionObj.tags.map(t => String(t).trim()).filter(Boolean) : ['Lý thuyết'];
           if (!title || (!content && !(Array.isArray(actionObj.blocks) && actionObj.blocks.length))) return null;
-          const brineBlocks = Array.isArray(actionObj.blocks) && actionObj.blocks.length ? actionObj.blocks : noteContentToBlocks(content);
+          const richNoteBlocks = normalizeBrineBlocks(actionObj.blocks);
+          const brineBlocks = richNoteBlocks.length ? richNoteBlocks : noteContentToBlocks(content);
           const newNote = {
             id: 'n_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
             title,
@@ -21395,8 +21404,8 @@ QUY TẮC TRÌNH BÀY BÀI LÝ THUYẾT CHO BRINE (KHUNG KHỐI LỒNG MỚI NH�
 - HÌNH ẢNH ("image"): hỗ trợ URL ảnh hợp lệ hoặc tham chiếu Google Drive dạng "drive:<tên_file>" / "drive:<file_id>" (ảnh lưu trong thư mục Web Neurosurgery > Lý thuyết > Hình > <thư mục bài>); "caption" canh giữa dưới hình gồm 2 phần cách nhau bởi "\n" — **dòng 1 là Tên hình** (in đậm vừa), **dòng 2 trở đi là Chú thích hình** (chữ thường màu dịu).
 - Định dạng chữ & cỡ chữ: mọi văn bản TRỪ "h1", "h2", "h3" đều có thể dùng "html" với <b>, <i>, <u>, "color":"c1"|"c2"|"c3", và đúng 4 mức "fontSize": 14 (Nội dung), 16.5 (H3), 19.5 (H2), 22 (H1). KHÔNG chỉnh màu/cỡ/B/I/U trên "h1"/"h2"/"h3".
 - TUYỆT ĐỐI KHÔNG dùng highlight (th-hl-c1/c2/c3, <mark>, tô nền chữ) khi soạn nội dung bài lý thuyết; tô sáng là công cụ Comment dùng riêng khi đọc.
-2) Nếu là Ghi chú Sổ tay:
-<APP_ACTION>{"type":"note","title":"Tiêu đề ghi chú","tags":["Lâm sàng","Đi buồng","Lý thuyết","Sọ não"],"content":"Nội dung chi tiết"}</APP_ACTION>
+2) Nếu là Ghi chú Sổ tay (dùng được ĐẦY ĐỦ các block giống hệt bài Lý thuyết: "h1", "h2", "h3", "paragraph", "bullet", "numbered", "checkbox", "callout", "quote", "toggle" có "children", "table" có "caption"/"headerRows"/"headerCols"/"rows"/"cellHtml"/"merges", "image" có "src"/"caption", "divider"):
+<APP_ACTION>{"type":"note","title":"Tiêu đề ghi chú","tags":["Lâm sàng","Đi buồng","Lý thuyết","Sọ não"],"blocks":[{"type":"h2","text":"Tiêu đề mục"},{"type":"callout","children":[{"type":"bullet","level":0,"text":"Điểm chính cần nhớ"}]}],"content":"Tóm tắt văn bản ngắn (tùy chọn)"}</APP_ACTION>
 (Ghi chú được gắn NHIỀU tag cấp 1 và NHIỀU tag cấp 2 — CHỈ dùng đúng: "Lâm sàng": ["Đi buồng","Phòng mổ","Hội chẩn","Cấp cứu","Hồi sức","Theo dõi BN"]; "Lý thuyết": ["Sọ não","Cột sống","Thần kinh ngoại biên","Phác đồ","Giải phẫu","CĐHA","Sinh lý","Triệu chứng","Bệnh lý","Kỹ thuật"]; "Khác": ["Công việc","Nghiên cứu","Báo cáo","Ý tưởng","Brine tạo"]. Lý thuyết được chọn NHIỀU phân vùng "domains": ["Sọ não","Cột sống","Khác"].)
 3) Nếu là Thang điểm tính toán HOẶC Bảng phân loại không tính điểm (như AO Spine, Pfirrmann, Modic, Meyerding...):
 - Dạng tính điểm:
