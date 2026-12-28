@@ -450,8 +450,10 @@
     #readerModal.reader-dark .th-cm-hl-c3 { background-color: color-mix(in srgb, color-mix(in srgb, var(--app-c3, #614B3F) 68%, #FFFFFF) 48%, transparent) !important; color: #FFFFFF !important; }
     #pdfCanvas, .pdf-page-canvas { transition: filter 0.2s ease; display: block; max-width: none !important; }
     .pdf-text-layer { line-height: 1; text-size-adjust: none; -webkit-text-size-adjust: none; forced-color-adjust: none; transform-origin: 0 0; user-select: text !important; -webkit-user-select: text !important; cursor: text; }
-    .pdf-text-layer span { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
-    .pdf-text-layer span::selection { background: color-mix(in srgb, var(--app-c1, #2872A6) 35%, transparent); color: transparent; }
+    .pdf-text-layer span { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
+    .pdf-text-layer span::selection, .pdf-text-layer::selection { background: color-mix(in srgb, var(--app-c1, #2872A6) 32%, transparent) !important; color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; }
+    .pdf-text-layer span::-moz-selection, .pdf-text-layer::-moz-selection { background: color-mix(in srgb, var(--app-c1, #2872A6) 32%, transparent) !important; color: transparent !important; text-shadow: none !important; }
+    #readerModal.reader-dark .pdf-text-layer span, #readerModal.reader-dark .pdf-text-layer span::selection, #readerModal.reader-dark .pdf-text-layer::selection { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; }
     .pdf-link-layer a { pointer-events: auto; }
     .pdf-hl-layer { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
     .pdf-text-layer { z-index: 3; }
@@ -2980,7 +2982,7 @@
       </div>
 
       <!-- Bookshelves Container (Each Genre/Collection = 1 Tinted Glass Shelf) -->
-      <div id="booksContainer" class="space-y-4 w-full" data-dnd-bound="1"></div>
+      <div id="booksContainer" class="space-y-4 w-full"></div>
 
       <!-- Hidden Goal & View State Elements kept for Stats/Goal sync -->
       <div class="hidden">
@@ -5319,11 +5321,19 @@
         const bg = book.color || '#8C3B2B';
         const autoFg = _hexLum(bg) > 0.45 ? '#1F1A17' : '#FFFFFF';
         const _coverSrc = (book && book.coverImg) || (!noSpine && typeof getBookCover === 'function' ? getBookCover(book) : '') || '';
+        const _isNonContentCh = (ch) => {
+          if (!ch) return false;
+          const raw = String(ch.title || ch.fileName || '').trim();
+          if (!raw) return false;
+          const norm = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/\.pdf$/i, '').replace(/^[\d\s._\-–—]+/, '').trim().toLowerCase();
+          return /^(bia|bia sach|trang bia|cover|front\s*cover|muc luc|table of contents|contents|toc)(\b|\s|$)/.test(norm);
+        };
+        const countActualChapters = (chs) => Array.isArray(chs) ? chs.filter(ch => !_isNonContentCh(ch)).length : 0;
         const cachedSpine = (_coverSrc && window._bookSpinePaletteCache && window._bookSpinePaletteCache[_coverSrc]) ? window._bookSpinePaletteCache[_coverSrc] : null;
         const spineBg = cachedSpine ? cachedSpine.bg : bg;
         const spineFg = cachedSpine ? cachedSpine.fg : autoFg;
         const topLabel = book.fileType ? (String(book.fileType).toUpperCase().includes('EPUB') ? 'EPUB' : (String(book.fileType).toUpperCase().includes('PDF') ? 'PDF' : String(book.fileType).replace(/^sách\s+/i, '').toUpperCase())) : '';
-        const chCount = (book.isMultiPart && Array.isArray(book.chapters) && book.chapters.length > 0) ? book.chapters.length : 0;
+        const chCount = (book.isMultiPart && Array.isArray(book.chapters) && book.chapters.length > 0) ? countActualChapters(book.chapters) : 0;
         const botLabel = chCount > 0 ? `${chCount} chương` : '';
         const spineHtml = noSpine ? '' : `
           <div class="book-spine-col" style="background-color: ${escapeHtml(spineBg)}; color: ${escapeHtml(spineFg)};">
@@ -5704,7 +5714,7 @@
           ${hasChapters ? `
             <div class="mt-6 pt-5 border-t border-sand space-y-3">
               <div class="flex items-center justify-between gap-2">
-                <h4 class="text-base sm:text-lg font-bold text-ink tracking-tight">${book.chapters.length} chương</h4>
+                <h4 class="text-base sm:text-lg font-bold text-ink tracking-tight">${(() => { const _chs = Array.isArray(book.chapters) ? book.chapters : []; const _cnt = _chs.filter(ch => { const raw = String((ch && (ch.title || ch.fileName)) || '').trim(); if (!raw) return false; const norm = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/\.pdf$/i, '').replace(/^[\d\s._\-–—]+/, '').trim().toLowerCase(); return !/^(bia|bia sach|trang bia|cover|front\s*cover|muc luc|table of contents|contents|toc)(\b|\s|$)/.test(norm); }).length; return _cnt; })()} chương</h4>
                 <div class="inline-flex items-center gap-0.5 p-0.5 rounded-full" style="background-color: var(--app-soft, #F3F2EE);">
                   <button type="button" id="detailChModeGridBtn" title="Bìa chương" aria-label="Bìa chương" class="w-7 h-7 rounded-full inline-flex items-center justify-center transition-colors shrink-0" style="${chMode === 'grid' ? 'background-color: var(--app-surface, #FFFFFF); color: var(--app-text, #2C3128); box-shadow: 0 1px 3px rgba(0,0,0,0.12);' : 'color: var(--app-muted, #8A8D84);'}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg>
@@ -6026,12 +6036,14 @@
           if (!Array.isArray(state.data.collectionOrder)) state.data.collectionOrder = [];
           if (!state.data.collectionOrder.includes(chosenCollection)) {
             state.data.collectionOrder.push(chosenCollection);
+            state.data.orderUpdatedAt = Date.now();
           }
           if (isCreatingNewCol && state.collectionFilter && state.collectionFilter !== 'all' && state.collectionFilter !== chosenCollection) {
             state.collectionFilter = 'all';
           }
         }
         saveData();
+        if (typeof window._schedulePushLibraryData === 'function') window._schedulePushLibraryData();
         document.getElementById('bookFormModal').classList.add('hidden');
         renderLibrary();
       });
@@ -8177,7 +8189,7 @@
       }
 
       async function driveApiList(query, token) {
-        const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(query)}&fields=files(id,name,mimeType,size,modifiedTime)&pageSize=200`;
+        const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(query)}&fields=files(id,name,mimeType,size,modifiedTime,parents)&pageSize=200`;
         try {
           const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
           if (!res.ok) {
@@ -8978,13 +8990,69 @@
         } catch (e) {}
       };
 
+      function countActualChaptersGlobal(chs) {
+        if (!Array.isArray(chs) || chs.length === 0) return 0;
+        return chs.filter(ch => {
+          const raw = String((ch && (ch.title || ch.fileName)) || '').trim();
+          if (!raw) return false;
+          const norm = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/\.pdf$/i, '').replace(/^[\d\s._\-–—]+/, '').trim().toLowerCase();
+          return !/^(bia|bia sach|trang bia|cover|front\s*cover|muc luc|table of contents|contents|toc)(\b|\s|$)/.test(norm);
+        }).length;
+      }
+      window._countActualChapters = countActualChaptersGlobal;
+
+      let _pushLibMetaTimer = null;
+      window._schedulePushLibraryData = function(delayMs = 1200) {
+        if (_pushLibMetaTimer) clearTimeout(_pushLibMetaTimer);
+        _pushLibMetaTimer = setTimeout(() => {
+          if (typeof pushLibraryDataToDrive === 'function') pushLibraryDataToDrive();
+        }, delayMs);
+      };
+
+      window._renameCollection = function(oldName, newName) {
+        const oldN = String(oldName || '').trim();
+        const newN = String(newName || '').trim();
+        if (!oldN || !newN || oldN === newN) return false;
+        const now = Date.now();
+        (state.data.books || []).forEach(b => {
+          if (String(b.collection || '').trim() === oldN) {
+            b.collection = newN;
+            b.updatedAt = now;
+          }
+        });
+        if (!Array.isArray(state.data.collectionOrder)) state.data.collectionOrder = [];
+        const oi = state.data.collectionOrder.indexOf(oldN);
+        if (oi !== -1) {
+          if (!state.data.collectionOrder.includes(newN)) state.data.collectionOrder[oi] = newN;
+          else state.data.collectionOrder.splice(oi, 1);
+        } else if (!state.data.collectionOrder.includes(newN)) {
+          state.data.collectionOrder.push(newN);
+        }
+        if (state.data.bookOrder && typeof state.data.bookOrder === 'object' && state.data.bookOrder[oldN]) {
+          state.data.bookOrder[newN] = state.data.bookOrder[oldN];
+          delete state.data.bookOrder[oldN];
+        }
+        state.data.orderUpdatedAt = now;
+        if (state.collectionFilter === oldN) state.collectionFilter = newN;
+        saveData();
+        renderLibrary();
+        if (typeof window._schedulePushLibraryData === 'function') window._schedulePushLibraryData(800);
+        return true;
+      };
+
       window._trashBookById = async function(bookId) {
         const book = state.data.books.find(b => b.id === bookId);
         if (!book) return false;
+        if (!state.data.deletedBooks || typeof state.data.deletedBooks !== 'object') state.data.deletedBooks = {};
+        const delTs = Date.now();
+        if (book.driveFolderId) state.data.deletedBooks[book.driveFolderId] = delTs;
+        if (book.driveFileId) state.data.deletedBooks[book.driveFileId] = delTs;
+        if (book.id) state.data.deletedBooks[book.id] = delTs;
         state.data.books = state.data.books.filter(b => b.id !== book.id);
         booksTrash.unshift({ ...book, deletedAt: new Date().toLocaleString('vi-VN') });
         saveTrashData();
         saveData();
+        if (typeof window._schedulePushLibraryData === 'function') window._schedulePushLibraryData(800);
         if (typeof br.renderLibrary === 'function') br.renderLibrary();
         if (typeof updateTrashBadges === 'function') updateTrashBadges();
         const cfg = loadDriveConfig();
@@ -9090,6 +9158,7 @@
           collectionOrder: Array.isArray(state.data.collectionOrder) ? state.data.collectionOrder : [],
           bookOrder: (state.data.bookOrder && typeof state.data.bookOrder === 'object') ? state.data.bookOrder : {},
           orderUpdatedAt: _syncTsToMs(state.data.orderUpdatedAt || 0),
+          deletedBooks: (state.data.deletedBooks && typeof state.data.deletedBooks === 'object') ? state.data.deletedBooks : {},
           readerLayout,
           updatedAt: Date.now(),
           booksMeta
@@ -9184,6 +9253,29 @@
               }
             } catch (e) {}
           }
+
+          // Gộp danh sách sách đã xóa (deletedBooks tombstone) theo mốc thời gian mới nhất
+          if (!state.data.deletedBooks || typeof state.data.deletedBooks !== 'object') state.data.deletedBooks = {};
+          if (remote.deletedBooks && typeof remote.deletedBooks === 'object') {
+            Object.entries(remote.deletedBooks).forEach(([k, ts]) => {
+              const rTs = _syncTsToMs(ts);
+              const lTs = _syncTsToMs(state.data.deletedBooks[k] || 0);
+              if (rTs > lTs) {
+                state.data.deletedBooks[k] = rTs;
+                changed = true;
+              }
+            });
+          }
+          const _delMap = state.data.deletedBooks;
+          const _beforeDel = state.data.books.length;
+          state.data.books = state.data.books.filter(b => {
+            const keys = [b.driveFolderId, b.driveFileId, b.id].filter(Boolean);
+            const delTs = keys.reduce((mx, k) => Math.max(mx, _syncTsToMs(_delMap[k] || 0)), 0);
+            if (!delTs) return true;
+            const bTs = _syncTsToMs(b.updatedAt || b.addedAt || 0);
+            return bTs > delTs;
+          });
+          if (state.data.books.length !== _beforeDel) changed = true;
 
           state.data.books.forEach(b => {
             const key = b.driveFolderId || b.driveFileId || b.id;
@@ -9295,21 +9387,62 @@
             return /^cover\.(jpe?g|png|webp)$/i.test(name);
           };
 
+          // Đọc trước metadata library_data.json để so sánh mốc thời gian 2 chiều trước khi áp thư mục Drive
+          let _remoteLibMeta = null;
+          if (libraryFolderId) {
+            try {
+              const _metaFid = await findLibraryDataFileId(libraryFolderId, token);
+              if (_metaFid) {
+                const _mRes = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(_metaFid)}?alt=media`, {
+                  headers: { Authorization: `Bearer ${token}` }
+                });
+                if (_mRes.ok) _remoteLibMeta = await _mRes.json();
+              }
+            } catch (_) {}
+          }
+          if (!state.data.deletedBooks || typeof state.data.deletedBooks !== 'object') state.data.deletedBooks = {};
+          if (_remoteLibMeta && _remoteLibMeta.deletedBooks && typeof _remoteLibMeta.deletedBooks === 'object') {
+            Object.entries(_remoteLibMeta.deletedBooks).forEach(([k, ts]) => {
+              const rTs = _syncTsToMs(ts);
+              if (rTs > _syncTsToMs(state.data.deletedBooks[k] || 0)) state.data.deletedBooks[k] = rTs;
+            });
+          }
+          const _delMap = state.data.deletedBooks;
+
           const foundDriveFiles = [];
           const foundMultiBooks = [];
+          const _driveColFolders = new Map(); // lowercase name -> { id, name }
           if (libraryFolderId) {
             const folders = await driveApiList(`'${libraryFolderId}' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false`, token);
             const rootFiles = await driveApiList(`'${libraryFolderId}' in parents and mimeType!='application/vnd.google-apps.folder' and trashed=false`, token);
 
+            folders.forEach(fl => {
+              const key = String(fl.name || '').trim().toLowerCase();
+              if (key && key !== COVERS_FOLDER_NAME.toLowerCase()) _driveColFolders.set(key, { id: fl.id, name: fl.name });
+            });
+
+            // Tạo sẵn các thư mục collection mới có trên web (tạo collection mới sẽ đồng bộ lên Drive)
+            if (Array.isArray(state.data.collectionOrder)) {
+              for (const colName of state.data.collectionOrder) {
+                const cn = String(colName || '').trim();
+                const ck = cn.toLowerCase();
+                if (!cn || ck === 'thư mục gốc' || ck === COVERS_FOLDER_NAME.toLowerCase()) continue;
+                if (!_driveColFolders.has(ck)) {
+                  const newColId = await ensureDriveSubfolder(cn, libraryFolderId, token);
+                  if (newColId && newColId !== libraryFolderId) _driveColFolders.set(ck, { id: newColId, name: cn });
+                }
+              }
+            }
+
             rootFiles.filter(supportedMime).forEach(f => {
-              foundDriveFiles.push({ ...f, collectionName: 'Thư mục gốc' });
+              foundDriveFiles.push({ ...f, collectionName: 'Thư mục gốc', parentId: libraryFolderId });
             });
 
             for (const folder of folders) {
               if ((folder.name || '').trim().toLowerCase() === COVERS_FOLDER_NAME.toLowerCase()) continue;
               const subItems = await driveApiList(`'${folder.id}' in parents and trashed=false`, token);
               subItems.filter(f => f.mimeType !== 'application/vnd.google-apps.folder' && supportedMime(f)).forEach(f => {
-                foundDriveFiles.push({ ...f, collectionName: folder.name });
+                foundDriveFiles.push({ ...f, collectionName: folder.name, parentId: folder.id });
               });
               const bookSubfolders = subItems.filter(f => f.mimeType === 'application/vnd.google-apps.folder');
               for (const bookFolder of bookSubfolders) {
@@ -9322,6 +9455,8 @@
                   foundMultiBooks.push({
                     folderId: bookFolder.id,
                     title: bookFolder.name,
+                    modifiedTime: bookFolder.modifiedTime || '',
+                    parentId: folder.id,
                     collectionName: folder.name,
                     chapters: pdfChapters,
                     explicitCoverDriveId: explicitCover ? explicitCover.id : null
@@ -9330,6 +9465,37 @@
               }
             }
           }
+
+          // Đồng bộ xóa 2 chiều: file/folder trên Drive đã nằm trong deletedBooks (mới hơn modifiedTime) thì đưa vào thùng rác Drive
+          const _trashPendingOnDrive = async (itemId, modStr) => {
+            const dTs = _syncTsToMs(_delMap[itemId] || 0);
+            if (!dTs) return false;
+            const mTs = modStr ? Date.parse(modStr) || 0 : 0;
+            if (dTs >= mTs) {
+              try {
+                await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(itemId)}`, {
+                  method: 'PATCH',
+                  headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ trashed: true })
+                });
+                await trashDriveCoverForFile(itemId, token, cfg);
+              } catch (_) {}
+              return true;
+            }
+            return false;
+          };
+          const filteredDriveFiles = [];
+          for (const df of foundDriveFiles) {
+            if (await _trashPendingOnDrive(df.id, df.modifiedTime)) continue;
+            filteredDriveFiles.push(df);
+          }
+          const filteredMultiBooks = [];
+          for (const mb of foundMultiBooks) {
+            if (await _trashPendingOnDrive(mb.folderId, mb.modifiedTime)) continue;
+            filteredMultiBooks.push(mb);
+          }
+          foundDriveFiles.length = 0; foundDriveFiles.push(...filteredDriveFiles);
+          foundMultiBooks.length = 0; foundMultiBooks.push(...filteredMultiBooks);
 
           const activeDriveIds = new Set(foundDriveFiles.map(f => f.id));
           const activeFolderIds = new Set(foundMultiBooks.map(m => m.folderId));
@@ -9348,13 +9514,41 @@
             trashDriveCoverForFile(rb.driveFolderId || rb.driveFileId, token, cfg);
           }
 
+          const _ensureTargetColFolderId = async (colName) => {
+            const cn = String(colName || '').trim();
+            if (!cn || cn.toLowerCase() === 'thư mục gốc') return libraryFolderId;
+            const ck = cn.toLowerCase();
+            if (_driveColFolders.has(ck)) return _driveColFolders.get(ck).id;
+            const createdId = await ensureDriveSubfolder(cn, libraryFolderId, token);
+            if (createdId) _driveColFolders.set(ck, { id: createdId, name: cn });
+            return createdId || libraryFolderId;
+          };
+
           let added = 0;
           for (const df of foundDriveFiles) {
             const existing = state.data.books.find(b => b.driveFileId === df.id);
             const ext = (df.name.split('.').pop() || 'pdf').toLowerCase();
             const cleanTitle = df.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
             if (existing) {
-              existing.collection = df.collectionName;
+              const localCol = String(existing.collection || '').trim();
+              const driveCol = String(df.collectionName || '').trim();
+              if (localCol !== driveCol) {
+                const localTs = _syncTsToMs(existing.updatedAt || existing.addedAt || 0);
+                const rMeta = _remoteLibMeta && _remoteLibMeta.booksMeta ? _remoteLibMeta.booksMeta[df.id] : null;
+                const remoteMetaTs = _syncTsToMs((rMeta && rMeta.updatedAt) || 0);
+                const driveTs = df.modifiedTime ? (Date.parse(df.modifiedTime) || 0) : 0;
+                if (localTs > Math.max(remoteMetaTs, driveTs) && localCol) {
+                  // Local mới hơn -> di chuyển file trên Drive vào collection mới
+                  const targetPid = await _ensureTargetColFolderId(localCol);
+                  const oldPid = (Array.isArray(df.parents) && df.parents[0]) || df.parentId || libraryFolderId;
+                  if (targetPid && oldPid && targetPid !== oldPid) {
+                    await moveDriveItemToFolder(df.id, targetPid, oldPid, token);
+                  }
+                } else {
+                  // Drive / remote mới hơn -> cập nhật collection local
+                  existing.collection = (remoteMetaTs > driveTs && rMeta && rMeta.collection) ? rMeta.collection : driveCol;
+                }
+              }
             } else {
               state.data.books.unshift({
                 id: 'drv_' + df.id,
@@ -9401,8 +9595,27 @@
               };
             });
             if (existing) {
-              existing.title = mb.title;
-              existing.collection = mb.collectionName;
+              const localTs = _syncTsToMs(existing.updatedAt || existing.addedAt || 0);
+              const rMeta = _remoteLibMeta && _remoteLibMeta.booksMeta ? _remoteLibMeta.booksMeta[mb.folderId] : null;
+              const remoteMetaTs = _syncTsToMs((rMeta && rMeta.updatedAt) || 0);
+              const driveTs = mb.modifiedTime ? (Date.parse(mb.modifiedTime) || 0) : 0;
+              if (localTs <= Math.max(remoteMetaTs, driveTs)) {
+                existing.title = (remoteMetaTs > driveTs && rMeta && rMeta.title) ? rMeta.title : mb.title;
+              }
+              const localCol = String(existing.collection || '').trim();
+              const driveCol = String(mb.collectionName || '').trim();
+              if (localCol !== driveCol) {
+                if (localTs > Math.max(remoteMetaTs, driveTs) && localCol) {
+                  // Local mới hơn -> di chuyển thư mục sách trên Drive vào collection mới
+                  const targetPid = await _ensureTargetColFolderId(localCol);
+                  const oldPid = mb.parentId || libraryFolderId;
+                  if (targetPid && oldPid && targetPid !== oldPid) {
+                    await moveDriveItemToFolder(mb.folderId, targetPid, oldPid, token);
+                  }
+                } else {
+                  existing.collection = (remoteMetaTs > driveTs && rMeta && rMeta.collection) ? rMeta.collection : driveCol;
+                }
+              }
               existing.isMultiPart = true;
               existing.fileType = 'pdf';
               existing.chapters = mergedChapters;
@@ -9435,7 +9648,7 @@
                 coverImg: '',
                 fileType: 'pdf',
                 fileName: mb.title,
-                notes: `Sách nhiều chương (${mergedChapters.length} tệp PDF) trong "${mb.collectionName}" trên Google Drive.`,
+                notes: `Sách nhiều chương (${countActualChaptersGlobal(mergedChapters)} chương / ${mergedChapters.length} tệp PDF) trong "${mb.collectionName}" trên Google Drive.`,
                 quotes: [],
                 addedAt: Math.floor(Date.now() / 1000)
               });
@@ -25802,13 +26015,21 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
     (function wireMinimalBookForm() {
       function getExistingCollections() {
         try {
-          const raw = localStorage.getItem('personal_book_library_v1');
-          const parsed = raw ? JSON.parse(raw) : { books: [] };
+          const br = typeof window._getReaderBridge === 'function' ? window._getReaderBridge() : null;
+          let books = [];
+          let ord = [];
+          if (br && br.state && br.state.data) {
+            books = Array.isArray(br.state.data.books) ? br.state.data.books : [];
+            ord = Array.isArray(br.state.data.collectionOrder) ? br.state.data.collectionOrder : [];
+          } else {
+            const raw = localStorage.getItem('personal_book_library_v1');
+            const parsed = raw ? JSON.parse(raw) : { books: [], collectionOrder: [] };
+            books = Array.isArray(parsed.books) ? parsed.books : [];
+            ord = Array.isArray(parsed.collectionOrder) ? parsed.collectionOrder : [];
+          }
           const set = new Set();
-          (parsed.books || []).forEach(b => {
-            const c = String(b.collection || '').trim();
-            if (c) set.add(c);
-          });
+          ord.forEach(c => { const s = String(c || '').trim(); if (s) set.add(s); });
+          books.forEach(b => { const c = String((b && b.collection) || '').trim(); if (c) set.add(c); });
           return Array.from(set).sort((a, b) => a.localeCompare(b, 'vi'));
         } catch (e) { return []; }
       }
@@ -25907,15 +26128,20 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
           const oldName = sel ? sel.value : '';
           const newName = (document.getElementById('formRenameCollectionInput')?.value || '').trim();
           if (!oldName || oldName === '__NEW__' || !newName || oldName === newName) return;
-          try {
-            const raw = localStorage.getItem('personal_book_library_v1');
-            const parsed = raw ? JSON.parse(raw) : { goal: 12, books: [] };
-            (parsed.books || []).forEach(b => {
-              if (String(b.collection || '').trim() === oldName) b.collection = newName;
-            });
-            localStorage.setItem('personal_book_library_v1', JSON.stringify(parsed));
+          if (typeof window._renameCollection === 'function') {
+            window._renameCollection(oldName, newName);
             populateCollectionSelect(newName);
-          } catch (err) {}
+          } else {
+            try {
+              const raw = localStorage.getItem('personal_book_library_v1');
+              const parsed = raw ? JSON.parse(raw) : { goal: 12, books: [] };
+              (parsed.books || []).forEach(b => {
+                if (String(b.collection || '').trim() === oldName) { b.collection = newName; b.updatedAt = Date.now(); }
+              });
+              localStorage.setItem('personal_book_library_v1', JSON.stringify(parsed));
+              populateCollectionSelect(newName);
+            } catch (err) {}
+          }
         }
       });
       document.getElementById('formCollectionSelect')?.addEventListener('change', updateCollectionSubInputs);
@@ -25963,8 +26189,11 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
             let curCol = '';
             if (id) {
               try {
-                const parsed = JSON.parse(localStorage.getItem('personal_book_library_v1') || '{}');
-                const found = (parsed.books || []).find(b => b.id === id);
+                const br = typeof window._getReaderBridge === 'function' ? window._getReaderBridge() : null;
+                const books = (br && br.state && br.state.data && Array.isArray(br.state.data.books))
+                  ? br.state.data.books
+                  : (JSON.parse(localStorage.getItem('personal_book_library_v1') || '{}').books || []);
+                const found = books.find(b => b.id === id);
                 if (found) curCol = String(found.collection || '').trim();
               } catch (e) {}
             }
@@ -26947,6 +27176,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         br.state.data.collectionOrder = order;
         br.state.data.orderUpdatedAt = Date.now();
         if (typeof br.saveData === 'function') br.saveData();
+        if (typeof window._schedulePushLibraryData === 'function') window._schedulePushLibraryData(800);
         if (typeof showToast === 'function') showToast('Đã lưu thứ tự kệ');
       }
 
@@ -26961,13 +27191,15 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         br.state.data.bookOrder[colName] = order;
         br.state.data.orderUpdatedAt = Date.now();
         if (typeof br.saveData === 'function') br.saveData();
+        if (typeof window._schedulePushLibraryData === 'function') window._schedulePushLibraryData(800);
         if (typeof br.renderLibrary === 'function') br.renderLibrary();
         if (typeof showToast === 'function') showToast('Đã lưu thứ tự sách');
       }
 
       // Rock-solid vertical drag-and-drop (instant on grip handle, long-press elsewhere; works on touch & mouse)
       function attachVerticalDnd(container, itemSelector, gripSelector, handleCheck, onDropDone) {
-        if (!container || container.dataset.dndBound === '1') return;
+        if (!container || container._dndBound) return;
+        container._dndBound = true;
         container.dataset.dndBound = '1';
         let lpTimer = null;
         let draggingEl = null;
@@ -27081,6 +27313,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         }, { passive: false });
         container.addEventListener('touchend', () => endDrag(true));
         container.addEventListener('touchcancel', () => endDrag(false));
+        container.addEventListener('contextmenu', (e) => { if (draggingEl || lpTimer) e.preventDefault(); });
       }
 
       // Bind on #booksContainer for Collections
@@ -27090,7 +27323,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
           booksCont,
           '.lib-col-card',
           '.lib-col-grip',
-          (target) => !target.closest('[data-open-book], [data-shelf-prev], [data-shelf-next], [data-open-collection]'),
+          (target) => !target.closest('[data-open-book], [data-shelf-step], [data-shelf-prev], [data-shelf-next]'),
           saveCollectionOrderFromDom
         );
       }
@@ -27274,20 +27507,22 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         }
 
         const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-        listEl.innerHTML = books.map(b => `
+        listEl.innerHTML = books.map(b => {
+          const covSrc = (b && b.coverImg) || (typeof getBookCover === 'function' ? getBookCover(b) : '') || (br && typeof br.getBookCover === 'function' ? br.getBookCover(b) : '') || b.coverUrl || '';
+          return `
           <div class="col-book-row flex items-center gap-3 p-2 rounded-2xl border border-black/10 bg-black/[0.02] hover:bg-black/[0.05] cursor-pointer select-none" data-book-id="${esc(b.id)}">
             <span class="dev-only col-book-grip text-[#8A8D84] cursor-grab active:cursor-grabbing shrink-0 inline-flex items-center p-1 -ml-1 rounded-lg hover:bg-black/5" style="touch-action: none;" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="w-4 h-4"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg>
             </span>
             <div class="w-9 h-[52px] rounded-md shrink-0 overflow-hidden shadow-sm flex items-center justify-center text-[9px] font-bold px-1 text-center leading-tight" style="background-color:${esc(b.color || '#8C3B2B')}; color:#fff;">
-              ${b.coverUrl ? `<img src="${esc(b.coverUrl)}" alt="" class="w-full h-full object-cover">` : esc((b.title || '').slice(0, 14))}
+              ${covSrc ? `<img src="${esc(covSrc)}" alt="" class="w-full h-full object-cover">` : esc((b.title || '').slice(0, 14))}
             </div>
             <div class="min-w-0 flex-1">
               <div class="text-sm font-semibold text-[#2C3128] truncate">${esc(b.title)}</div>
               <div class="text-xs text-[#8A8D84] truncate">${esc(b.author || '')}</div>
             </div>
-          </div>
-        `).join('');
+          </div>`;
+        }).join('');
 
         attachVerticalDnd(
           listEl,
