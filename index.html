@@ -449,11 +449,12 @@
     #readerModal.reader-dark .th-cm-hl-c2 { background-color: color-mix(in srgb, color-mix(in srgb, var(--app-c2, #8FD01A) 78%, #FFFFFF) 40%, transparent) !important; color: #FFFFFF !important; }
     #readerModal.reader-dark .th-cm-hl-c3 { background-color: color-mix(in srgb, color-mix(in srgb, var(--app-c3, #614B3F) 68%, #FFFFFF) 48%, transparent) !important; color: #FFFFFF !important; }
     #pdfCanvas, .pdf-page-canvas { transition: filter 0.2s ease; display: block; max-width: none !important; }
-    .pdf-text-layer { line-height: 1; text-size-adjust: none; -webkit-text-size-adjust: none; forced-color-adjust: none; transform-origin: 0 0; user-select: text !important; -webkit-user-select: text !important; cursor: text; }
-    .pdf-text-layer span { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
-    .pdf-text-layer span::selection, .pdf-text-layer::selection { background: color-mix(in srgb, var(--app-c1, #2872A6) 32%, transparent) !important; color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; }
-    .pdf-text-layer span::-moz-selection, .pdf-text-layer::-moz-selection { background: color-mix(in srgb, var(--app-c1, #2872A6) 32%, transparent) !important; color: transparent !important; text-shadow: none !important; }
-    #readerModal.reader-dark .pdf-text-layer span, #readerModal.reader-dark .pdf-text-layer span::selection, #readerModal.reader-dark .pdf-text-layer::selection { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; }
+    .pdf-text-layer { line-height: 1; text-size-adjust: none; -webkit-text-size-adjust: none; forced-color-adjust: none; transform-origin: 0 0; user-select: text !important; -webkit-user-select: text !important; cursor: text; opacity: 0.35; mix-blend-mode: multiply; }
+    .pdf-text-layer span { color: rgba(0,0,0,0) !important; -webkit-text-fill-color: rgba(0,0,0,0) !important; text-shadow: none !important; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
+    .pdf-text-layer span::selection, .pdf-text-layer::selection { background: rgba(40, 114, 166, 0.85) !important; color: rgba(0,0,0,0) !important; -webkit-text-fill-color: rgba(0,0,0,0) !important; text-shadow: none !important; }
+    .pdf-text-layer span::-moz-selection, .pdf-text-layer::-moz-selection { background: rgba(40, 114, 166, 0.85) !important; color: rgba(0,0,0,0) !important; text-shadow: none !important; }
+    #readerModal.reader-dark .pdf-text-layer { opacity: 0.35; mix-blend-mode: screen; }
+    #readerModal.reader-dark .pdf-text-layer span, #readerModal.reader-dark .pdf-text-layer span::selection, #readerModal.reader-dark .pdf-text-layer::selection { background: rgba(94, 176, 239, 0.85) !important; color: rgba(0,0,0,0) !important; -webkit-text-fill-color: rgba(0,0,0,0) !important; text-shadow: none !important; }
     .pdf-link-layer a { pointer-events: auto; }
     .pdf-hl-layer { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
     .pdf-text-layer { z-index: 3; }
