@@ -449,12 +449,13 @@
     #readerModal.reader-dark .th-cm-hl-c2 { background-color: color-mix(in srgb, color-mix(in srgb, var(--app-c2, #8FD01A) 78%, #FFFFFF) 40%, transparent) !important; color: #FFFFFF !important; }
     #readerModal.reader-dark .th-cm-hl-c3 { background-color: color-mix(in srgb, color-mix(in srgb, var(--app-c3, #614B3F) 68%, #FFFFFF) 48%, transparent) !important; color: #FFFFFF !important; }
     #pdfCanvas, .pdf-page-canvas { transition: filter 0.2s ease; display: block; max-width: none !important; }
-    .pdf-text-layer { line-height: 1; text-size-adjust: none; -webkit-text-size-adjust: none; forced-color-adjust: none; transform-origin: 0 0; user-select: text !important; -webkit-user-select: text !important; cursor: text; opacity: 0.35; mix-blend-mode: multiply; }
-    .pdf-text-layer span { color: rgba(0,0,0,0) !important; -webkit-text-fill-color: rgba(0,0,0,0) !important; text-shadow: none !important; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
-    .pdf-text-layer span::selection, .pdf-text-layer::selection { background: rgba(40, 114, 166, 0.85) !important; color: rgba(0,0,0,0) !important; -webkit-text-fill-color: rgba(0,0,0,0) !important; text-shadow: none !important; }
-    .pdf-text-layer span::-moz-selection, .pdf-text-layer::-moz-selection { background: rgba(40, 114, 166, 0.85) !important; color: rgba(0,0,0,0) !important; text-shadow: none !important; }
-    #readerModal.reader-dark .pdf-text-layer { opacity: 0.35; mix-blend-mode: screen; }
-    #readerModal.reader-dark .pdf-text-layer span, #readerModal.reader-dark .pdf-text-layer span::selection, #readerModal.reader-dark .pdf-text-layer::selection { background: rgba(94, 176, 239, 0.85) !important; color: rgba(0,0,0,0) !important; -webkit-text-fill-color: rgba(0,0,0,0) !important; text-shadow: none !important; }
+    .pdf-text-layer { line-height: 1; text-size-adjust: none; -webkit-text-size-adjust: none; forced-color-adjust: none; transform-origin: 0 0; user-select: text !important; -webkit-user-select: text !important; cursor: text; opacity: 0.001 !important; }
+    .pdf-text-layer span { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
+    .pdf-text-layer span::selection, .pdf-text-layer::selection { background: transparent !important; color: transparent !important; -webkit-text-fill-color: transparent !important; }
+    .pdf-text-layer span::-moz-selection, .pdf-text-layer::-moz-selection { background: transparent !important; color: transparent !important; }
+    .pdf-sel-layer { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+    .pdf-sel-rect { position: absolute; border-radius: 2px; background: rgba(40, 114, 166, 0.28); pointer-events: none; }
+    #readerModal.reader-dark .pdf-sel-rect { background: rgba(94, 176, 239, 0.32); }
     .pdf-link-layer a { pointer-events: auto; }
     .pdf-hl-layer { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
     .pdf-text-layer { z-index: 3; }
@@ -26728,8 +26729,55 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         if (e.target.closest && e.target.closest('#readerSelBar')) return;
         setTimeout(showSelectionBar, 140);
       });
+      function syncPdfSelectionOverlay() {
+        const pdfWrap = document.getElementById('pdfCanvasContainer');
+        if (!pdfWrap) return;
+        pdfWrap.querySelectorAll('.pdf-sel-layer').forEach(el => { el.innerHTML = ''; });
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+        const range = sel.getRangeAt(0);
+        const anc = range.commonAncestorContainer;
+        const aEl = anc && anc.nodeType === 1 ? anc : anc?.parentElement;
+        if (!aEl || !pdfWrap.contains(aEl)) return;
+        const rects = Array.from(range.getClientRects()).filter(r => r.width > 1 && r.height > 1);
+        if (!rects.length) return;
+        const slots = Array.from(pdfWrap.querySelectorAll('.pdf-page-wrap[data-pdf-page]'));
+        for (const slot of slots) {
+          const sRect = slot.getBoundingClientRect();
+          if (sRect.width <= 0 || sRect.height <= 0) continue;
+          const inside = rects.filter(r => r.right > sRect.left && r.left < sRect.right && r.bottom > sRect.top && r.top < sRect.bottom);
+          if (!inside.length) continue;
+          let layer = slot.querySelector('.pdf-sel-layer');
+          if (!layer) {
+            layer = document.createElement('div');
+            layer.className = 'pdf-sel-layer';
+            const tl = slot.querySelector('.pdf-text-layer');
+            if (tl) slot.insertBefore(layer, tl);
+            else slot.appendChild(layer);
+          }
+          const frag = document.createDocumentFragment();
+          for (const r of inside) {
+            const x = Math.max(0, (r.left - sRect.left) / sRect.width);
+            const y = Math.max(0, (r.top - sRect.top) / sRect.height);
+            const w = Math.min(1 - x, r.width / sRect.width);
+            const h = Math.min(1 - y, r.height / sRect.height);
+            if (w <= 0.001 || h <= 0.001) continue;
+            const d = document.createElement('div');
+            d.className = 'pdf-sel-rect';
+            d.style.left = (x * 100).toFixed(3) + '%';
+            d.style.top = (y * 100).toFixed(3) + '%';
+            d.style.width = (w * 100).toFixed(3) + '%';
+            d.style.height = (h * 100).toFixed(3) + '%';
+            frag.appendChild(d);
+          }
+          layer.appendChild(frag);
+        }
+      }
+      window._syncPdfSelectionOverlay = syncPdfSelectionOverlay;
+
       document.addEventListener('selectionchange', () => {
         if (Date.now() < (window._readerJustPinchedUntil || 0)) return;
+        syncPdfSelectionOverlay();
         clearTimeout(window._rcmSelTimer);
         window._rcmSelTimer = setTimeout(() => {
           if (Date.now() < (window._readerJustPinchedUntil || 0)) return;
