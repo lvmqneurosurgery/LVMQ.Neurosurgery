@@ -5754,8 +5754,8 @@
               <div class="flex items-center justify-between gap-2">
                 <h4 class="text-base sm:text-lg font-bold text-ink tracking-tight">${(() => { const _chs = Array.isArray(book.chapters) ? book.chapters : []; const _cnt = _chs.filter(ch => { const raw = String((ch && (ch.title || ch.fileName)) || '').trim(); if (!raw) return false; const norm = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/\.pdf$/i, '').replace(/^[\d\s._\-–—]+/, '').trim().toLowerCase(); return !/^(bia|bia sach|trang bia|cover|front\s*cover|muc luc|table of contents|contents|toc)(\b|\s|$)/.test(norm); }).length; return _cnt; })()} chương</h4>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" id="detailParseTocBtn" class="h-7 px-2.5 rounded-full border border-sand hover:bg-sand/40 text-[11px] font-semibold text-ink inline-flex items-center gap-1 shrink-0" title="Đọc số trang từ file Mục lục PDF">
-                    <span>${(book.tocPageMap && Array.isArray(book.tocPageMap.chapterRanges) && book.tocPageMap.chapterRanges.length) ? '✓ Mục lục' : 'Đọc mục lục'}</span>
+                  <button type="button" id="detailParseTocBtn" class="h-7 px-2.5 rounded-full border border-sand hover:bg-sand/40 text-[11px] font-semibold text-ink inline-flex items-center gap-1 shrink-0" title="Tải mục lục từ file mucluc.json trên Drive">
+                    <span>${(book.tocPageMap && Array.isArray(book.tocPageMap.entries) && book.tocPageMap.entries.length) ? '✓ mucluc.json' : 'Tải mucluc.json'}</span>
                   </button>
                   <div class="inline-flex items-center gap-0.5 p-0.5 rounded-full" style="background-color: var(--app-soft, #F3F2EE);">
                   <button type="button" id="detailChModeGridBtn" title="Bìa chương" aria-label="Bìa chương" class="w-7 h-7 rounded-full inline-flex items-center justify-center transition-colors shrink-0" style="${chMode === 'grid' ? 'background-color: var(--app-surface, #FFFFFF); color: var(--app-text, #2C3128); box-shadow: 0 1px 3px rgba(0,0,0,0.12);' : 'color: var(--app-muted, #8A8D84);'}">
@@ -5767,15 +5767,48 @@
                   </div>
                 </div>
               </div>
-              ${chMode === 'list' ? `
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              ${chMode === 'list' ? (() => {
+                const _toc = (book.tocPageMap && Array.isArray(book.tocPageMap.entries)) ? book.tocPageMap.entries : [];
+                const _ranges = (book.tocPageMap && Array.isArray(book.tocPageMap.chapterRanges)) ? book.tocPageMap.chapterRanges : [];
+                if (_toc.length > 0) {
+                  const _matched = new Set(_ranges.map(r => Number(r.chapterIdx)));
+                  const _isNonContent = (ch) => {
+                    const raw = String((ch && (ch.title || ch.fileName)) || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/\.pdf$/i, '').replace(/^[\d\s._\-–—]+/, '').trim().toLowerCase();
+                    return /^(bia|bia sach|trang bia|cover|front\s*cover|muc luc|table of contents|contents|toc)(\b|\s|$)/.test(raw);
+                  };
+                  const _tocHtml = _toc.map(e => {
+                    const lvl = Math.min(3, Math.max(1, Math.round(Number(e.level) || 1)));
+                    const pageNum = Number(e.page) || 0;
+                    if (e.isHeader && !pageNum) {
+                      return `<div class="px-2 pt-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-muted">${escapeHtml(e.title)}</div>`;
+                    }
+                    const chIdx = (Number.isFinite(Number(e.chapterIdx)) && e.chapterIdx !== null && e.chapterIdx !== undefined)
+                      ? Number(e.chapterIdx)
+                      : (_ranges.find(r => r.startPage === pageNum)?.chapterIdx ?? '');
+                    const indentCls = lvl === 1 ? 'pl-3 pr-2.5 py-2 bg-paper border border-sand' : (lvl === 2 ? 'pl-7 pr-2.5 py-1.5 hover:bg-sand/30' : 'pl-11 pr-2.5 py-1.5 hover:bg-sand/30');
+                    const txtCls = lvl === 1 ? 'font-semibold text-xs text-ink' : (lvl === 2 ? 'font-medium text-xs text-ink/85' : 'font-normal text-[11.5px] text-ink/75');
+                    const dot = lvl === 2 ? '<span class="w-1.5 h-1.5 rounded-full bg-current opacity-25 shrink-0 mt-1.5"></span>' : (lvl >= 3 ? '<span class="w-1 h-1 rounded-full bg-current opacity-20 shrink-0 mt-1.5"></span>' : '');
+                    return `<button type="button" data-detail-toc-page="${pageNum}" data-detail-toc-ch="${chIdx}" data-detail-toc-title="${escapeHtml(e.title)}" class="w-full text-left rounded-xl ${indentCls} hover:bg-sand/40 flex items-start justify-between gap-2 transition-colors">
+                      <span class="flex items-start gap-1.5 min-w-0 flex-1">${dot}<span class="${txtCls} leading-snug line-clamp-2 flex-1">${escapeHtml(e.title)}</span></span>
+                      ${pageNum ? `<span class="px-1.5 py-0.5 rounded-md bg-sand/60 text-[10px] font-bold text-ink/75 tabular-nums shrink-0">${pageNum}</span>` : ''}
+                    </button>`;
+                  }).join('');
+                  const _extra = book.chapters.map((ch, idx) => ({ ch, idx })).filter(({ ch, idx }) => !_matched.has(idx) && !_isNonContent(ch));
+                  const _extraHtml = _extra.length ? `
+                    <div class="px-2 pt-3 pb-1 mt-1 border-t border-sand text-[10px] font-bold uppercase tracking-wider text-muted">Chương khác (${_extra.length})</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                      ${_extra.map(({ ch, idx }) => `<button type="button" data-open-ch-idx="${idx}" class="text-left px-3 py-2 rounded-xl bg-paper border border-sand hover:bg-sand/40 text-xs font-medium text-ink truncate">${escapeHtml(ch.title || ('Chương ' + (idx + 1)))}</button>`).join('')}
+                    </div>` : '';
+                  return `<div class="space-y-1 max-h-[55vh] overflow-y-auto pr-0.5">${_tocHtml}${_extraHtml}</div>`;
+                }
+                return `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                   ${book.chapters.map((ch, idx) => `
                     <button type="button" data-open-ch-idx="${idx}" class="text-left px-3 py-2 rounded-xl bg-paper border border-sand hover:bg-sand/40 text-xs font-medium text-ink truncate">
                       ${escapeHtml(ch.title || ('Chương ' + (idx + 1)))}
                     </button>
                   `).join('')}
-                </div>
-              ` : `
+                </div>`;
+              })() : `
                 <div class="grid grid-cols-3 sm:grid-cols-4 gap-3">
                   ${book.chapters.map((ch, idx) => {
                     const chCard = { ...book, title: ch.title || ('Chương ' + (idx + 1)), coverImg: ch.coverImg || book.coverImg || '' };
@@ -5783,6 +5816,7 @@
                       <button type="button" data-open-ch-idx="${idx}" class="text-left">
                         ${renderCover(chCard, 'aspect-[2/3]', true)}
                         <div class="mt-1 text-[11px] font-medium text-ink truncate">${escapeHtml(ch.title || ('Chương ' + (idx + 1)))}</div>
+                        ${ch.startPage ? `<div class="text-[10px] text-muted tabular-nums">tr.${ch.startPage}${ch.endPage ? '–' + ch.endPage : ''}</div>` : ''}
                       </button>
                     `;
                   }).join('')}
@@ -5834,7 +5868,7 @@
             if (btn) btn.textContent = 'Đang đọc...';
             const ok = await window._parseBookTocFromPdf(book.id);
             if (ok) openDetailModal(book.id);
-            else if (btn) btn.textContent = 'Đọc mục lục';
+            else if (btn) btn.textContent = 'Tải mucluc.json';
           }
         });
         document.getElementById('detailEditBtn')?.addEventListener('click', () => {
@@ -5850,6 +5884,32 @@
         document.getElementById('detailChModeGridBtn')?.addEventListener('click', () => {
           window._detailChapterViewMode = 'grid';
           openDetailModal(book.id);
+        });
+        content.querySelectorAll('[data-detail-toc-page]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const printedP = Number(btn.dataset.detailTocPage) || 1;
+            const explicitCh = btn.dataset.detailTocCh !== '' ? Number(btn.dataset.detailTocCh) : NaN;
+            const resolved = (typeof window._resolvePrintedPageTarget === 'function')
+              ? window._resolvePrintedPageTarget(book, printedP)
+              : null;
+            const targetCh = Number.isFinite(explicitCh) && explicitCh >= 0
+              ? explicitCh
+              : (resolved && resolved.chapterIdx !== undefined ? resolved.chapterIdx : (hasChapters ? (book.lastChapterIdx || 0) : undefined));
+            const targetPdfP = (resolved && resolved.chapterIdx === targetCh)
+              ? Math.max(1, resolved.pdfPage)
+              : (Number.isFinite(explicitCh) && explicitCh >= 0 ? 1 : printedP);
+            book.currentPage = targetPdfP;
+            if (hasChapters && targetCh !== undefined) book.lastChapterIdx = targetCh;
+            book.updatedAt = Date.now();
+            saveData();
+            window._returnToBookDetailId = book.id;
+            modal.classList.add('hidden');
+            await openReaderModal(book.id, targetCh);
+            setTimeout(() => {
+              if (typeof window._readerJumpTo === 'function') window._readerJumpTo(targetPdfP);
+              else if (typeof readerGoToPage === 'function') readerGoToPage(targetPdfP);
+            }, 300);
+          });
         });
         content.querySelectorAll('[data-open-ch-idx]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -9517,6 +9577,7 @@
                   .sort((a, b) => naturalSortNames(a.name, b.name));
                 if (pdfChapters.length > 0) {
                   const explicitCover = chapterItems.find(f => f.mimeType !== 'application/vnd.google-apps.folder' && isCoverImageFile(f));
+                  const explicitTocJson = chapterItems.find(f => f.mimeType !== 'application/vnd.google-apps.folder' && /^(mucluc|muc_luc|muc-luc|toc)\.json$/i.test(String(f.name || '').trim()));
                   foundMultiBooks.push({
                     folderId: bookFolder.id,
                     title: bookFolder.name,
@@ -9524,7 +9585,9 @@
                     parentId: folder.id,
                     collectionName: folder.name,
                     chapters: pdfChapters,
-                    explicitCoverDriveId: explicitCover ? explicitCover.id : null
+                    explicitCoverDriveId: explicitCover ? explicitCover.id : null,
+                    tocJsonDriveId: explicitTocJson ? explicitTocJson.id : null,
+                    tocJsonModifiedTime: explicitTocJson ? (explicitTocJson.modifiedTime || '') : ''
                   });
                 }
               }
@@ -9685,6 +9748,8 @@
               existing.fileType = 'pdf';
               existing.chapters = mergedChapters;
               existing.explicitCoverDriveId = mb.explicitCoverDriveId;
+              existing.tocJsonDriveId = mb.tocJsonDriveId || null;
+              existing.tocJsonModifiedTime = mb.tocJsonModifiedTime || '';
               existing.lastChapterIdx = Math.max(0, Math.min(mergedChapters.length - 1, Number(existing.lastChapterIdx) || 0));
               const activeCh = mergedChapters[existing.lastChapterIdx];
               if (activeCh) {
@@ -9706,6 +9771,8 @@
                 lastChapterIdx: 0,
                 chapters: mergedChapters,
                 explicitCoverDriveId: mb.explicitCoverDriveId,
+                tocJsonDriveId: mb.tocJsonDriveId || null,
+                tocJsonModifiedTime: mb.tocJsonModifiedTime || '',
                 status: 'want',
                 rating: 0,
                 favorite: false,
@@ -26665,7 +26732,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         };
 
         const actionBarHtml = (tocEntries.length === 0 && chapters.length > 0)
-          ? `<button type="button" id="readerDrawerParseTocBtn" class="w-full mb-2 px-3 py-2 rounded-xl border border-dashed border-black/15 hover:bg-[#F3F2EE] text-[11px] font-semibold text-[#2C3128] text-center transition-colors">Đọc mục lục từ file Mục lục PDF</button>`
+          ? `<button type="button" id="readerDrawerParseTocBtn" class="w-full mb-2 px-3 py-2 rounded-xl border border-dashed border-black/15 hover:bg-[#F3F2EE] text-[11px] font-semibold text-[#2C3128] text-center transition-colors">Tải mucluc.json từ Drive</button>`
           : (tocEntries.length > 0 && chapters.length > 0
               ? `<div class="flex items-center justify-between px-1 mb-1.5">
                   <span class="text-[10px] font-semibold uppercase tracking-wider text-[#8A8D84]">Mục lục (${tocEntries.length})</span>
@@ -26683,7 +26750,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
               return `<div class="px-2 pt-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#8A8D84]">${esc(e.title)}</div>`;
             }
             const pageNum = Number(e.page) || 1;
-            const rngMatch = chRanges.find(r => r.startPage === pageNum);
+            const rngMatch = (Number.isFinite(Number(e.chapterIdx)) && e.chapterIdx !== null && e.chapterIdx !== undefined) ? { chapterIdx: Number(e.chapterIdx) } : chRanges.find(r => r.startPage === pageNum);
             const isCurCh = rngMatch && Number(rngMatch.chapterIdx) === curChIdx;
             const indentCls = lvl === 1 ? 'pl-2.5 pr-2 py-2' : (lvl === 2 ? 'pl-6 pr-2 py-1.5' : 'pl-10 pr-2 py-1.5');
             const textCls = lvl === 1
@@ -26735,7 +26802,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
           if (typeof window._parseBookTocFromPdf === 'function') {
             const ok = await window._parseBookTocFromPdf(book.id);
             if (ok) renderContentsDrawer();
-            else if (btn) btn.textContent = tocEntries.length > 0 ? 'Đọc lại' : 'Đọc mục lục từ file Mục lục PDF';
+            else if (btn) btn.textContent = tocEntries.length > 0 ? 'Đọc lại' : 'Tải mucluc.json từ Drive';
           }
         });
 
@@ -28107,238 +28174,96 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
       window._resolvePrintedPageTarget = resolvePrintedPageTarget;
 
       // Parse Mục lục.pdf (or TOC chapter) into book.tocPageMap = { entries, chapterRanges, updatedAt }
-      window._parseBookTocFromPdf = async function(bookId) {
+      // Load clean mucluc.json directly from the book's Google Drive folder (replaces fragile PDF auto-parser)
+      window._loadBookTocJson = async function(bookId, silent) {
         const br = getBridge();
-        if (!br || !br.state || !br.state.data || typeof pdfjsLib === 'undefined') return false;
+        if (!br || !br.state || !br.state.data) return false;
         const book = (br.state.data.books || []).find(b => b.id === bookId);
         if (!book || !Array.isArray(book.chapters) || book.chapters.length === 0) return false;
-        const tocIdx = book.chapters.findIndex(ch => {
-          const raw = normText(String((ch && (ch.title || ch.fileName)) || '').replace(/\.pdf$/i, '').replace(/^[\d\s._\-–—]+/, '').trim());
-          return /^(muc luc|table of contents|contents|toc)(\b|\s|$)/.test(raw);
-        });
-        if (tocIdx === -1) {
-          if (typeof showToast === 'function') showToast('Không tìm thấy file Mục lục trong thư mục sách');
-          return false;
-        }
-        const tocCh = book.chapters[tocIdx];
-        const binKey = 'drv_ch_' + tocCh.driveFileId;
-        let bin = typeof br.getBookBinary === 'function' ? await br.getBookBinary(binKey) : null;
-        if (!bin && tocCh.driveFileId && typeof br.fetchDriveFileBinary === 'function') {
-          bin = await br.fetchDriveFileBinary(tocCh.driveFileId, tocCh.title);
-          if (bin && typeof br.saveBookBinary === 'function') await br.saveBookBinary(binKey, bin);
-        }
-        if (!bin) {
-          if (typeof showToast === 'function') showToast('Không tải được file Mục lục PDF');
+        const fileId = book.tocJsonDriveId;
+        if (!fileId) {
+          if (!silent && typeof showToast === 'function') showToast('Chưa thấy file mucluc.json trong thư mục sách trên Drive');
           return false;
         }
         try {
-          const data = (bin instanceof Uint8Array) ? bin : new Uint8Array(bin);
-          const pdf = await pdfjsLib.getDocument({ data }).promise;
-          const rawEntries = [];
-
-          // 1) Try native PDF outline (bookmarks) if the TOC PDF has one
-          try {
-            const outline = await pdf.getOutline();
-            if (Array.isArray(outline) && outline.length >= 3) {
-              const walk = async (items, depth) => {
-                for (const it of items) {
-                  const title = String(it.title || '').replace(/\s+/g, ' ').trim();
-                  let page = 0;
-                  if (it.dest) {
-                    const dest = typeof it.dest === 'string' ? await pdf.getDestination(it.dest) : it.dest;
-                    if (Array.isArray(dest) && dest[0]) {
-                      page = (await pdf.getPageIndex(dest[0])) + 1;
-                    }
-                  }
-                  if (title && page > 0) {
-                    rawEntries.push({ title, page, level: Math.min(3, depth) });
-                  }
-                  if (Array.isArray(it.items) && it.items.length) {
-                    await walk(it.items, depth + 1);
-                  }
-                }
-              };
-              await walk(outline, 1);
+          let rawText = '';
+          if (typeof br.fetchDriveFileBinary === 'function') {
+            const bin = await br.fetchDriveFileBinary(fileId, 'mucluc.json');
+            if (bin) {
+              const u8 = (bin instanceof Uint8Array) ? bin : new Uint8Array(bin);
+              rawText = new TextDecoder('utf-8').decode(u8);
             }
-          } catch (_) {}
-
-          // 2) Text-layout parser with 2-column splitting, wrapped-line join, and X-indent level detection
-          if (rawEntries.length === 0) {
-            const buildColumnLines = (items) => {
-              const buckets = [];
-              for (const it of items) {
-                let bucket = buckets.find(b => Math.abs(b.y - it.y) <= Math.max(3.5, it.fs * 0.4));
-                if (!bucket) { bucket = { y: it.y, fs: it.fs, parts: [] }; buckets.push(bucket); }
-                bucket.parts.push(it);
-                if (it.fs > bucket.fs) bucket.fs = it.fs;
-              }
-              buckets.sort((a, b) => b.y - a.y);
-              return buckets.map(b => {
-                b.parts.sort((a, c) => a.x - c.x);
-                const first = b.parts[0];
-                const text = b.parts.map(p => p.s).join(' ').replace(/\s+/g, ' ').trim();
-                const isBold = b.parts.some(p => /bold|black|heavy|medi|semi/i.test(p.font || ''));
-                return { x: first.x, y: b.y, fs: b.fs, isBold, text };
-              }).filter(l => l.text.length > 0);
-            };
-
-            for (let p = 1; p <= pdf.numPages; p++) {
-              const pg = await pdf.getPage(p);
-              const vp = pg.getViewport({ scale: 1 });
-              const tc = await pg.getTextContent();
-              const styles = tc.styles || {};
-              const items = [];
-              for (const it of (tc.items || [])) {
-                const s = String(it.str || '').trim();
-                if (!s) continue;
-                const x = it.transform ? it.transform[4] : 0;
-                const y = it.transform ? it.transform[5] : 0;
-                const fs = it.transform ? Math.hypot(it.transform[0], it.transform[1]) : 10;
-                // Skip top/bottom 5% running headers/footers (usually page numbers of TOC itself)
-                if (y < vp.height * 0.05 || y > vp.height * 0.95) continue;
-                const font = (styles[it.fontName] && styles[it.fontName].fontFamily) || it.fontName || '';
-                items.push({ s, x, y, fs, font });
-              }
-              if (items.length === 0) continue;
-
-              // Detect 2-column TOC layout
-              const mid = vp.width * 0.49;
-              const leftCount = items.filter(it => it.x < mid - 12).length;
-              const rightCount = items.filter(it => it.x >= mid + 12).length;
-              const leftStarts = items.filter(it => it.x < vp.width * 0.18).length;
-              const rightStarts = items.filter(it => it.x >= mid && it.x <= vp.width * 0.65).length;
-              const isTwoCol = leftCount > 10 && rightCount > 10 && leftStarts >= 3 && rightStarts >= 3;
-
-              const columns = isTwoCol
-                ? [items.filter(it => it.x < mid), items.filter(it => it.x >= mid)]
-                : [items];
-
-              for (const colItems of columns) {
-                const lines = buildColumnLines(colItems);
-                if (!lines.length) continue;
-                const sortedXs = lines.map(l => l.x).sort((a, b) => a - b);
-                const colMinX = sortedXs[Math.min(1, sortedXs.length - 1)];
-                const medianFs = lines.map(l => l.fs).sort((a, b) => a - b)[Math.floor(lines.length / 2)] || 10;
-
-                let pending = null;
-                for (const ln of lines) {
-                  const text = ln.text;
-                  // Skip standalone TOC headings or bare page numbers
-                  if (/^(table of contents|contents|mục lục|muc luc|index)$/i.test(text)) { pending = null; continue; }
-                  if (/^\d{1,4}$/.test(text) || /^[ivxlcdm]+$/i.test(text)) { pending = null; continue; }
-
-                  const indent = ln.x - colMinX;
-                  const m = text.match(/^(.{2,}?)(?:[\s.·…_\-–]{2,}|\s+)(\d{1,4})$/);
-                  if (m) {
-                    let title = m[1].replace(/[\s.·…_\-]+$/, '').trim();
-                    const page = parseInt(m[2], 10);
-                    let useX = ln.x;
-                    let useBold = ln.isBold;
-                    let useFs = ln.fs;
-                    if (pending && Math.abs(pending.y - ln.y) <= Math.max(18, ln.fs * 2.4)) {
-                      title = (pending.text + ' ' + title).replace(/\s+/g, ' ').trim();
-                      useX = pending.x;
-                      useBold = pending.isBold || ln.isBold;
-                      useFs = Math.max(pending.fs, ln.fs);
-                    }
-                    pending = null;
-                    if (!title || page < 1 || page > 5000 || /^\d+$/.test(title)) continue;
-                    rawEntries.push({ title, page, _x: useX - colMinX, _bold: useBold, _fs: useFs, _medFs: medianFs });
-                  } else if (/^(PART|SECTION|PHẦN|CHƯƠNG|CHAPTER)\b/i.test(text) && text.length < 110) {
-                    rawEntries.push({ title: text, page: 0, level: 1, isHeader: true });
-                    pending = null;
-                  } else if (text.length <= 95 && !/^[.·…_]+$/.test(text)) {
-                    // Possible wrapped first line of a multi-line TOC entry
-                    if (pending && Math.abs(pending.y - ln.y) <= Math.max(18, ln.fs * 2.4)) {
-                      pending.text = (pending.text + ' ' + text).replace(/\s+/g, ' ').trim();
-                      pending.y = ln.y;
-                    } else {
-                      pending = { text, x: ln.x, y: ln.y, isBold: ln.isBold, fs: ln.fs };
-                    }
-                  } else {
-                    pending = null;
-                  }
-                }
-              }
-            }
-
-            // Assign hierarchy level (1, 2, 3) from numbering patterns, boldness/font size, and X indentation
-            const xs = rawEntries.filter(e => !e.isHeader && Number.isFinite(e._x)).map(e => e._x).sort((a, b) => a - b);
-            const baseIndent = xs.length ? xs[Math.floor(xs.length * 0.1)] : 0;
-            rawEntries.forEach(e => {
-              if (e.isHeader) return;
-              const t = e.title;
-              if (/^\d+\.\d+\.\d+[\s.):—–-]/.test(t)) {
-                e.level = 3;
-              } else if (/^\d+\.\d+[\s.):—–-]/.test(t) || /^[a-z]\)/i.test(t)) {
-                e.level = 2;
-              } else if (/^(PART|SECTION|PHẦN|CHƯƠNG|CHAPTER)\b/i.test(t)) {
-                e.level = 1;
-              } else {
-                const rel = (e._x || 0) - baseIndent;
-                if (rel >= 26) e.level = 3;
-                else if (rel >= 9) e.level = 2;
-                else if (e._bold || (e._medFs && e._fs >= e._medFs * 1.08)) e.level = 1;
-                else e.level = 1;
-              }
-              delete e._x; delete e._bold; delete e._fs; delete e._medFs;
-            });
           }
-
-          const entries = rawEntries;
-          if (entries.filter(e => e.page > 0).length === 0) {
-            if (typeof showToast === 'function') showToast('File Mục lục không có lớp chữ (có thể là bản scan)');
+          if (!rawText) {
+            if (!silent && typeof showToast === 'function') showToast('Không tải được file mucluc.json (hãy bấm Đồng bộ Drive)');
             return false;
           }
-
-          // Match real chapter PDFs to TOC startPage (prefer level-1 entries first)
-          const stopWords = new Set(['part','chapter','chuong','phan','the','and','of','in','to','for','with','pdf']);
-          const toTokens = (s) => normText(s).replace(/\.pdf$/i, '').replace(/^[\d\s._\-–—]+/, '').split(/[^a-z0-9]+/).filter(w => w.length >= 2 && !stopWords.has(w));
+          const parsed = JSON.parse(rawText);
+          const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.entries) ? parsed.entries : []);
+          if (!list.length) {
+            if (!silent && typeof showToast === 'function') showToast('File mucluc.json đang trống hoặc sai định dạng');
+            return false;
+          }
+          const cleanName = (s) => String(s || '').trim().toLowerCase().replace(/\.pdf$/i, '');
+          const findChIdxByFile = (fileName) => {
+            if (!fileName) return null;
+            const target = cleanName(fileName);
+            const idx = book.chapters.findIndex(ch => cleanName(ch && (ch.fileName || ch.title)) === target || cleanName(ch && ch.title) === target);
+            return idx >= 0 ? idx : null;
+          };
+          const entries = [];
           const chapterRanges = [];
-          const candidates = entries.filter(e => !e.isHeader && e.page > 0);
-          book.chapters.forEach((ch, idx) => {
-            const raw = normText(String((ch && (ch.title || ch.fileName)) || '').replace(/\.pdf$/i, '').replace(/^[\d\s._\-–—]+/, '').trim());
-            if (/^(bia|bia sach|trang bia|cover|front\s*cover|muc luc|table of contents|contents|toc)(\b|\s|$)/.test(raw)) return;
-            const cTokens = toTokens(ch.title || ch.fileName || '');
-            if (!cTokens.length) return;
-            let best = null;
-            let bestScore = 0;
-            for (const e of candidates) {
-              const eTokens = new Set(toTokens(e.title));
-              let hit = 0;
-              cTokens.forEach(t => { if (eTokens.has(t)) hit++; });
-              let score = hit / Math.max(1, cTokens.length);
-              if (e.level === 1) score += 0.08;
-              if (score > bestScore && hit / Math.max(1, cTokens.length) >= 0.45) {
-                bestScore = score;
-                best = e;
-              }
+          for (const it of list) {
+            if (!it || !it.title) continue;
+            const title = String(it.title).trim();
+            const pageNum = Number(it.page);
+            const hasPage = Number.isFinite(pageNum) && pageNum >= 1;
+            const level = Number.isFinite(Number(it.level)) ? Math.min(3, Math.max(1, Math.round(Number(it.level)))) : 1;
+            const chIdx = it.file ? findChIdxByFile(it.file) : (Number.isFinite(Number(it.chapterIdx)) ? Number(it.chapterIdx) : null);
+            entries.push({
+              title,
+              page: hasPage ? Math.floor(pageNum) : 0,
+              level,
+              isHeader: !hasPage,
+              file: it.file ? String(it.file).trim() : '',
+              chapterIdx: chIdx
+            });
+            if (chIdx !== null && hasPage) {
+              chapterRanges.push({
+                chapterIdx: chIdx,
+                title: book.chapters[chIdx]?.title || title,
+                startPage: Math.floor(pageNum),
+                endPage: null
+              });
             }
-            if (best) {
-              chapterRanges.push({ chapterIdx: idx, title: ch.title || ch.fileName, startPage: best.page, endPage: null });
-            }
-          });
+          }
           chapterRanges.sort((a, b) => a.startPage - b.startPage);
           for (let i = 0; i < chapterRanges.length; i++) {
             chapterRanges[i].endPage = (i + 1 < chapterRanges.length) ? (chapterRanges[i + 1].startPage - 1) : 9999;
           }
-          book.tocPageMap = { entries: entries.slice(0, 600), chapterRanges, updatedAt: Date.now() };
+          book.tocPageMap = { entries, chapterRanges, source: 'mucluc.json', updatedAt: Date.now() };
           book.updatedAt = Date.now();
+          // Assign printed page ranges directly onto each chapter object AND refresh local page offset cache
           chapterRanges.forEach(r => {
-            if (!getStoredOffset(book.id, r.chapterIdx)) {
-              setStoredOffset(book.id, r.chapterIdx, r.startPage - 1, book.chapters[r.chapterIdx]?.totalPages || 50);
+            const ch = book.chapters[r.chapterIdx];
+            if (ch) {
+              ch.startPage = r.startPage;
+              ch.endPage = (r.endPage && r.endPage < 9000) ? r.endPage : null;
             }
+            setStoredOffset(book.id, r.chapterIdx, r.startPage - 1, (ch && ch.totalPages) ? ch.totalPages : Math.max(50, ((r.endPage && r.endPage < 9000) ? (r.endPage - r.startPage + 1) : 50)));
           });
           if (typeof br.saveData === 'function') br.saveData();
           if (typeof window._schedulePushLibraryData === 'function') window._schedulePushLibraryData(800);
-          if (typeof showToast === 'function') showToast(`Đã đọc ${entries.length} mục (${chapterRanges.length} chương khớp số trang)`);
+          if (!silent && typeof showToast === 'function') showToast(`Đã tải ${entries.length} mục từ mucluc.json (${chapterRanges.length} chương)`);
           return true;
         } catch (err) {
-          console.warn('TOC parse error:', err);
-          if (typeof showToast === 'function') showToast('Không đọc được file Mục lục PDF');
+          console.warn('mucluc.json parse error:', err);
+          if (!silent && typeof showToast === 'function') showToast('File mucluc.json bị lỗi cú pháp JSON');
           return false;
         }
       };
+      // Alias for existing buttons
+      window._parseBookTocFromPdf = window._loadBookTocJson;
 
       // Sync Page Jump chip label (shows printed page when known)
       function syncPageJumpChip() {
