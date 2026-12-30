@@ -7422,7 +7422,7 @@
 
         document.getElementById('readerSubbar').classList.toggle('hidden', readerState.barsHidden || !isEpub);
         document.getElementById('pdfZoomWrap').classList.toggle('hidden', !isPdf);
-        document.getElementById('pdfZoomWrap').classList.toggle('flex', isPdf);
+        document.getElementById('pdfZoomWrap').classList.toggle('block', isPdf);
         const _fDec = document.getElementById('readerFontDecBtn');
         const _fInc = document.getElementById('readerFontIncBtn');
         if (_fDec) { _fDec.classList.toggle('hidden', isPdf); _fDec.classList.toggle('inline-flex', !isPdf); }
@@ -26629,6 +26629,18 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         exitBtn.classList.toggle('hidden', !(readerOpen && isFs));
       }
 
+      function inferTocEntryLevel(entry) {
+        if (entry && Number.isFinite(Number(entry.level)) && Number(entry.level) >= 1) {
+          return Math.min(3, Math.max(1, Math.round(Number(entry.level))));
+        }
+        const t = String((entry && entry.title) || '').trim();
+        if (/^(PART|SECTION|PHẦN|CHƯƠNG|CHAPTER)/i.test(t)) return 1;
+        if (/^\d+\.\d+\.\d+[\s.):—–-]/.test(t)) return 3;
+        if (/^\d+\.\d+[\s.):—–-]/.test(t)) return 2;
+        if (/^[a-z]\)|^[ivxlcdm]+\.\s/i.test(t)) return 2;
+        return 1;
+      }
+
       function renderContentsDrawer() {
         const list = document.getElementById('readerContentsList');
         if (!list) return;
@@ -26638,6 +26650,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         const chapters = Array.isArray(book.chapters) ? book.chapters : [];
         const tocEntries = (book.tocPageMap && Array.isArray(book.tocPageMap.entries)) ? book.tocPageMap.entries : [];
         const chRanges = (book.tocPageMap && Array.isArray(book.tocPageMap.chapterRanges)) ? book.tocPageMap.chapterRanges : [];
+        const curChIdx = br && br.readerState ? Number(br.readerState.chapterIdx) : -1;
         const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 
         if (chapters.length === 0 && tocEntries.length === 0) {
@@ -26645,57 +26658,83 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
           return;
         }
 
-        const mode = window._readerContentsMode || (tocEntries.length > 0 ? 'toc' : 'chapters');
-        const toggleHtml = (tocEntries.length > 0 && chapters.length > 0) ? `
-          <div class="grid grid-cols-2 gap-1 p-1 mb-2 rounded-xl bg-[#F3F2EE]">
-            <button type="button" data-rc-mode="toc" class="py-1.5 rounded-lg text-[11px] font-semibold transition-colors ${mode === 'toc' ? 'bg-white text-[#2C3128] shadow-sm' : 'text-[#8A8D84]'}">Mục lục (${tocEntries.length})</button>
-            <button type="button" data-rc-mode="chapters" class="py-1.5 rounded-lg text-[11px] font-semibold transition-colors ${mode === 'chapters' ? 'bg-white text-[#2C3128] shadow-sm' : 'text-[#8A8D84]'}">Chương (${chapters.length})</button>
-          </div>
-        ` : '';
+        const isNonContentTitle = (ch) => {
+          const raw = normText(String((ch && (ch.title || ch.fileName)) || '').replace(/\.pdf$/i, '').replace(/^[\d\s._\-–—]+/, '').trim());
+          return /^(bia|bia sach|trang bia|cover|front\s*cover|muc luc|table of contents|contents|toc)(\b|\s|$)/.test(raw);
+        };
 
-        const parseBanner = (tocEntries.length === 0 && chapters.length > 0) ? `
-          <button type="button" id="readerDrawerParseTocBtn" class="w-full mb-2 px-3 py-2 rounded-xl border border-dashed border-black/15 hover:bg-[#F3F2EE] text-[11px] font-semibold text-[#2C3128] text-center transition-colors">
-            Đọc mục lục từ file Mục lục PDF
-          </button>
-        ` : '';
+        const actionBarHtml = (tocEntries.length === 0 && chapters.length > 0)
+          ? `<button type="button" id="readerDrawerParseTocBtn" class="w-full mb-2 px-3 py-2 rounded-xl border border-dashed border-black/15 hover:bg-[#F3F2EE] text-[11px] font-semibold text-[#2C3128] text-center transition-colors">Đọc mục lục từ file Mục lục PDF</button>`
+          : (tocEntries.length > 0 && chapters.length > 0
+              ? `<div class="flex items-center justify-between px-1 mb-1.5">
+                  <span class="text-[10px] font-semibold uppercase tracking-wider text-[#8A8D84]">Mục lục (${tocEntries.length})</span>
+                  <button type="button" id="readerDrawerParseTocBtn" class="text-[10px] font-semibold text-[#555] hover:text-[#2C3128] px-1.5 py-0.5 rounded-lg hover:bg-black/5 transition-colors">Đọc lại</button>
+                </div>`
+              : '');
 
         let bodyHtml = '';
-        if (mode === 'toc' && tocEntries.length > 0) {
-          bodyHtml = tocEntries.map((e, i) => `
-            <button type="button" data-toc-page="${Number(e.page) || 1}" data-toc-title="${esc(e.title)}" class="w-full text-left px-2.5 py-2 rounded-xl hover:bg-[#F3F2EE] flex items-start justify-between gap-2 transition-colors">
-              <span class="font-medium text-[#2C3128] leading-snug line-clamp-2 flex-1">${esc(e.title)}</span>
-              <span class="px-1.5 py-0.5 rounded-md bg-black/5 text-[10px] font-bold text-[#555] tabular-nums shrink-0">tr.${Number(e.page) || ''}</span>
-            </button>
-          `).join('');
+        if (tocEntries.length > 0) {
+          const matchedChSet = new Set(chRanges.map(r => Number(r.chapterIdx)));
+          bodyHtml = tocEntries.map((e) => {
+            const lvl = inferTocEntryLevel(e);
+            const isHdr = !!e.isHeader && !e.page;
+            if (isHdr) {
+              return `<div class="px-2 pt-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#8A8D84]">${esc(e.title)}</div>`;
+            }
+            const pageNum = Number(e.page) || 1;
+            const rngMatch = chRanges.find(r => r.startPage === pageNum);
+            const isCurCh = rngMatch && Number(rngMatch.chapterIdx) === curChIdx;
+            const indentCls = lvl === 1 ? 'pl-2.5 pr-2 py-2' : (lvl === 2 ? 'pl-6 pr-2 py-1.5' : 'pl-10 pr-2 py-1.5');
+            const textCls = lvl === 1
+              ? 'font-semibold text-[12.5px] text-[#2C3128]'
+              : (lvl === 2 ? 'font-medium text-[12px] text-[#3F443A]' : 'font-normal text-[11.5px] text-[#5C6157]');
+            const dotHtml = lvl === 2
+              ? '<span class="w-1.5 h-1.5 rounded-full bg-black/20 shrink-0 mt-1.5"></span>'
+              : (lvl >= 3 ? '<span class="w-1 h-1 rounded-full bg-black/15 shrink-0 mt-1.5"></span>' : '');
+            return `
+            <button type="button" data-toc-page="${pageNum}" data-toc-title="${esc(e.title)}" data-toc-ch-idx="${rngMatch ? Number(rngMatch.chapterIdx) : ''}" class="w-full text-left ${indentCls} rounded-xl hover:bg-[#F3F2EE] flex items-start justify-between gap-2 transition-colors ${isCurCh ? 'bg-[#F3F2EE]' : ''}">
+              <span class="flex items-start gap-1.5 min-w-0 flex-1">
+                ${dotHtml}
+                <span class="${textCls} leading-snug line-clamp-2 flex-1">${esc(e.title)}</span>
+              </span>
+              <span class="px-1.5 py-0.5 rounded-md ${lvl === 1 ? 'bg-black/8 text-[#2C3128]' : 'bg-black/5 text-[#666]'} text-[10px] font-bold tabular-nums shrink-0">${pageNum}</span>
+            </button>`;
+          }).join('');
+
+          const unmatchedChapters = chapters
+            .map((ch, idx) => ({ ch, idx }))
+            .filter(({ ch, idx }) => !matchedChSet.has(idx) && !isNonContentTitle(ch));
+          if (unmatchedChapters.length > 0) {
+            bodyHtml += `<div class="px-2 pt-3 pb-1 mt-1 border-t border-black/8 text-[10px] font-bold uppercase tracking-wider text-[#8A8D84]">Chương khác (${unmatchedChapters.length})</div>`;
+            bodyHtml += unmatchedChapters.map(({ ch, idx }) => {
+              const isCur = curChIdx === idx;
+              return `
+              <button type="button" data-toc-ch="${idx}" class="w-full text-left px-2.5 py-2 rounded-xl hover:bg-[#F3F2EE] flex items-center justify-between gap-2 transition-colors ${isCur ? 'bg-[#F3F2EE] font-semibold' : 'font-medium text-[12px] text-[#3F443A]'}">
+                <span class="truncate flex-1">${esc(ch.title || ('Chương ' + (idx + 1)))}</span>
+              </button>`;
+            }).join('');
+          }
         } else {
           bodyHtml = chapters.map((ch, idx) => {
             const rng = chRanges.find(r => Number(r.chapterIdx) === idx);
-            const curChIdx = br && br.readerState ? Number(br.readerState.chapterIdx) : -1;
             const isCur = curChIdx === idx;
             return `
             <button type="button" data-toc-ch="${idx}" class="w-full text-left px-3 py-2 rounded-xl hover:bg-[#F3F2EE] flex items-center justify-between gap-2 transition-colors ${isCur ? 'bg-[#F3F2EE] font-semibold' : 'font-medium'}">
               <span class="truncate flex-1">${esc(ch.title || ('Chương ' + (idx + 1)))}</span>
-              ${rng ? `<span class="text-[10px] text-[#8A8D84] tabular-nums shrink-0">tr.${rng.startPage}${rng.endPage && rng.endPage < 9000 ? '–' + rng.endPage : '+'}</span>` : ''}
+              ${rng ? `<span class="text-[10px] text-[#8A8D84] tabular-nums shrink-0">${rng.startPage}${rng.endPage && rng.endPage < 9000 ? '–' + rng.endPage : '+'}</span>` : ''}
             </button>`;
           }).join('');
         }
 
-        list.innerHTML = toggleHtml + parseBanner + bodyHtml;
-
-        list.querySelectorAll('[data-rc-mode]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            window._readerContentsMode = btn.dataset.rcMode;
-            renderContentsDrawer();
-          });
-        });
+        list.innerHTML = actionBarHtml + bodyHtml;
 
         list.querySelector('#readerDrawerParseTocBtn')?.addEventListener('click', async () => {
           const btn = list.querySelector('#readerDrawerParseTocBtn');
-          if (btn) btn.textContent = 'Đang đọc mục lục...';
+          if (btn) btn.textContent = 'Đang đọc...';
           if (typeof window._parseBookTocFromPdf === 'function') {
             const ok = await window._parseBookTocFromPdf(book.id);
-            if (ok) { window._readerContentsMode = 'toc'; renderContentsDrawer(); }
-            else if (btn) btn.textContent = 'Đọc mục lục từ file Mục lục PDF';
+            if (ok) renderContentsDrawer();
+            else if (btn) btn.textContent = tocEntries.length > 0 ? 'Đọc lại' : 'Đọc mục lục từ file Mục lục PDF';
           }
         });
 
@@ -26703,14 +26742,15 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
           btn.addEventListener('click', async () => {
             const printedPage = Number(btn.dataset.tocPage) || 1;
             const titleTxt = btn.dataset.tocTitle || '';
+            const explicitChIdx = btn.dataset.tocChIdx !== '' ? Number(btn.dataset.tocChIdx) : NaN;
             const resolved = (typeof window._resolvePrintedPageTarget === 'function')
               ? window._resolvePrintedPageTarget(book, printedPage)
               : null;
             document.getElementById('readerContentsDrawer')?.classList.add('hidden');
-            if (resolved) {
-              if (typeof window._readerJumpTo === 'function') {
-                await window._readerJumpTo(resolved.pdfPage, { chapterIdx: resolved.chapterIdx, query: titleTxt.split(/[—:(]/)[0].trim().slice(0, 32) });
-              }
+            if (Number.isFinite(explicitChIdx) && explicitChIdx >= 0 && typeof window._readerJumpTo === 'function') {
+              await window._readerJumpTo(resolved && resolved.chapterIdx === explicitChIdx ? resolved.pdfPage : 1, { chapterIdx: explicitChIdx, query: titleTxt.split(/[—:(]/)[0].trim().slice(0, 32) });
+            } else if (resolved && typeof window._readerJumpTo === 'function') {
+              await window._readerJumpTo(resolved.pdfPage, { chapterIdx: resolved.chapterIdx, query: titleTxt.split(/[—:(]/)[0].trim().slice(0, 32) });
             } else if (typeof window._readerJumpTo === 'function') {
               await window._readerJumpTo(printedPage);
             }
@@ -27056,9 +27096,8 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
           document.getElementById('readerZoomMenu')?.classList.toggle('hidden');
           return;
         }
-        if (!e.target.closest('#pdfZoomWrap')) {
-          document.getElementById('readerZoomMenu')?.classList.add('hidden');
-        }
+        // Note: #readerZoomMenu now lives directly inside #readerToolsMenu (always visible for PDFs),
+        // so do NOT hide #readerZoomMenu on outside clicks.
         if (e.target.closest('#readerLayoutBtn')) {
           e.stopPropagation();
           document.getElementById('readerFontMenu')?.classList.add('hidden');
@@ -28096,42 +28135,168 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         try {
           const data = (bin instanceof Uint8Array) ? bin : new Uint8Array(bin);
           const pdf = await pdfjsLib.getDocument({ data }).promise;
-          const entries = [];
-          for (let p = 1; p <= pdf.numPages; p++) {
-            const pg = await pdf.getPage(p);
-            const tc = await pg.getTextContent();
-            // Group text items by Y coordinate to rebuild each visual TOC line intact
-            const lineBuckets = [];
-            for (const it of (tc.items || [])) {
-              const s = String(it.str || '').trim();
-              if (!s) continue;
-              const x = it.transform ? it.transform[4] : 0;
-              const y = it.transform ? it.transform[5] : 0;
-              let bucket = lineBuckets.find(b => Math.abs(b.y - y) <= 3.5);
-              if (!bucket) { bucket = { y, parts: [] }; lineBuckets.push(bucket); }
-              bucket.parts.push({ x, s });
+          const rawEntries = [];
+
+          // 1) Try native PDF outline (bookmarks) if the TOC PDF has one
+          try {
+            const outline = await pdf.getOutline();
+            if (Array.isArray(outline) && outline.length >= 3) {
+              const walk = async (items, depth) => {
+                for (const it of items) {
+                  const title = String(it.title || '').replace(/\s+/g, ' ').trim();
+                  let page = 0;
+                  if (it.dest) {
+                    const dest = typeof it.dest === 'string' ? await pdf.getDestination(it.dest) : it.dest;
+                    if (Array.isArray(dest) && dest[0]) {
+                      page = (await pdf.getPageIndex(dest[0])) + 1;
+                    }
+                  }
+                  if (title && page > 0) {
+                    rawEntries.push({ title, page, level: Math.min(3, depth) });
+                  }
+                  if (Array.isArray(it.items) && it.items.length) {
+                    await walk(it.items, depth + 1);
+                  }
+                }
+              };
+              await walk(outline, 1);
             }
-            lineBuckets.sort((a, b) => b.y - a.y);
-            for (const b of lineBuckets) {
-              b.parts.sort((a, c) => a.x - c.x);
-              const line = b.parts.map(p => p.s).join(' ').replace(/\s+/g, ' ').trim();
-              // Match TOC entries ending in a page number (e.g. "1 Anatomy and Physiology ...... 59" or "Brain Tumors 123")
-              const m = line.match(/^(.{3,}?)(?:[\s.·…_\-–]{2,}|\s+)(\d{1,4})$/);
-              if (!m) continue;
-              const title = m[1].replace(/[\s.·…_\-]+$/, '').trim();
-              const page = parseInt(m[2], 10);
-              if (!title || page < 1 || page > 5000 || /^\d+$/.test(title)) continue;
-              entries.push({ title, page });
+          } catch (_) {}
+
+          // 2) Text-layout parser with 2-column splitting, wrapped-line join, and X-indent level detection
+          if (rawEntries.length === 0) {
+            const buildColumnLines = (items) => {
+              const buckets = [];
+              for (const it of items) {
+                let bucket = buckets.find(b => Math.abs(b.y - it.y) <= Math.max(3.5, it.fs * 0.4));
+                if (!bucket) { bucket = { y: it.y, fs: it.fs, parts: [] }; buckets.push(bucket); }
+                bucket.parts.push(it);
+                if (it.fs > bucket.fs) bucket.fs = it.fs;
+              }
+              buckets.sort((a, b) => b.y - a.y);
+              return buckets.map(b => {
+                b.parts.sort((a, c) => a.x - c.x);
+                const first = b.parts[0];
+                const text = b.parts.map(p => p.s).join(' ').replace(/\s+/g, ' ').trim();
+                const isBold = b.parts.some(p => /bold|black|heavy|medi|semi/i.test(p.font || ''));
+                return { x: first.x, y: b.y, fs: b.fs, isBold, text };
+              }).filter(l => l.text.length > 0);
+            };
+
+            for (let p = 1; p <= pdf.numPages; p++) {
+              const pg = await pdf.getPage(p);
+              const vp = pg.getViewport({ scale: 1 });
+              const tc = await pg.getTextContent();
+              const styles = tc.styles || {};
+              const items = [];
+              for (const it of (tc.items || [])) {
+                const s = String(it.str || '').trim();
+                if (!s) continue;
+                const x = it.transform ? it.transform[4] : 0;
+                const y = it.transform ? it.transform[5] : 0;
+                const fs = it.transform ? Math.hypot(it.transform[0], it.transform[1]) : 10;
+                // Skip top/bottom 5% running headers/footers (usually page numbers of TOC itself)
+                if (y < vp.height * 0.05 || y > vp.height * 0.95) continue;
+                const font = (styles[it.fontName] && styles[it.fontName].fontFamily) || it.fontName || '';
+                items.push({ s, x, y, fs, font });
+              }
+              if (items.length === 0) continue;
+
+              // Detect 2-column TOC layout
+              const mid = vp.width * 0.49;
+              const leftCount = items.filter(it => it.x < mid - 12).length;
+              const rightCount = items.filter(it => it.x >= mid + 12).length;
+              const leftStarts = items.filter(it => it.x < vp.width * 0.18).length;
+              const rightStarts = items.filter(it => it.x >= mid && it.x <= vp.width * 0.65).length;
+              const isTwoCol = leftCount > 10 && rightCount > 10 && leftStarts >= 3 && rightStarts >= 3;
+
+              const columns = isTwoCol
+                ? [items.filter(it => it.x < mid), items.filter(it => it.x >= mid)]
+                : [items];
+
+              for (const colItems of columns) {
+                const lines = buildColumnLines(colItems);
+                if (!lines.length) continue;
+                const sortedXs = lines.map(l => l.x).sort((a, b) => a - b);
+                const colMinX = sortedXs[Math.min(1, sortedXs.length - 1)];
+                const medianFs = lines.map(l => l.fs).sort((a, b) => a - b)[Math.floor(lines.length / 2)] || 10;
+
+                let pending = null;
+                for (const ln of lines) {
+                  const text = ln.text;
+                  // Skip standalone TOC headings or bare page numbers
+                  if (/^(table of contents|contents|mục lục|muc luc|index)$/i.test(text)) { pending = null; continue; }
+                  if (/^\d{1,4}$/.test(text) || /^[ivxlcdm]+$/i.test(text)) { pending = null; continue; }
+
+                  const indent = ln.x - colMinX;
+                  const m = text.match(/^(.{2,}?)(?:[\s.·…_\-–]{2,}|\s+)(\d{1,4})$/);
+                  if (m) {
+                    let title = m[1].replace(/[\s.·…_\-]+$/, '').trim();
+                    const page = parseInt(m[2], 10);
+                    let useX = ln.x;
+                    let useBold = ln.isBold;
+                    let useFs = ln.fs;
+                    if (pending && Math.abs(pending.y - ln.y) <= Math.max(18, ln.fs * 2.4)) {
+                      title = (pending.text + ' ' + title).replace(/\s+/g, ' ').trim();
+                      useX = pending.x;
+                      useBold = pending.isBold || ln.isBold;
+                      useFs = Math.max(pending.fs, ln.fs);
+                    }
+                    pending = null;
+                    if (!title || page < 1 || page > 5000 || /^\d+$/.test(title)) continue;
+                    rawEntries.push({ title, page, _x: useX - colMinX, _bold: useBold, _fs: useFs, _medFs: medianFs });
+                  } else if (/^(PART|SECTION|PHẦN|CHƯƠNG|CHAPTER)\b/i.test(text) && text.length < 110) {
+                    rawEntries.push({ title: text, page: 0, level: 1, isHeader: true });
+                    pending = null;
+                  } else if (text.length <= 95 && !/^[.·…_]+$/.test(text)) {
+                    // Possible wrapped first line of a multi-line TOC entry
+                    if (pending && Math.abs(pending.y - ln.y) <= Math.max(18, ln.fs * 2.4)) {
+                      pending.text = (pending.text + ' ' + text).replace(/\s+/g, ' ').trim();
+                      pending.y = ln.y;
+                    } else {
+                      pending = { text, x: ln.x, y: ln.y, isBold: ln.isBold, fs: ln.fs };
+                    }
+                  } else {
+                    pending = null;
+                  }
+                }
+              }
             }
+
+            // Assign hierarchy level (1, 2, 3) from numbering patterns, boldness/font size, and X indentation
+            const xs = rawEntries.filter(e => !e.isHeader && Number.isFinite(e._x)).map(e => e._x).sort((a, b) => a - b);
+            const baseIndent = xs.length ? xs[Math.floor(xs.length * 0.1)] : 0;
+            rawEntries.forEach(e => {
+              if (e.isHeader) return;
+              const t = e.title;
+              if (/^\d+\.\d+\.\d+[\s.):—–-]/.test(t)) {
+                e.level = 3;
+              } else if (/^\d+\.\d+[\s.):—–-]/.test(t) || /^[a-z]\)/i.test(t)) {
+                e.level = 2;
+              } else if (/^(PART|SECTION|PHẦN|CHƯƠNG|CHAPTER)\b/i.test(t)) {
+                e.level = 1;
+              } else {
+                const rel = (e._x || 0) - baseIndent;
+                if (rel >= 26) e.level = 3;
+                else if (rel >= 9) e.level = 2;
+                else if (e._bold || (e._medFs && e._fs >= e._medFs * 1.08)) e.level = 1;
+                else e.level = 1;
+              }
+              delete e._x; delete e._bold; delete e._fs; delete e._medFs;
+            });
           }
-          if (entries.length === 0) {
+
+          const entries = rawEntries;
+          if (entries.filter(e => e.page > 0).length === 0) {
             if (typeof showToast === 'function') showToast('File Mục lục không có lớp chữ (có thể là bản scan)');
             return false;
           }
-          // Match real chapter PDFs to TOC startPage using normalized token overlap
+
+          // Match real chapter PDFs to TOC startPage (prefer level-1 entries first)
           const stopWords = new Set(['part','chapter','chuong','phan','the','and','of','in','to','for','with','pdf']);
           const toTokens = (s) => normText(s).replace(/\.pdf$/i, '').replace(/^[\d\s._\-–—]+/, '').split(/[^a-z0-9]+/).filter(w => w.length >= 2 && !stopWords.has(w));
           const chapterRanges = [];
+          const candidates = entries.filter(e => !e.isHeader && e.page > 0);
           book.chapters.forEach((ch, idx) => {
             const raw = normText(String((ch && (ch.title || ch.fileName)) || '').replace(/\.pdf$/i, '').replace(/^[\d\s._\-–—]+/, '').trim());
             if (/^(bia|bia sach|trang bia|cover|front\s*cover|muc luc|table of contents|contents|toc)(\b|\s|$)/.test(raw)) return;
@@ -28139,12 +28304,13 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
             if (!cTokens.length) return;
             let best = null;
             let bestScore = 0;
-            for (const e of entries) {
+            for (const e of candidates) {
               const eTokens = new Set(toTokens(e.title));
               let hit = 0;
               cTokens.forEach(t => { if (eTokens.has(t)) hit++; });
-              const score = hit / Math.max(1, cTokens.length);
-              if (score > bestScore && score >= 0.45) {
+              let score = hit / Math.max(1, cTokens.length);
+              if (e.level === 1) score += 0.08;
+              if (score > bestScore && hit / Math.max(1, cTokens.length) >= 0.45) {
                 bestScore = score;
                 best = e;
               }
@@ -28157,9 +28323,8 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
           for (let i = 0; i < chapterRanges.length; i++) {
             chapterRanges[i].endPage = (i + 1 < chapterRanges.length) ? (chapterRanges[i + 1].startPage - 1) : 9999;
           }
-          book.tocPageMap = { entries: entries.slice(0, 400), chapterRanges, updatedAt: Date.now() };
+          book.tocPageMap = { entries: entries.slice(0, 600), chapterRanges, updatedAt: Date.now() };
           book.updatedAt = Date.now();
-          // Seed local offset cache for chapters that don't have manual calibration yet
           chapterRanges.forEach(r => {
             if (!getStoredOffset(book.id, r.chapterIdx)) {
               setStoredOffset(book.id, r.chapterIdx, r.startPage - 1, book.chapters[r.chapterIdx]?.totalPages || 50);
@@ -28167,7 +28332,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
           });
           if (typeof br.saveData === 'function') br.saveData();
           if (typeof window._schedulePushLibraryData === 'function') window._schedulePushLibraryData(800);
-          if (typeof showToast === 'function') showToast(`Đã đọc ${entries.length} mục lục (${chapterRanges.length} chương khớp số trang)`);
+          if (typeof showToast === 'function') showToast(`Đã đọc ${entries.length} mục (${chapterRanges.length} chương khớp số trang)`);
           return true;
         } catch (err) {
           console.warn('TOC parse error:', err);
@@ -28543,6 +28708,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
       document.getElementById('readerToolsBtn')?.addEventListener('click', (e) => {
         e.stopPropagation();
         document.getElementById('readerPageJumpPop')?.classList.add('hidden');
+        document.getElementById('readerZoomMenu')?.classList.remove('hidden');
         document.getElementById('readerToolsMenu')?.classList.toggle('hidden');
       });
       // Close Tools popup after tapping Brine / Comments / Fullscreen inside it
