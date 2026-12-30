@@ -523,9 +523,36 @@
     #readerModal.reader-dark #readerCommentsList [data-rcm-card] { background-color: rgba(255,255,255,0.08) !important; color: #F5F2EC !important; }
     #readerModal.reader-dark #readerCommentInput { background-color: rgba(255,255,255,0.08) !important; color: #FFFFFF !important; }
     #readerModal.reader-dark #readerPendingQuote { background-color: rgba(255,255,255,0.08) !important; color: #F5F2EC !important; }
-    #readerModal.reader-dark #readerFontMenu, #readerModal.reader-dark #readerLineHeightMenu, #readerModal.reader-dark #readerLayoutMenu, #readerModal.reader-dark #readerZoomMenu { background-color: #24211E; color: #F5F2EC; border-color: rgba(255,255,255,0.14); }
-    #readerModal.reader-dark #readerLayoutMenu .bg-black\/5 { background-color: rgba(255,255,255,0.08); }
-    #readerModal.reader-dark #readerFontMenu button:hover, #readerModal.reader-dark #readerLineHeightMenu button:hover { background-color: rgba(255,255,255,0.08); }
+    #readerModal.reader-dark #readerFontMenu, #readerModal.reader-dark #readerLineHeightMenu, #readerModal.reader-dark #readerToolsMenu { background-color: #24211E !important; color: #F5F2EC !important; border-color: rgba(255,255,255,0.14) !important; }
+    #readerModal.reader-dark #readerToolsMenu #readerZoomMenu, #readerModal.reader-dark #readerToolsMenu #readerLayoutMenu { background-color: transparent !important; border-color: transparent !important; color: #F5F2EC !important; }
+    #readerModal.reader-dark #readerToolsMenu .border-black\/10 { border-color: rgba(255,255,255,0.14) !important; }
+    #readerModal.reader-dark #readerToolsMenu .bg-black\/5 { background-color: rgba(255,255,255,0.08) !important; }
+    #readerModal.reader-dark #readerToolsMenu button { color: #F5F2EC; }
+    #readerModal.reader-dark #readerToolsMenu button:hover, #readerModal.reader-dark #readerFontMenu button:hover, #readerModal.reader-dark #readerLineHeightMenu button:hover { background-color: rgba(255,255,255,0.09) !important; }
+    #readerModal.reader-dark #readerToolsMenu #pdfZoomLabel { color: #F5F2EC !important; }
+    #readerModal.reader-dark #readerContentsDrawer .border-black\/10, #readerModal.reader-dark #readerContentsDrawer .border-black\/8 { border-color: rgba(255,255,255,0.12) !important; }
+    #readerModal.reader-dark #readerContentsDrawer .toc-row-l1 { background-color: rgba(255,255,255,0.08) !important; border: 1px solid rgba(255,255,255,0.10) !important; }
+    #readerModal.reader-dark #readerContentsDrawer .toc-row-cur { background-color: rgba(255,255,255,0.12) !important; }
+    #readerModal.reader-dark #readerContentsDrawer .toc-row-l2:hover, #readerModal.reader-dark #readerContentsDrawer .toc-row-l3:hover { background-color: rgba(255,255,255,0.07) !important; }
+    #readerModal.reader-dark #readerContentsDrawer .toc-txt-l1, #readerModal.reader-dark #readerContentsDrawer .toc-txt-l2 { color: #F5F2EC !important; }
+    #readerModal.reader-dark #readerContentsDrawer .toc-txt-l3 { color: #B8B3AA !important; }
+    #readerModal.reader-dark #readerContentsDrawer .toc-chevron { color: #C9C4BB !important; }
+    #readerModal.reader-dark #readerContentsDrawer .toc-chevron:hover { background-color: rgba(255,255,255,0.12) !important; }
+    #readerModal.reader-dark #readerContentsDrawer .toc-page-badge { background-color: rgba(255,255,255,0.12) !important; color: #E7E2DA !important; }
+    #readerModal.reader-dark #readerContentsDrawer .toc-kid-branch { border-color: rgba(255,255,255,0.12) !important; }
+    #readerModal.reader-dark #readerContentsDrawer #readerDrawerParseTocBtn { color: #E7E2DA !important; border-color: rgba(255,255,255,0.18) !important; }
+    #readerModal.reader-dark #readerContentsDrawer #readerDrawerParseTocBtn:hover { background-color: rgba(255,255,255,0.09) !important; }
+    #readerModal.reader-dark #readerContentsDrawer .toc-unmatched-ch { color: #E7E2DA !important; }
+    #readerModal.reader-dark #readerContentsDrawer .toc-unmatched-ch:hover { background-color: rgba(255,255,255,0.08) !important; }
+    html.app-night #detailModal .toc-row-l1 { background-color: rgba(255,255,255,0.07) !important; border-color: rgba(255,255,255,0.12) !important; }
+    html.app-night #detailModal .toc-row-l2:hover, html.app-night #detailModal .toc-row-l3:hover { background-color: rgba(255,255,255,0.07) !important; }
+    html.app-night #detailModal .toc-txt-l1, html.app-night #detailModal .toc-txt-l2 { color: #F5F2EC !important; }
+    html.app-night #detailModal .toc-txt-l3 { color: #B8B3AA !important; }
+    html.app-night #detailModal .toc-chevron { color: #C9C4BB !important; }
+    html.app-night #detailModal .toc-chevron:hover { background-color: rgba(255,255,255,0.12) !important; }
+    html.app-night #detailModal .toc-page-badge { background-color: rgba(255,255,255,0.12) !important; color: #E7E2DA !important; }
+    html.app-night #detailModal .toc-kid-branch { border-color: rgba(255,255,255,0.12) !important; }
+    html.app-night #detailParseTocBtn { background-color: rgba(255,255,255,0.07) !important; }
     .reader-comment-mark {
       background: color-mix(in srgb, var(--app-c1, #2872A6) 18%, transparent);
       border-bottom: 2px solid var(--app-c1, #2872A6);
@@ -3511,7 +3538,7 @@
         <!-- 3. Unified Tools Popup (Theme, Brine Robot, Comments, Fullscreen, Zoom, Layout) -->
         <div id="readerToolsWrap" class="relative inline-flex">
           <button id="readerToolsBtn" type="button" class="w-8 h-8 rounded-full border border-current/15 hover:bg-black/5 inline-flex items-center justify-center" title="Công cụ đọc" aria-label="Công cụ đọc">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="18" y2="18"></line><circle cx="9" cy="6" r="2" fill="currentColor"></circle><circle cx="15" cy="12" r="2" fill="currentColor"></circle><circle cx="10" cy="18" r="2" fill="currentColor"></circle></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg>
           </button>
           <div id="readerToolsMenu" class="hidden absolute right-0 top-10 z-[72] w-64 p-3 rounded-2xl bg-white text-[#2C3128] border border-black/10 shadow-2xl space-y-2.5 text-xs">
             <!-- Quick icon actions row: Sáng/Tối, Brine (robot), Bình luận, Toàn màn hình -->
@@ -5876,7 +5903,7 @@
           window._detailChapterViewMode = 'grid';
           openDetailModal(book.id);
         });
-        if (typeof window._bindTocAccordionToggles === 'function') window._bindTocAccordionToggles(content);
+        if (typeof window._bindTocAccordionToggles === 'function') window._bindTocAccordionToggles(content, book && book.id);
         content.querySelectorAll('[data-detail-toc-page]').forEach(btn => {
           btn.addEventListener('click', async () => {
             const printedP = Number(btn.dataset.detailTocPage) || 1;
@@ -26689,6 +26716,30 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         exitBtn.classList.toggle('hidden', !(readerOpen && isFs));
       }
 
+      // Persist expanded TOC accordion nodes per book in localStorage (collapsed by default)
+      window._getTocExpandedSet = function(bookId) {
+        if (!bookId) return new Set();
+        try {
+          const raw = localStorage.getItem('neuro_toc_expanded_v1');
+          const map = raw ? JSON.parse(raw) : {};
+          const arr = Array.isArray(map && map[String(bookId)]) ? map[String(bookId)] : [];
+          return new Set(arr);
+        } catch (e) { return new Set(); }
+      };
+      window._setTocNodeExpanded = function(bookId, nodeId, isOpen) {
+        if (!bookId || !nodeId) return;
+        try {
+          const raw = localStorage.getItem('neuro_toc_expanded_v1');
+          const map = (raw && typeof JSON.parse(raw) === 'object') ? JSON.parse(raw) : {};
+          const key = String(bookId);
+          const s = new Set(Array.isArray(map[key]) ? map[key] : []);
+          if (isOpen) s.add(nodeId);
+          else s.delete(nodeId);
+          map[key] = Array.from(s);
+          localStorage.setItem('neuro_toc_expanded_v1', JSON.stringify(map));
+        } catch (e) {}
+      };
+
       // Build nested accordion tree HTML for TOC entries (Parts -> Chapters -> Subsections)
       window._buildTocAccordionHtml = function(book, mode, curChIdx) {
         const tocEntries = (book && book.tocPageMap && Array.isArray(book.tocPageMap.entries)) ? book.tocPageMap.entries : [];
@@ -26718,16 +26769,15 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
 
         const attrPrefix = mode === 'detail' ? 'data-detail-toc' : 'data-toc';
         const isDetail = mode === 'detail';
+        const expandedSet = (typeof window._getTocExpandedSet === 'function') ? window._getTocExpandedSet(book && book.id) : new Set();
 
         const renderNode = (node) => {
           const lvl = node._lvl;
           const pageNum = Number(node.page) || 0;
           const pdfPage = node.pdfPage ? Number(node.pdfPage) : '';
           const hasKids = node.children.length > 0;
-          // Default state: show Chapters first!
-          // If 3-level TOC (Part -> Chapter -> Sub): Parts start expanded, Chapters start collapsed.
-          // If 2-level TOC (Chapter -> Sub): Chapters start collapsed.
-          const defaultOpen = false;
+          // Collapsed by default; preserve any nodes the user expanded for this book
+          const defaultOpen = expandedSet.has(node._id);
           const chIdx = (Number.isFinite(Number(node.chapterIdx)) && node.chapterIdx !== null && node.chapterIdx !== undefined)
             ? Number(node.chapterIdx)
             : (chRanges.find(r => r.startPage === pageNum)?.chapterIdx ?? '');
@@ -26735,17 +26785,17 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
 
           const rowPad = lvl === 1 ? 'pl-2.5 pr-1.5 py-2' : (lvl === 2 ? 'pl-3.5 pr-1.5 py-1.5' : 'pl-7 pr-2 py-1.5');
           const rowBg = lvl === 1
-            ? (isDetail ? 'bg-paper border border-sand' : 'bg-[#F3F2EE]/70')
-            : (isCur ? 'bg-[#F3F2EE]' : 'hover:bg-black/5');
+            ? (isDetail ? 'toc-row-l1 bg-paper border border-sand' : 'toc-row-l1 bg-[#F3F2EE]/70')
+            : (isCur ? `toc-row-l${lvl} toc-row-cur bg-[#F3F2EE]` : `toc-row-l${lvl} hover:bg-black/5`);
           const txtCls = lvl === 1
-            ? 'font-bold text-[12px] text-[#2C3128] uppercase tracking-wide'
-            : (lvl === 2 ? 'font-semibold text-[12.5px] text-[#2C3128]' : 'font-normal text-[11.5px] text-[#5C6157]');
+            ? 'toc-txt-l1 font-bold text-[12px] text-[#2C3128] uppercase tracking-wide'
+            : (lvl === 2 ? 'toc-txt-l2 font-semibold text-[12.5px] text-[#2C3128]' : 'toc-txt-l3 font-normal text-[11.5px] text-[#5C6157]');
           const pageAttr = pageNum
             ? `${attrPrefix}-page="${pageNum}" ${attrPrefix}-pdf="${pdfPage}" ${attrPrefix}-ch="${chIdx}" ${attrPrefix}-title="${esc(node.title)}"`
             : '';
 
           const chevronBtn = hasKids
-            ? `<button type="button" data-toc-toggle="${node._id}" aria-expanded="${defaultOpen ? 'true' : 'false'}" class="w-6 h-6 rounded-lg hover:bg-black/10 inline-flex items-center justify-center shrink-0 text-[#666] transition-transform ${defaultOpen ? 'rotate-90' : ''}" title="Sổ ra / thu gọn">
+            ? `<button type="button" data-toc-toggle="${node._id}" aria-expanded="${defaultOpen ? 'true' : 'false'}" class="toc-chevron w-6 h-6 rounded-lg hover:bg-black/10 inline-flex items-center justify-center shrink-0 text-[#666] transition-transform ${defaultOpen ? 'rotate-90' : ''}" title="Sổ ra / thu gọn">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="m9 18 6-6-6-6"></path></svg>
               </button>`
             : '<span class="w-6 h-6 shrink-0"></span>';
@@ -26753,14 +26803,14 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
           const mainBtn = pageNum
             ? `<button type="button" ${pageAttr} class="flex-1 min-w-0 text-left flex items-start justify-between gap-2 py-0.5">
                 <span class="${txtCls} leading-snug line-clamp-2 flex-1">${esc(node.title)}</span>
-                <span class="px-1.5 py-0.5 rounded-md bg-black/5 text-[10px] font-bold text-[#555] tabular-nums shrink-0">${pageNum}</span>
+                <span class="toc-page-badge px-1.5 py-0.5 rounded-md bg-black/5 text-[10px] font-bold text-[#555] tabular-nums shrink-0">${pageNum}</span>
               </button>`
             : `<button type="button" ${hasKids ? `data-toc-toggle="${node._id}"` : ''} class="flex-1 min-w-0 text-left py-0.5">
                 <span class="${txtCls} leading-snug">${esc(node.title)}</span>
               </button>`;
 
           const kidsHtml = hasKids
-            ? `<div id="${node._id}" class="${defaultOpen ? '' : 'hidden'} space-y-0.5 mt-0.5 ${lvl === 2 ? 'ml-2 border-l border-black/10 pl-1' : ''}">${node.children.map(renderNode).join('')}</div>`
+            ? `<div id="${node._id}" class="${defaultOpen ? '' : 'hidden'} space-y-0.5 mt-0.5 ${lvl === 2 ? 'toc-kid-branch ml-2 border-l border-black/10 pl-1' : ''}">${node.children.map(renderNode).join('')}</div>`
             : '';
 
           return `<div class="${lvl === 1 ? 'mb-1.5' : ''}">
@@ -26775,7 +26825,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         return roots.map(renderNode).join('');
       };
 
-      window._bindTocAccordionToggles = function(container) {
+      window._bindTocAccordionToggles = function(container, bookId) {
         if (!container) return;
         container.querySelectorAll('[data-toc-toggle]').forEach(btn => {
           btn.addEventListener('click', (e) => {
@@ -26785,6 +26835,9 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
             if (!panel) return;
             const willOpen = panel.classList.contains('hidden');
             panel.classList.toggle('hidden', !willOpen);
+            if (bookId && typeof window._setTocNodeExpanded === 'function') {
+              window._setTocNodeExpanded(bookId, targetId, willOpen);
+            }
             // Rotate all chevron buttons tied to this panel
             container.querySelectorAll(`button[data-toc-toggle="${targetId}"]`).forEach(b => {
               if (b.querySelector('svg')) {
@@ -26855,7 +26908,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
             bodyHtml += unmatchedChapters.map(({ ch, idx }) => {
               const isCur = curChIdx === idx;
               return `
-              <button type="button" data-toc-ch="${idx}" class="w-full text-left px-2.5 py-2 rounded-xl hover:bg-[#F3F2EE] flex items-center justify-between gap-2 transition-colors ${isCur ? 'bg-[#F3F2EE] font-semibold' : 'font-medium text-[12px] text-[#3F443A]'}">
+              <button type="button" data-toc-ch="${idx}" class="toc-unmatched-ch w-full text-left px-2.5 py-2 rounded-xl hover:bg-[#F3F2EE] flex items-center justify-between gap-2 transition-colors ${isCur ? 'toc-row-cur bg-[#F3F2EE] font-semibold' : 'font-medium text-[12px] text-[#3F443A]'}">
                 <span class="truncate flex-1">${esc(ch.title || ('Chương ' + (idx + 1)))}</span>
               </button>`;
             }).join('');
@@ -26884,7 +26937,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
           }
         });
 
-        if (typeof window._bindTocAccordionToggles === 'function') window._bindTocAccordionToggles(list);
+        if (typeof window._bindTocAccordionToggles === 'function') window._bindTocAccordionToggles(list, book && book.id);
         list.querySelectorAll('[data-toc-page]').forEach(btn => {
           btn.addEventListener('click', async () => {
             const printedPage = Number(btn.dataset.tocPage) || 1;
@@ -26909,7 +26962,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
           });
         });
 
-        list.querySelectorAll('[data-toc-ch]').forEach(btn => {
+        list.querySelectorAll('[data-toc-ch]:not([data-toc-page])').forEach(btn => {
           btn.addEventListener('click', () => {
             const cIdx = Number(btn.dataset.tocCh) || 0;
             const body = document.getElementById('readerContentBody');
