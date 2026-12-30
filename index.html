@@ -3465,10 +3465,7 @@
 
       <!-- Reader Controls (Icon-only) -->
       <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-        <!-- Light/Dark Mode Toggle (Icon-only, mobile + PC) -->
-        <button id="readerThemeToggleBtn" type="button" class="w-8 h-8 rounded-full border border-current/15 hover:bg-black/5 inline-flex items-center justify-center" title="Chế độ sáng / tối" aria-label="Chế độ sáng / tối">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
-        </button>
+
 
         <!-- Font size (temporarily hidden) & Font family toggle (icon-only) -->
         <button id="readerFontDecBtn" type="button" class="hidden w-8 h-8 rounded-full border border-current/15 text-xs font-semibold hover:bg-black/5 items-center justify-center" title="Giảm cỡ chữ" aria-label="Giảm cỡ chữ">A-</button>
@@ -3501,74 +3498,97 @@
           </div>
         </div>
 
-        <!-- Contents (TOC) -->
+        <!-- 1. Contents (TOC) -->
         <button id="readerContentsBtn" type="button" class="w-8 h-8 rounded-full border border-current/15 hover:bg-black/5 inline-flex items-center justify-center" title="Mục lục" aria-label="Mục lục">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><line x1="8" x2="21" y1="6" y2="6"></line><line x1="8" x2="21" y1="12" y2="12"></line><line x1="8" x2="21" y1="18" y2="18"></line><line x1="3" x2="3.01" y1="6" y2="6"></line><line x1="3" x2="3.01" y1="12" y2="12"></line><line x1="3" x2="3.01" y1="18" y2="18"></line></svg>
         </button>
 
-        <!-- PDF Zoom & Fit Dropdown (Magnifier+ icon, PDF only) -->
-        <div id="pdfZoomWrap" class="relative hidden inline-flex">
-          <button id="readerZoomBtn" type="button" class="w-8 h-8 rounded-full border border-current/15 hover:bg-black/5 inline-flex items-center justify-center" title="Thu phóng &amp; Vừa trang" aria-label="Thu phóng &amp; Vừa trang">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line><line x1="11" x2="11" y1="8" y2="14"></line><line x1="8" x2="14" y1="11" y2="11"></line></svg>
+        <!-- 2. In-book Search Toggle -->
+        <button id="readerSearchBtn" type="button" class="w-8 h-8 rounded-full border border-current/15 hover:bg-black/5 inline-flex items-center justify-center" title="Tìm trong sách" aria-label="Tìm trong sách">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line></svg>
+        </button>
+
+        <!-- 3. Unified Tools Popup (Theme, Brine Robot, Comments, Fullscreen, Zoom, Layout) -->
+        <div id="readerToolsWrap" class="relative inline-flex">
+          <button id="readerToolsBtn" type="button" class="w-8 h-8 rounded-full border border-current/15 hover:bg-black/5 inline-flex items-center justify-center" title="Công cụ đọc" aria-label="Công cụ đọc">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="18" y2="18"></line><circle cx="9" cy="6" r="2" fill="currentColor"></circle><circle cx="15" cy="12" r="2" fill="currentColor"></circle><circle cx="10" cy="18" r="2" fill="currentColor"></circle></svg>
           </button>
-          <div id="readerZoomMenu" class="hidden absolute right-0 top-10 z-[72] w-48 p-2.5 rounded-2xl bg-white text-[#2C3128] border border-black/10 shadow-2xl space-y-2 text-xs">
-            <div class="grid grid-cols-3 gap-1">
-              <button id="pdfFitWidthBtn" data-pdf-fit="width" type="button" title="Vừa chiều ngang" aria-label="Vừa chiều ngang" class="h-8 rounded-xl border border-black/10 hover:bg-black/5 inline-flex items-center justify-center transition-colors">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="m7 8-4 4 4 4"></path><path d="m17 8 4 4-4 4"></path><line x1="3" x2="21" y1="12" y2="12"></line></svg>
+          <div id="readerToolsMenu" class="hidden absolute right-0 top-10 z-[72] w-64 p-3 rounded-2xl bg-white text-[#2C3128] border border-black/10 shadow-2xl space-y-2.5 text-xs">
+            <!-- Quick icon actions row: Sáng/Tối, Brine (robot), Bình luận, Toàn màn hình -->
+            <div class="grid grid-cols-4 gap-1.5 pb-2 border-b border-black/10">
+              <button id="readerThemeToggleBtn" type="button" class="h-9 rounded-xl border border-black/10 hover:bg-black/5 inline-flex items-center justify-center" title="Chế độ sáng / tối" aria-label="Chế độ sáng / tối">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
               </button>
-              <button id="pdfFitHeightBtn" data-pdf-fit="height" type="button" title="Vừa chiều dọc" aria-label="Vừa chiều dọc" class="h-8 rounded-xl border border-black/10 hover:bg-black/5 inline-flex items-center justify-center transition-colors">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="m8 7 4-4 4 4"></path><path d="m8 17 4 4 4-4"></path><line x1="12" x2="12" y1="3" y2="21"></line></svg>
+              <button id="readerBrineBtn" type="button" class="h-9 rounded-xl border border-black/10 hover:bg-black/5 inline-flex items-center justify-center" title="Bật/tắt Brine" aria-label="Bật/tắt Brine">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><rect x="4" y="8" width="16" height="11" rx="3"></rect><line x1="12" x2="12" y1="4" y2="8"></line><circle cx="12" cy="3" r="1"></circle><circle cx="9" cy="13.5" r="1" fill="currentColor"></circle><circle cx="15" cy="13.5" r="1" fill="currentColor"></circle><line x1="9" x2="15" y1="16.5" y2="16.5"></line></svg>
               </button>
-              <button id="pdfFitPageBtn" data-pdf-fit="page" type="button" title="Vừa toàn trang" aria-label="Vừa toàn trang" class="h-8 rounded-xl border border-black/10 hover:bg-black/5 inline-flex items-center justify-center transition-colors">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="m9 15 6-6"></path><path d="M15 13V9h-4"></path></svg>
+              <button id="readerCommentsBtn" type="button" class="relative h-9 rounded-xl border border-black/10 hover:bg-black/5 inline-flex items-center justify-center" title="Bình luận" aria-label="Bình luận">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                <span id="readerCommentsCount" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-bold leading-4 text-center tabular-nums" style="background-color: var(--app-c1, #2872A6); color: #FFFFFF;">0</span>
+              </button>
+              <button id="readerFullscreenBtn" type="button" class="h-9 rounded-xl border border-black/10 hover:bg-black/5 inline-flex items-center justify-center" title="Toàn màn hình" aria-label="Toàn màn hình">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" x2="14" y1="3" y2="10"></line><line x1="3" x2="10" y1="21" y2="14"></line></svg>
               </button>
             </div>
-            <div class="flex items-center justify-between gap-1 pt-1 border-t border-black/10">
-              <button id="pdfZoomOutBtn" type="button" title="Thu nhỏ" aria-label="Thu nhỏ" class="w-8 h-8 rounded-xl border border-black/10 hover:bg-black/5 inline-flex items-center justify-center transition-colors">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><line x1="5" x2="19" y1="12" y2="12"></line></svg>
-              </button>
-              <span id="pdfZoomLabel" class="text-xs font-semibold tabular-nums min-w-[44px] text-center">100%</span>
-              <button id="pdfZoomInBtn" type="button" title="Phóng to" aria-label="Phóng to" class="w-8 h-8 rounded-xl border border-black/10 hover:bg-black/5 inline-flex items-center justify-center transition-colors">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><line x1="12" x2="12" y1="5" y2="19"></line><line x1="5" x2="19" y1="12" y2="12"></line></svg>
-              </button>
+
+            <!-- PDF Zoom & Fit (shown for PDF only) -->
+            <div id="pdfZoomWrap" class="hidden space-y-2 pb-2 border-b border-black/10">
+              <div class="text-[10px] font-semibold uppercase tracking-wider opacity-60">Thu phóng &amp; Vừa trang</div>
+              <div id="readerZoomMenu" class="space-y-1.5">
+                <div class="grid grid-cols-3 gap-1">
+                  <button id="pdfFitWidthBtn" data-pdf-fit="width" type="button" title="Vừa chiều ngang" aria-label="Vừa chiều ngang" class="h-8 rounded-xl border border-black/10 hover:bg-black/5 inline-flex items-center justify-center transition-colors">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="m7 8-4 4 4 4"></path><path d="m17 8 4 4-4 4"></path><line x1="3" x2="21" y1="12" y2="12"></line></svg>
+                  </button>
+                  <button id="pdfFitHeightBtn" data-pdf-fit="height" type="button" title="Vừa chiều dọc" aria-label="Vừa chiều dọc" class="h-8 rounded-xl border border-black/10 hover:bg-black/5 inline-flex items-center justify-center transition-colors">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="m8 7 4-4 4 4"></path><path d="m8 17 4 4 4-4"></path><line x1="12" x2="12" y1="3" y2="21"></line></svg>
+                  </button>
+                  <button id="pdfFitPageBtn" data-pdf-fit="page" type="button" title="Vừa toàn trang" aria-label="Vừa toàn trang" class="h-8 rounded-xl border border-black/10 hover:bg-black/5 inline-flex items-center justify-center transition-colors">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="m9 15 6-6"></path><path d="M15 13V9h-4"></path></svg>
+                  </button>
+                </div>
+                <div class="flex items-center justify-between gap-1">
+                  <button id="pdfZoomOutBtn" type="button" title="Thu nhỏ" aria-label="Thu nhỏ" class="w-8 h-8 rounded-xl border border-black/10 hover:bg-black/5 inline-flex items-center justify-center transition-colors">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><line x1="5" x2="19" y1="12" y2="12"></line></svg>
+                  </button>
+                  <span id="pdfZoomLabel" class="text-xs font-semibold tabular-nums min-w-[44px] text-center">100%</span>
+                  <button id="pdfZoomInBtn" type="button" title="Phóng to" aria-label="Phóng to" class="w-8 h-8 rounded-xl border border-black/10 hover:bg-black/5 inline-flex items-center justify-center transition-colors">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><line x1="12" x2="12" y1="5" y2="19"></line><line x1="5" x2="19" y1="12" y2="12"></line></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- View Layout controls -->
+            <div id="readerLayoutMenu" class="space-y-2 text-xs">
+              <div class="space-y-1">
+                <div class="text-[10px] font-semibold uppercase tracking-wider opacity-60">Hiển thị</div>
+                <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-black/5">
+                  <button type="button" data-rl-flow="continuous" class="px-2 py-1.5 rounded-lg font-medium transition-colors">Liên tục</button>
+                  <button type="button" data-rl-flow="paged" class="px-2 py-1.5 rounded-lg font-medium transition-colors">Từng trang</button>
+                </div>
+              </div>
+              <div id="rlDirSection" class="space-y-1">
+                <div class="text-[10px] font-semibold uppercase tracking-wider opacity-60">Hướng cuộn</div>
+                <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-black/5">
+                  <button type="button" data-rl-dir="vertical" class="px-2 py-1.5 rounded-lg font-medium transition-colors">Dọc</button>
+                  <button type="button" data-rl-dir="horizontal" class="px-2 py-1.5 rounded-lg font-medium transition-colors">Ngang</button>
+                </div>
+              </div>
+              <div id="rlSpreadSection" class="space-y-1">
+                <div class="text-[10px] font-semibold uppercase tracking-wider opacity-60">Số trang</div>
+                <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-black/5">
+                  <button type="button" data-rl-spread="1" class="px-2 py-1.5 rounded-lg font-medium transition-colors">1 trang</button>
+                  <button type="button" data-rl-spread="2" class="px-2 py-1.5 rounded-lg font-medium transition-colors">2 trang</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Unified View Layout Dropdown (1/2 pages, Vertical/Horizontal, Continuous/Paged) -->
-        <div id="readerLayoutWrap" class="relative inline-flex">
-          <button id="readerLayoutBtn" type="button" class="w-8 h-8 rounded-full border border-current/15 hover:bg-black/5 inline-flex items-center justify-center" title="Bố cục trang" aria-label="Bố cục trang">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" x2="21" y1="9" y2="9"></line><line x1="12" x2="12" y1="9" y2="21"></line></svg>
-          </button>
-          <div id="readerLayoutMenu" class="hidden absolute right-0 top-10 z-[72] w-60 p-3 rounded-2xl bg-white text-[#2C3128] border border-black/10 shadow-2xl space-y-2.5 text-xs">
-            <div class="space-y-1">
-              <div class="text-[10px] font-semibold uppercase tracking-wider opacity-60">Hiển thị</div>
-              <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-black/5">
-                <button type="button" data-rl-flow="continuous" class="px-2 py-1.5 rounded-lg font-medium transition-colors">Liên tục</button>
-                <button type="button" data-rl-flow="paged" class="px-2 py-1.5 rounded-lg font-medium transition-colors">Từng trang</button>
-              </div>
-            </div>
-            <div id="rlDirSection" class="space-y-1">
-              <div class="text-[10px] font-semibold uppercase tracking-wider opacity-60">Hướng cuộn</div>
-              <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-black/5">
-                <button type="button" data-rl-dir="vertical" class="px-2 py-1.5 rounded-lg font-medium transition-colors">Dọc</button>
-                <button type="button" data-rl-dir="horizontal" class="px-2 py-1.5 rounded-lg font-medium transition-colors">Ngang</button>
-              </div>
-            </div>
-            <div id="rlSpreadSection" class="space-y-1">
-              <div class="text-[10px] font-semibold uppercase tracking-wider opacity-60">Số trang</div>
-              <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-black/5">
-                <button type="button" data-rl-spread="1" class="px-2 py-1.5 rounded-lg font-medium transition-colors">1 trang</button>
-                <button type="button" data-rl-spread="2" class="px-2 py-1.5 rounded-lg font-medium transition-colors">2 trang</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Page Jump Chip (PDF only) -->
+        <!-- 4. Outermost Page Number Box (styled like a rounded sheet of paper, number only) -->
         <div id="readerPageJumpWrap" class="relative hidden inline-flex items-center">
-          <button id="readerPageJumpBtn" type="button" class="h-8 px-2.5 rounded-full border border-current/15 hover:bg-black/5 inline-flex items-center gap-1 text-[11px] font-semibold tabular-nums whitespace-nowrap" title="Nhấn để nhập số trang" aria-label="Chuyển trang">
-            <span id="readerPageJumpLabel">1 / 1</span>
+          <button id="readerPageJumpBtn" type="button" class="min-w-[30px] h-8 px-1.5 rounded-[7px] border border-current/25 hover:bg-black/5 inline-flex items-center justify-center text-[12px] font-bold tabular-nums leading-none whitespace-nowrap" title="Nhấn để nhập số trang" aria-label="Chuyển trang">
+            <span id="readerPageJumpLabel">1</span>
           </button>
           <div id="readerPageJumpPop" class="hidden absolute right-0 top-10 z-[72] w-56 p-2.5 rounded-2xl bg-white text-[#2C3128] border border-black/10 shadow-2xl space-y-2">
             <div class="flex items-center gap-1.5">
@@ -3581,27 +3601,6 @@
             </div>
           </div>
         </div>
-
-        <!-- In-book Search Toggle -->
-        <button id="readerSearchBtn" type="button" class="w-8 h-8 rounded-full border border-current/15 hover:bg-black/5 inline-flex items-center justify-center" title="Tìm trong sách" aria-label="Tìm trong sách">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line></svg>
-        </button>
-
-        <!-- Brine Assistant Toggle -->
-        <button id="readerBrineBtn" type="button" class="w-8 h-8 rounded-full border border-current/15 hover:bg-black/5 inline-flex items-center justify-center" title="Bật/tắt Brine" aria-label="Bật/tắt Brine">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"></path><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8Z"></path></svg>
-        </button>
-
-        <!-- Reader Comments (Icon + count badge) -->
-        <button id="readerCommentsBtn" type="button" class="relative w-8 h-8 rounded-full border border-current/15 hover:bg-black/5 inline-flex items-center justify-center" title="Bình luận" aria-label="Bình luận">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-          <span id="readerCommentsCount" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-bold leading-4 text-center tabular-nums" style="background-color: var(--app-c1, #2872A6); color: #FFFFFF;">0</span>
-        </button>
-
-        <!-- Fullscreen (Icon-only) -->
-        <button id="readerFullscreenBtn" type="button" class="w-8 h-8 rounded-full border border-current/15 hover:bg-black/5 inline-flex items-center justify-center" title="Toàn màn hình" aria-label="Toàn màn hình">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" x2="14" y1="3" y2="10"></line><line x1="3" x2="10" y1="21" y2="14"></line></svg>
-        </button>
 
       </div>
     </div>
@@ -5755,13 +5754,18 @@
             <div class="mt-6 pt-5 border-t border-sand space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <h4 class="text-base sm:text-lg font-bold text-ink tracking-tight">${(() => { const _chs = Array.isArray(book.chapters) ? book.chapters : []; const _cnt = _chs.filter(ch => { const raw = String((ch && (ch.title || ch.fileName)) || '').trim(); if (!raw) return false; const norm = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/\.pdf$/i, '').replace(/^[\d\s._\-–—]+/, '').trim().toLowerCase(); return !/^(bia|bia sach|trang bia|cover|front\s*cover|muc luc|table of contents|contents|toc)(\b|\s|$)/.test(norm); }).length; return _cnt; })()} chương</h4>
-                <div class="inline-flex items-center gap-0.5 p-0.5 rounded-full" style="background-color: var(--app-soft, #F3F2EE);">
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" id="detailParseTocBtn" class="h-7 px-2.5 rounded-full border border-sand hover:bg-sand/40 text-[11px] font-semibold text-ink inline-flex items-center gap-1 shrink-0" title="Đọc số trang từ file Mục lục PDF">
+                    <span>${(book.tocPageMap && Array.isArray(book.tocPageMap.chapterRanges) && book.tocPageMap.chapterRanges.length) ? '✓ Mục lục' : 'Đọc mục lục'}</span>
+                  </button>
+                  <div class="inline-flex items-center gap-0.5 p-0.5 rounded-full" style="background-color: var(--app-soft, #F3F2EE);">
                   <button type="button" id="detailChModeGridBtn" title="Bìa chương" aria-label="Bìa chương" class="w-7 h-7 rounded-full inline-flex items-center justify-center transition-colors shrink-0" style="${chMode === 'grid' ? 'background-color: var(--app-surface, #FFFFFF); color: var(--app-text, #2C3128); box-shadow: 0 1px 3px rgba(0,0,0,0.12);' : 'color: var(--app-muted, #8A8D84);'}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg>
                   </button>
                   <button type="button" id="detailChModeListBtn" title="Danh sách" aria-label="Danh sách" class="w-7 h-7 rounded-full inline-flex items-center justify-center transition-colors shrink-0" style="${chMode === 'list' ? 'background-color: var(--app-surface, #FFFFFF); color: var(--app-text, #2C3128); box-shadow: 0 1px 3px rgba(0,0,0,0.12);' : 'color: var(--app-muted, #8A8D84);'}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><line x1="8" x2="21" y1="6" y2="6"></line><line x1="8" x2="21" y1="12" y2="12"></line><line x1="8" x2="21" y1="18" y2="18"></line><line x1="3" x2="3.01" y1="6" y2="6"></line><line x1="3" x2="3.01" y1="12" y2="12"></line><line x1="3" x2="3.01" y1="18" y2="18"></line></svg>
                   </button>
+                  </div>
                 </div>
               </div>
               ${chMode === 'list' ? `
@@ -5793,16 +5797,27 @@
         modal.classList.remove('hidden');
         refreshIcons();
 
-        const jumpToEnteredPage = () => {
+        const jumpToEnteredPage = async () => {
           const raw = Number(document.getElementById('detailGoPageInput')?.value);
           if (!raw || raw < 1) return;
-          const target = book.totalPages > 0 ? Math.min(book.totalPages, Math.floor(raw)) : Math.floor(raw);
-          book.currentPage = target;
+          const printedP = Math.floor(raw);
+          const resolved = (typeof window._resolvePrintedPageTarget === 'function')
+            ? window._resolvePrintedPageTarget(book, printedP)
+            : null;
+          const targetCh = (resolved && resolved.chapterIdx !== null && resolved.chapterIdx !== undefined)
+            ? resolved.chapterIdx
+            : (hasChapters ? (book.lastChapterIdx || 0) : undefined);
+          const targetPdfP = resolved ? Math.max(1, resolved.pdfPage) : (book.totalPages > 0 ? Math.min(book.totalPages, printedP) : printedP);
+          book.currentPage = targetPdfP;
+          if (hasChapters && targetCh !== undefined) book.lastChapterIdx = targetCh;
           book.updatedAt = Date.now();
           saveData();
           modal.classList.add('hidden');
-          openReaderModal(book.id, hasChapters ? (book.lastChapterIdx || 0) : undefined);
-          setTimeout(() => { if (typeof readerGoToPage === 'function') readerGoToPage(target); }, 250);
+          await openReaderModal(book.id, targetCh);
+          setTimeout(() => {
+            if (typeof window._readerJumpTo === 'function') window._readerJumpTo(targetPdfP);
+            else if (typeof readerGoToPage === 'function') readerGoToPage(targetPdfP);
+          }, 300);
         };
 
         document.getElementById('detailReadBtn').addEventListener('click', () => {
@@ -5813,6 +5828,15 @@
         document.getElementById('detailGoPageBtn')?.addEventListener('click', jumpToEnteredPage);
         document.getElementById('detailGoPageInput')?.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') { e.preventDefault(); jumpToEnteredPage(); }
+        });
+        document.getElementById('detailParseTocBtn')?.addEventListener('click', async () => {
+          if (typeof window._parseBookTocFromPdf === 'function') {
+            const btn = document.getElementById('detailParseTocBtn');
+            if (btn) btn.textContent = 'Đang đọc...';
+            const ok = await window._parseBookTocFromPdf(book.id);
+            if (ok) openDetailModal(book.id);
+            else if (btn) btn.textContent = 'Đọc mục lục';
+          }
         });
         document.getElementById('detailEditBtn')?.addEventListener('click', () => {
           window._returnToBookDetailId = book.id;
@@ -7708,7 +7732,7 @@
         }
       }
 
-      window._getReaderBridge = () => ({ state, readerState, saveData, applyReaderAppearance, exitImmersiveFullscreen, renderPdfPage, renderLibrary, renderCover });
+      window._getReaderBridge = () => ({ state, readerState, saveData, applyReaderAppearance, exitImmersiveFullscreen, renderPdfPage, renderLibrary, renderCover, getBookBinary, saveBookBinary, fetchDriveFileBinary });
 
       document.getElementById('readerFullscreenBtn').addEventListener('click', async () => {
         const modal = document.getElementById('readerModal');
@@ -9165,6 +9189,7 @@
             quotes: Array.isArray(b.quotes) ? b.quotes : [],
             readerComments: Array.isArray(b.readerComments) ? b.readerComments : [],
             coverUpdatedAt: _syncTsToMs(b.coverUpdatedAt || 0),
+            tocPageMap: b.tocPageMap || null,
             updatedAt: _syncTsToMs(b.updatedAt || b.addedAt || 0)
           };
           if (typeof b.coverImg === 'string' && b.coverImg) {
@@ -9335,6 +9360,7 @@
             }
 
             if (remoteTime > localTime) {
+              if (rm.tocPageMap && typeof rm.tocPageMap === 'object') b.tocPageMap = rm.tocPageMap;
               if (rm.title) b.title = rm.title;
               if (typeof rm.author === 'string') b.author = rm.author;
               if (rm.genre) b.genre = rm.genre;
@@ -22007,7 +22033,11 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         const bd = document.getElementById('geminiBackdrop');
         const btn = document.getElementById('geminiBackdropToggleBtn');
         const isOpen = modal && !modal.classList.contains('hidden');
-        if (bd) bd.classList.toggle('hidden', !(isOpen && brineBackdropEnabled));
+        if (bd) {
+          const showBd = !!(isOpen && brineBackdropEnabled);
+          bd.classList.toggle('hidden', !showBd);
+          bd.style.pointerEvents = showBd ? 'auto' : 'none';
+        }
         if (modal) {
           modal.classList.toggle('shadow-2xl', brineBackdropEnabled);
           modal.classList.toggle('shadow-[0_10px_32px_rgba(0,0,0,0.16)]', !brineBackdropEnabled);
@@ -22072,6 +22102,8 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         if (typeof unlockBackgroundForBrineKeyboard === 'function') unlockBackgroundForBrineKeyboard();
         document.getElementById('geminiModal').classList.add('hidden');
         syncBrineBackdrop();
+        const _bdFix = document.getElementById('geminiBackdrop');
+        if (_bdFix) { _bdFix.classList.add('hidden'); _bdFix.style.pointerEvents = 'none'; }
         const wrap = document.getElementById('brineBubbleWrapper');
         if (wrap) wrap.classList.toggle('hidden', !isBrineBubbleVisible());
         const mobileNav = document.getElementById('mobileBottomNav');
@@ -22092,6 +22124,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         if (!el) return { wasDragged: () => false };
         let dragging = false;
         let moved = false;
+        let activePointerId = null;
         let startX = 0, startY = 0, origLeft = 0, origTop = 0;
 
         function clampAndApply(left, top) {
@@ -22127,6 +22160,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
           if (e.button !== undefined && e.button !== 0) return;
           dragging = true;
           moved = false;
+          activePointerId = e.pointerId;
           startX = e.clientX;
           startY = e.clientY;
           const rect = el.getBoundingClientRect();
@@ -22135,7 +22169,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
           try { dragHandle.setPointerCapture(e.pointerId); } catch (_) {}
         });
         dragHandle.addEventListener('pointermove', (e) => {
-          if (!dragging) return;
+          if (!dragging || (activePointerId !== null && e.pointerId !== activePointerId)) return;
           const dx = e.clientX - startX;
           const dy = e.clientY - startY;
           if (!moved && Math.hypot(dx, dy) > 6) moved = true;
@@ -22143,18 +22177,31 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
             clampAndApply(origLeft + dx, origTop + dy);
           }
         });
-        const endDrag = (e) => {
-          if (!dragging) return;
+        const resetDragState = () => {
+          const wasMoved = moved;
+          if (activePointerId !== null) {
+            try { dragHandle.releasePointerCapture(activePointerId); } catch (_) {}
+          }
           dragging = false;
-          try { dragHandle.releasePointerCapture(e.pointerId); } catch (_) {}
-          if (moved) {
+          activePointerId = null;
+          if (wasMoved) {
             const pos = clampAndApply(parseFloat(el.style.left) || origLeft, parseFloat(el.style.top) || origTop);
             try { localStorage.setItem(storageKey, JSON.stringify(pos)); } catch (_) {}
             setTimeout(() => { moved = false; }, 40);
+          } else {
+            moved = false;
           }
+        };
+        const endDrag = (e) => {
+          if (!dragging) return;
+          if (activePointerId !== null && e && e.pointerId !== undefined && e.pointerId !== activePointerId) return;
+          resetDragState();
         };
         dragHandle.addEventListener('pointerup', endDrag);
         dragHandle.addEventListener('pointercancel', endDrag);
+        dragHandle.addEventListener('lostpointercapture', endDrag);
+        window.addEventListener('blur', resetDragState);
+        document.addEventListener('visibilitychange', () => { if (document.hidden) resetDragState(); });
 
         return { wasDragged: () => moved, restorePos };
       }
@@ -26587,32 +26634,109 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         if (!list) return;
         const { book } = getCurrentReaderBook();
         if (!book) { list.innerHTML = '<div class="text-muted italic p-2">Trống</div>'; return; }
+        const br = getBridge();
         const chapters = Array.isArray(book.chapters) ? book.chapters : [];
-        if (chapters.length === 0) {
+        const tocEntries = (book.tocPageMap && Array.isArray(book.tocPageMap.entries)) ? book.tocPageMap.entries : [];
+        const chRanges = (book.tocPageMap && Array.isArray(book.tocPageMap.chapterRanges)) ? book.tocPageMap.chapterRanges : [];
+        const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+        if (chapters.length === 0 && tocEntries.length === 0) {
           list.innerHTML = '<div class="text-muted italic p-2">Chưa có mục lục.</div>';
           return;
         }
-        list.innerHTML = chapters.map((ch, idx) => `
-          <button type="button" data-toc-ch="${idx}" class="w-full text-left px-3 py-2 rounded-xl hover:bg-[#F3F2EE] font-medium truncate transition-colors">
-            ${String(ch.title || ('Chương ' + (idx + 1))).replace(/</g, '&lt;')}
+
+        const mode = window._readerContentsMode || (tocEntries.length > 0 ? 'toc' : 'chapters');
+        const toggleHtml = (tocEntries.length > 0 && chapters.length > 0) ? `
+          <div class="grid grid-cols-2 gap-1 p-1 mb-2 rounded-xl bg-[#F3F2EE]">
+            <button type="button" data-rc-mode="toc" class="py-1.5 rounded-lg text-[11px] font-semibold transition-colors ${mode === 'toc' ? 'bg-white text-[#2C3128] shadow-sm' : 'text-[#8A8D84]'}">Mục lục (${tocEntries.length})</button>
+            <button type="button" data-rc-mode="chapters" class="py-1.5 rounded-lg text-[11px] font-semibold transition-colors ${mode === 'chapters' ? 'bg-white text-[#2C3128] shadow-sm' : 'text-[#8A8D84]'}">Chương (${chapters.length})</button>
+          </div>
+        ` : '';
+
+        const parseBanner = (tocEntries.length === 0 && chapters.length > 0) ? `
+          <button type="button" id="readerDrawerParseTocBtn" class="w-full mb-2 px-3 py-2 rounded-xl border border-dashed border-black/15 hover:bg-[#F3F2EE] text-[11px] font-semibold text-[#2C3128] text-center transition-colors">
+            Đọc mục lục từ file Mục lục PDF
           </button>
-        `).join('');
+        ` : '';
+
+        let bodyHtml = '';
+        if (mode === 'toc' && tocEntries.length > 0) {
+          bodyHtml = tocEntries.map((e, i) => `
+            <button type="button" data-toc-page="${Number(e.page) || 1}" data-toc-title="${esc(e.title)}" class="w-full text-left px-2.5 py-2 rounded-xl hover:bg-[#F3F2EE] flex items-start justify-between gap-2 transition-colors">
+              <span class="font-medium text-[#2C3128] leading-snug line-clamp-2 flex-1">${esc(e.title)}</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-black/5 text-[10px] font-bold text-[#555] tabular-nums shrink-0">tr.${Number(e.page) || ''}</span>
+            </button>
+          `).join('');
+        } else {
+          bodyHtml = chapters.map((ch, idx) => {
+            const rng = chRanges.find(r => Number(r.chapterIdx) === idx);
+            const curChIdx = br && br.readerState ? Number(br.readerState.chapterIdx) : -1;
+            const isCur = curChIdx === idx;
+            return `
+            <button type="button" data-toc-ch="${idx}" class="w-full text-left px-3 py-2 rounded-xl hover:bg-[#F3F2EE] flex items-center justify-between gap-2 transition-colors ${isCur ? 'bg-[#F3F2EE] font-semibold' : 'font-medium'}">
+              <span class="truncate flex-1">${esc(ch.title || ('Chương ' + (idx + 1)))}</span>
+              ${rng ? `<span class="text-[10px] text-[#8A8D84] tabular-nums shrink-0">tr.${rng.startPage}${rng.endPage && rng.endPage < 9000 ? '–' + rng.endPage : '+'}</span>` : ''}
+            </button>`;
+          }).join('');
+        }
+
+        list.innerHTML = toggleHtml + parseBanner + bodyHtml;
+
+        list.querySelectorAll('[data-rc-mode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            window._readerContentsMode = btn.dataset.rcMode;
+            renderContentsDrawer();
+          });
+        });
+
+        list.querySelector('#readerDrawerParseTocBtn')?.addEventListener('click', async () => {
+          const btn = list.querySelector('#readerDrawerParseTocBtn');
+          if (btn) btn.textContent = 'Đang đọc mục lục...';
+          if (typeof window._parseBookTocFromPdf === 'function') {
+            const ok = await window._parseBookTocFromPdf(book.id);
+            if (ok) { window._readerContentsMode = 'toc'; renderContentsDrawer(); }
+            else if (btn) btn.textContent = 'Đọc mục lục từ file Mục lục PDF';
+          }
+        });
+
+        list.querySelectorAll('[data-toc-page]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const printedPage = Number(btn.dataset.tocPage) || 1;
+            const titleTxt = btn.dataset.tocTitle || '';
+            const resolved = (typeof window._resolvePrintedPageTarget === 'function')
+              ? window._resolvePrintedPageTarget(book, printedPage)
+              : null;
+            document.getElementById('readerContentsDrawer')?.classList.add('hidden');
+            if (resolved) {
+              if (typeof window._readerJumpTo === 'function') {
+                await window._readerJumpTo(resolved.pdfPage, { chapterIdx: resolved.chapterIdx, query: titleTxt.split(/[—:(]/)[0].trim().slice(0, 32) });
+              }
+            } else if (typeof window._readerJumpTo === 'function') {
+              await window._readerJumpTo(printedPage);
+            }
+          });
+        });
+
         list.querySelectorAll('[data-toc-ch]').forEach(btn => {
           btn.addEventListener('click', () => {
             const cIdx = Number(btn.dataset.tocCh) || 0;
             const body = document.getElementById('readerContentBody');
             const area = document.getElementById('readerScrollArea');
             const ch = chapters[cIdx];
-            if (body && ch && ch.content) {
-              body.innerHTML = ch.content;
-              setTimeout(hydrateMarksInBody, 30);
+            if (book.isMultiPart && ch && ch.driveFileId && typeof openReaderModal === 'function') {
+              openReaderModal(book.id, cIdx);
+            } else {
+              if (body && ch && ch.content) {
+                body.innerHTML = ch.content;
+                setTimeout(hydrateMarksInBody, 30);
+              }
+              const sel = document.getElementById('epubChapterSelect');
+              if (sel && sel.options.length > cIdx) {
+                sel.value = String(cIdx);
+                sel.dispatchEvent(new Event('change'));
+              }
+              if (area) { area.scrollTop = 0; area.scrollLeft = 0; }
             }
-            const sel = document.getElementById('epubChapterSelect');
-            if (sel && sel.options.length > cIdx) {
-              sel.value = String(cIdx);
-              sel.dispatchEvent(new Event('change'));
-            }
-            if (area) { area.scrollTop = 0; area.scrollLeft = 0; }
             document.getElementById('readerContentsDrawer')?.classList.add('hidden');
           });
         });
@@ -27899,9 +28023,17 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
       }
 
       function findChapterForPrintedPage(bookId, printedPage) {
+        const pp = Number(printedPage);
+        const br = getBridge();
+        const book = (br && br.state && br.state.data && Array.isArray(br.state.data.books))
+          ? br.state.data.books.find(b => b.id === bookId)
+          : null;
+        if (book) {
+          const resolved = resolvePrintedPageTarget(book, pp);
+          if (resolved) return resolved;
+        }
         const bRec = _pageOffsets[bookId];
         if (!bRec || !bRec.chapters) return null;
-        const pp = Number(printedPage);
         for (const [ciStr, rec] of Object.entries(bRec.chapters)) {
           if (rec && pp >= rec.startPage && pp <= rec.endPage) {
             return { chapterIdx: Number(ciStr), pdfPage: pp - rec.offset, offset: rec.offset };
@@ -27909,6 +28041,140 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         }
         return null;
       }
+
+      // Unified resolver: uses book.tocPageMap.chapterRanges (parsed from Mục lục.pdf) + calibrated PDF offsets
+      function resolvePrintedPageTarget(book, printedPage) {
+        const pp = Math.floor(Number(printedPage));
+        if (!book || !Number.isFinite(pp) || pp < 1) return null;
+        const ranges = (book.tocPageMap && Array.isArray(book.tocPageMap.chapterRanges)) ? book.tocPageMap.chapterRanges : [];
+        if (ranges.length > 0) {
+          const match = ranges.find(r => pp >= r.startPage && (r.endPage === null || r.endPage === undefined || pp <= r.endPage));
+          if (match) {
+            const chIdx = Number(match.chapterIdx);
+            const offRec = getStoredOffset(book.id, chIdx);
+            const offset = offRec ? offRec.offset : (match.startPage - 1);
+            return { chapterIdx: chIdx, pdfPage: Math.max(1, pp - offset), offset, fromToc: true };
+          }
+        }
+        const bRec = _pageOffsets[book.id];
+        if (bRec && bRec.chapters) {
+          for (const [ciStr, rec] of Object.entries(bRec.chapters)) {
+            if (rec && pp >= rec.startPage && pp <= rec.endPage) {
+              return { chapterIdx: Number(ciStr), pdfPage: Math.max(1, pp - rec.offset), offset: rec.offset };
+            }
+          }
+        }
+        return null;
+      }
+      window._resolvePrintedPageTarget = resolvePrintedPageTarget;
+
+      // Parse Mục lục.pdf (or TOC chapter) into book.tocPageMap = { entries, chapterRanges, updatedAt }
+      window._parseBookTocFromPdf = async function(bookId) {
+        const br = getBridge();
+        if (!br || !br.state || !br.state.data || typeof pdfjsLib === 'undefined') return false;
+        const book = (br.state.data.books || []).find(b => b.id === bookId);
+        if (!book || !Array.isArray(book.chapters) || book.chapters.length === 0) return false;
+        const tocIdx = book.chapters.findIndex(ch => {
+          const raw = normText(String((ch && (ch.title || ch.fileName)) || '').replace(/\.pdf$/i, '').replace(/^[\d\s._\-–—]+/, '').trim());
+          return /^(muc luc|table of contents|contents|toc)(\b|\s|$)/.test(raw);
+        });
+        if (tocIdx === -1) {
+          if (typeof showToast === 'function') showToast('Không tìm thấy file Mục lục trong thư mục sách');
+          return false;
+        }
+        const tocCh = book.chapters[tocIdx];
+        const binKey = 'drv_ch_' + tocCh.driveFileId;
+        let bin = typeof br.getBookBinary === 'function' ? await br.getBookBinary(binKey) : null;
+        if (!bin && tocCh.driveFileId && typeof br.fetchDriveFileBinary === 'function') {
+          bin = await br.fetchDriveFileBinary(tocCh.driveFileId, tocCh.title);
+          if (bin && typeof br.saveBookBinary === 'function') await br.saveBookBinary(binKey, bin);
+        }
+        if (!bin) {
+          if (typeof showToast === 'function') showToast('Không tải được file Mục lục PDF');
+          return false;
+        }
+        try {
+          const data = (bin instanceof Uint8Array) ? bin : new Uint8Array(bin);
+          const pdf = await pdfjsLib.getDocument({ data }).promise;
+          const entries = [];
+          for (let p = 1; p <= pdf.numPages; p++) {
+            const pg = await pdf.getPage(p);
+            const tc = await pg.getTextContent();
+            // Group text items by Y coordinate to rebuild each visual TOC line intact
+            const lineBuckets = [];
+            for (const it of (tc.items || [])) {
+              const s = String(it.str || '').trim();
+              if (!s) continue;
+              const x = it.transform ? it.transform[4] : 0;
+              const y = it.transform ? it.transform[5] : 0;
+              let bucket = lineBuckets.find(b => Math.abs(b.y - y) <= 3.5);
+              if (!bucket) { bucket = { y, parts: [] }; lineBuckets.push(bucket); }
+              bucket.parts.push({ x, s });
+            }
+            lineBuckets.sort((a, b) => b.y - a.y);
+            for (const b of lineBuckets) {
+              b.parts.sort((a, c) => a.x - c.x);
+              const line = b.parts.map(p => p.s).join(' ').replace(/\s+/g, ' ').trim();
+              // Match TOC entries ending in a page number (e.g. "1 Anatomy and Physiology ...... 59" or "Brain Tumors 123")
+              const m = line.match(/^(.{3,}?)(?:[\s.·…_\-–]{2,}|\s+)(\d{1,4})$/);
+              if (!m) continue;
+              const title = m[1].replace(/[\s.·…_\-]+$/, '').trim();
+              const page = parseInt(m[2], 10);
+              if (!title || page < 1 || page > 5000 || /^\d+$/.test(title)) continue;
+              entries.push({ title, page });
+            }
+          }
+          if (entries.length === 0) {
+            if (typeof showToast === 'function') showToast('File Mục lục không có lớp chữ (có thể là bản scan)');
+            return false;
+          }
+          // Match real chapter PDFs to TOC startPage using normalized token overlap
+          const stopWords = new Set(['part','chapter','chuong','phan','the','and','of','in','to','for','with','pdf']);
+          const toTokens = (s) => normText(s).replace(/\.pdf$/i, '').replace(/^[\d\s._\-–—]+/, '').split(/[^a-z0-9]+/).filter(w => w.length >= 2 && !stopWords.has(w));
+          const chapterRanges = [];
+          book.chapters.forEach((ch, idx) => {
+            const raw = normText(String((ch && (ch.title || ch.fileName)) || '').replace(/\.pdf$/i, '').replace(/^[\d\s._\-–—]+/, '').trim());
+            if (/^(bia|bia sach|trang bia|cover|front\s*cover|muc luc|table of contents|contents|toc)(\b|\s|$)/.test(raw)) return;
+            const cTokens = toTokens(ch.title || ch.fileName || '');
+            if (!cTokens.length) return;
+            let best = null;
+            let bestScore = 0;
+            for (const e of entries) {
+              const eTokens = new Set(toTokens(e.title));
+              let hit = 0;
+              cTokens.forEach(t => { if (eTokens.has(t)) hit++; });
+              const score = hit / Math.max(1, cTokens.length);
+              if (score > bestScore && score >= 0.45) {
+                bestScore = score;
+                best = e;
+              }
+            }
+            if (best) {
+              chapterRanges.push({ chapterIdx: idx, title: ch.title || ch.fileName, startPage: best.page, endPage: null });
+            }
+          });
+          chapterRanges.sort((a, b) => a.startPage - b.startPage);
+          for (let i = 0; i < chapterRanges.length; i++) {
+            chapterRanges[i].endPage = (i + 1 < chapterRanges.length) ? (chapterRanges[i + 1].startPage - 1) : 9999;
+          }
+          book.tocPageMap = { entries: entries.slice(0, 400), chapterRanges, updatedAt: Date.now() };
+          book.updatedAt = Date.now();
+          // Seed local offset cache for chapters that don't have manual calibration yet
+          chapterRanges.forEach(r => {
+            if (!getStoredOffset(book.id, r.chapterIdx)) {
+              setStoredOffset(book.id, r.chapterIdx, r.startPage - 1, book.chapters[r.chapterIdx]?.totalPages || 50);
+            }
+          });
+          if (typeof br.saveData === 'function') br.saveData();
+          if (typeof window._schedulePushLibraryData === 'function') window._schedulePushLibraryData(800);
+          if (typeof showToast === 'function') showToast(`Đã đọc ${entries.length} mục lục (${chapterRanges.length} chương khớp số trang)`);
+          return true;
+        } catch (err) {
+          console.warn('TOC parse error:', err);
+          if (typeof showToast === 'function') showToast('Không đọc được file Mục lục PDF');
+          return false;
+        }
+      };
 
       // Sync Page Jump chip label (shows printed page when known)
       function syncPageJumpChip() {
@@ -27930,7 +28196,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         const total = Number(doc.numPages) || 1;
         const rec = getStoredOffset(bookId, chIdx);
         const printed = pdfPageToPrinted(bookId, chIdx, cur);
-        lbl.textContent = rec ? `tr.${printed}` : `${cur}`;
+        lbl.textContent = rec ? `${printed}` : `${cur}`;
         if (hint) {
           hint.textContent = rec
             ? `PDF ${cur}/${total} · tr.${rec.startPage}–${rec.endPage}`
@@ -27957,6 +28223,14 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         }
         const doc = br.readerState.pdfDoc;
         if (doc && typeof br.renderPdfPage === 'function') {
+          // If Brine passed a printed page number outside current PDF bounds, route via tocPageMap
+          if ((opts.chapterIdx === null || opts.chapterIdx === undefined) && Number(pageNum) > (doc.numPages || 1)) {
+            const bObj = (br.state && br.state.data && Array.isArray(br.state.data.books)) ? br.state.data.books.find(b => b.id === br.readerState.bookId) : null;
+            const res = bObj ? resolvePrintedPageTarget(bObj, pageNum) : null;
+            if (res && res.chapterIdx !== Number(br.readerState.chapterIdx)) {
+              return window._readerJumpTo(res.pdfPage, { chapterIdx: res.chapterIdx, query: opts.query });
+            }
+          }
           const clamped = Math.max(1, Math.min(doc.numPages || 1, Math.floor(Number(pageNum) || 1)));
           await br.renderPdfPage(clamped);
           syncPageJumpChip();
@@ -27982,9 +28256,22 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         if (book && book.isMultiPart && Array.isArray(book.chapters)) {
           const chIdx = Number(br.readerState.chapterIdx ?? book.lastChapterIdx ?? 0) || 0;
           const curCh = book.chapters[chIdx];
-          lines.push(`Chương đang mở: ${chIdx + 1}/${book.chapters.length} — "${curCh ? (curCh.title || curCh.fileName) : ''}" (trang ${curPage}/${totalPages})`);
-          const chList = book.chapters.slice(0, 40).map((c, i) => `  - [chIdx=${i}] ${c.title || c.fileName}`).join('\n');
+          const prCur = pdfPageToPrinted(book.id, chIdx, curPage);
+          lines.push(`Chương đang mở: ${chIdx + 1}/${book.chapters.length} — "${curCh ? (curCh.title || curCh.fileName) : ''}" (trang in ~tr.${prCur}, PDF ${curPage}/${totalPages})`);
+          const chList = book.chapters.slice(0, 40).map((c, i) => {
+            const rng = book.tocPageMap && Array.isArray(book.tocPageMap.chapterRanges) ? book.tocPageMap.chapterRanges.find(r => r.chapterIdx === i) : null;
+            return `  - [chIdx=${i}] ${c.title || c.fileName}${rng ? ` (tr.${rng.startPage}${rng.endPage && rng.endPage < 9000 ? '–' + rng.endPage : '+'})` : ''}`;
+          }).join('\n');
           if (chList) lines.push(`Danh sách chương:\n${chList}`);
+        }
+        if (book && book.tocPageMap && Array.isArray(book.tocPageMap.entries) && book.tocPageMap.entries.length > 0) {
+          const qNorm = normText(userQuery || '');
+          const qToks = qNorm.split(/[^a-z0-9]+/).filter(w => w.length >= 2);
+          const matchingToc = qToks.length
+            ? book.tocPageMap.entries.filter(e => { const nt = normText(e.title); return qToks.some(t => nt.includes(t)); }).slice(0, 20)
+            : [];
+          const tocToShow = (matchingToc.length > 0 ? matchingToc : book.tocPageMap.entries.slice(0, 35));
+          lines.push(`Mục lục sách in (dùng đúng số trang in này khi dẫn jump_page):\n${tocToShow.map(e => `  - tr.${e.page}: ${e.title}`).join('\n')}`);
         } else if (doc) {
           lines.push(`Đang xem: Trang ${curPage}/${totalPages}`);
         }
@@ -28246,15 +28533,33 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
           if (btn) btn.style.borderColor = 'var(--app-c1, #2872A6)';
         } else {
           gModal.classList.add('hidden');
+          const _bd = document.getElementById('geminiBackdrop');
+          if (_bd) { _bd.classList.add('hidden'); _bd.style.pointerEvents = 'none'; }
           if (btn) btn.style.borderColor = '';
         }
       });
 
-      // Close page jump popover when clicking outside
+      // Unified Tools popup toggle
+      document.getElementById('readerToolsBtn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('readerPageJumpPop')?.classList.add('hidden');
+        document.getElementById('readerToolsMenu')?.classList.toggle('hidden');
+      });
+      // Close Tools popup after tapping Brine / Comments / Fullscreen inside it
+      ['readerBrineBtn', 'readerCommentsBtn', 'readerFullscreenBtn'].forEach(id => {
+        document.getElementById(id)?.addEventListener('click', () => {
+          document.getElementById('readerToolsMenu')?.classList.add('hidden');
+        });
+      });
+      // Close popovers when clicking outside
       document.addEventListener('click', (e) => {
         const pop = document.getElementById('readerPageJumpPop');
         if (pop && !pop.classList.contains('hidden') && !e.target.closest('#readerPageJumpWrap')) {
           pop.classList.add('hidden');
+        }
+        const tMenu = document.getElementById('readerToolsMenu');
+        if (tMenu && !tMenu.classList.contains('hidden') && !e.target.closest('#readerToolsWrap')) {
+          tMenu.classList.add('hidden');
         }
       });
     })();
