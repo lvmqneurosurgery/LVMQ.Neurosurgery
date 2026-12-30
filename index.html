@@ -519,7 +519,9 @@
     #pdfCanvasContainer.pdf-paged-center > .pdf-page-wrap { margin: 0 !important; }
     #pdfCanvasContainer.pdf-paged-center.pdf-spread-row { flex-direction: row !important; align-items: center; justify-content: center; gap: 8px !important; }
     #readerScrollArea { position: relative !important; min-height: 0 !important; }
-    #readerModal.reader-dark #readerCommentsDrawer, #readerModal.reader-dark #readerContentsDrawer { background-color: #211E1B !important; color: #F5F2EC !important; border-color: rgba(255,255,255,0.12) !important; }
+    #readerModal.reader-dark #readerCommentsDrawer { background-color: #211E1B !important; color: #F5F2EC !important; border-color: rgba(255,255,255,0.12) !important; }
+    #readerContentsDrawer { background-color: var(--app-surface, #171717) !important; color: var(--app-text, #FFFFFF) !important; border-color: color-mix(in srgb, var(--app-text, #FFFFFF) 14%, transparent) !important; }
+    html:not(.app-night) #readerContentsDrawer { background-color: color-mix(in srgb, var(--app-c5, #000000) 88%, var(--app-c1, #171717)) !important; color: var(--app-c4, #FFFFFF) !important; border-color: rgba(255,255,255,0.14) !important; }
     #readerModal.reader-dark #readerCommentsList [data-rcm-card] { background-color: rgba(255,255,255,0.08) !important; color: #F5F2EC !important; }
     #readerModal.reader-dark #readerCommentInput { background-color: rgba(255,255,255,0.08) !important; color: #FFFFFF !important; }
     #readerModal.reader-dark #readerPendingQuote { background-color: rgba(255,255,255,0.08) !important; color: #F5F2EC !important; }
@@ -530,28 +532,25 @@
     #readerModal.reader-dark #readerToolsMenu button { color: #F5F2EC; }
     #readerModal.reader-dark #readerToolsMenu button:hover, #readerModal.reader-dark #readerFontMenu button:hover, #readerModal.reader-dark #readerLineHeightMenu button:hover { background-color: rgba(255,255,255,0.09) !important; }
     #readerModal.reader-dark #readerToolsMenu #pdfZoomLabel { color: #F5F2EC !important; }
-    #readerModal.reader-dark #readerContentsDrawer .border-black\/10, #readerModal.reader-dark #readerContentsDrawer .border-black\/8 { border-color: rgba(255,255,255,0.12) !important; }
-    #readerModal.reader-dark #readerContentsDrawer .toc-row-l1 { background-color: rgba(255,255,255,0.08) !important; border: 1px solid rgba(255,255,255,0.10) !important; }
-    #readerModal.reader-dark #readerContentsDrawer .toc-row-cur { background-color: rgba(255,255,255,0.12) !important; }
-    #readerModal.reader-dark #readerContentsDrawer .toc-row-l2:hover, #readerModal.reader-dark #readerContentsDrawer .toc-row-l3:hover { background-color: rgba(255,255,255,0.07) !important; }
-    #readerModal.reader-dark #readerContentsDrawer .toc-txt-l1, #readerModal.reader-dark #readerContentsDrawer .toc-txt-l2 { color: #F5F2EC !important; }
-    #readerModal.reader-dark #readerContentsDrawer .toc-txt-l3 { color: #B8B3AA !important; }
-    #readerModal.reader-dark #readerContentsDrawer .toc-chevron { color: #C9C4BB !important; }
-    #readerModal.reader-dark #readerContentsDrawer .toc-chevron:hover { background-color: rgba(255,255,255,0.12) !important; }
-    #readerModal.reader-dark #readerContentsDrawer .toc-page-badge { background-color: rgba(255,255,255,0.12) !important; color: #E7E2DA !important; }
-    #readerModal.reader-dark #readerContentsDrawer .toc-kid-branch { border-color: rgba(255,255,255,0.12) !important; }
-    #readerModal.reader-dark #readerContentsDrawer #readerDrawerParseTocBtn { color: #E7E2DA !important; border-color: rgba(255,255,255,0.18) !important; }
-    #readerModal.reader-dark #readerContentsDrawer #readerDrawerParseTocBtn:hover { background-color: rgba(255,255,255,0.09) !important; }
-    #readerModal.reader-dark #readerContentsDrawer .toc-unmatched-ch { color: #E7E2DA !important; }
-    #readerModal.reader-dark #readerContentsDrawer .toc-unmatched-ch:hover { background-color: rgba(255,255,255,0.08) !important; }
-    html.app-night #detailModal .toc-row-l1 { background-color: rgba(255,255,255,0.07) !important; border-color: rgba(255,255,255,0.12) !important; }
-    html.app-night #detailModal .toc-row-l2:hover, html.app-night #detailModal .toc-row-l3:hover { background-color: rgba(255,255,255,0.07) !important; }
-    html.app-night #detailModal .toc-txt-l1, html.app-night #detailModal .toc-txt-l2 { color: #F5F2EC !important; }
-    html.app-night #detailModal .toc-txt-l3 { color: #B8B3AA !important; }
-    html.app-night #detailModal .toc-chevron { color: #C9C4BB !important; }
-    html.app-night #detailModal .toc-chevron:hover { background-color: rgba(255,255,255,0.12) !important; }
-    html.app-night #detailModal .toc-page-badge { background-color: rgba(255,255,255,0.12) !important; color: #E7E2DA !important; }
-    html.app-night #detailModal .toc-kid-branch { border-color: rgba(255,255,255,0.12) !important; }
+    #readerContentsDrawer .border-black\/10, #readerContentsDrawer .border-black\/8 { border-color: color-mix(in srgb, currentColor 14%, transparent) !important; }
+    #readerContentsDrawer .toc-row-l1, #readerContentsDrawer .toc-row-l2, #readerContentsDrawer .toc-row-l3 { background-color: transparent !important; border: none !important; }
+    #readerContentsDrawer .toc-row-cur { background-color: color-mix(in srgb, currentColor 10%, transparent) !important; }
+    #readerContentsDrawer .toc-row-l1:hover, #readerContentsDrawer .toc-row-l2:hover, #readerContentsDrawer .toc-row-l3:hover { background-color: color-mix(in srgb, currentColor 8%, transparent) !important; }
+    #readerContentsDrawer .toc-txt-l1, #readerContentsDrawer .toc-txt-l2, #readerContentsDrawer .toc-txt-l3 { color: inherit !important; }
+    #readerContentsDrawer .toc-chevron { color: inherit !important; opacity: 0.78; }
+    #readerContentsDrawer .toc-chevron:hover { background-color: color-mix(in srgb, currentColor 12%, transparent) !important; opacity: 1; }
+    #readerContentsDrawer .toc-page-badge { background-color: color-mix(in srgb, currentColor 12%, transparent) !important; color: inherit !important; }
+    #readerContentsDrawer #readerDrawerParseTocBtn { color: inherit !important; border-color: color-mix(in srgb, currentColor 20%, transparent) !important; }
+    #readerContentsDrawer #readerDrawerParseTocBtn:hover { background-color: color-mix(in srgb, currentColor 10%, transparent) !important; }
+    #readerContentsDrawer .toc-unmatched-ch { color: inherit !important; }
+    #readerContentsDrawer .toc-unmatched-ch:hover { background-color: color-mix(in srgb, currentColor 8%, transparent) !important; }
+    #readerContentsDrawer button:hover { background-color: color-mix(in srgb, currentColor 8%, transparent); }
+    #detailModal .toc-row-l1, #detailModal .toc-row-l2, #detailModal .toc-row-l3 { background-color: transparent !important; border: none !important; }
+    #detailModal .toc-row-l1:hover, #detailModal .toc-row-l2:hover, #detailModal .toc-row-l3:hover { background-color: var(--app-soft, rgba(128,128,128,0.1)) !important; }
+    #detailModal .toc-txt-l1, #detailModal .toc-txt-l2, #detailModal .toc-txt-l3 { color: var(--app-text) !important; }
+    #detailModal .toc-chevron { color: var(--app-text) !important; opacity: 0.75; }
+    #detailModal .toc-chevron:hover { background-color: var(--app-soft, rgba(128,128,128,0.14)) !important; opacity: 1; }
+    #detailModal .toc-page-badge { background-color: var(--app-soft, rgba(128,128,128,0.14)) !important; color: var(--app-text) !important; }
     html.app-night #detailParseTocBtn { background-color: rgba(255,255,255,0.07) !important; }
     .reader-comment-mark {
       background: color-mix(in srgb, var(--app-c1, #2872A6) 18%, transparent);
@@ -3722,7 +3721,7 @@
     </div>
 
     <!-- Contents (TOC) Slide-Over Drawer -->
-    <div id="readerContentsDrawer" class="hidden fixed inset-y-0 left-0 z-[68] w-72 sm:w-80 bg-white text-[#2C3128] shadow-2xl border-r border-black/10 flex flex-col">
+    <div id="readerContentsDrawer" class="hidden fixed inset-y-0 left-0 z-[68] w-72 sm:w-80 bg-[#211E1B] text-[#F5F2EC] shadow-2xl border-r border-white/10 flex flex-col">
       <div class="px-4 py-3 border-b border-black/10 flex items-center justify-between">
         <h3 class="font-bold text-sm">Contents</h3>
         <button id="closeReaderContentsBtn" type="button" class="p-1.5 rounded-full hover:bg-black/5">
@@ -7677,6 +7676,7 @@
         renderReaderView();
       }
 
+      window.openReaderModal = openReaderModal;
       document.getElementById('readerPrevChapterBtn')?.addEventListener('click', () => {
         const book = state.data.books.find(b => b.id === readerState.bookId);
         if (!book || !book.isMultiPart) return;
@@ -26783,13 +26783,13 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
             : (chRanges.find(r => r.startPage === pageNum)?.chapterIdx ?? '');
           const isCur = !isDetail && chIdx !== '' && Number(chIdx) === curChIdx && lvl === 1;
 
-          const rowPad = lvl === 1 ? 'pl-2.5 pr-1.5 py-2' : (lvl === 2 ? 'pl-3.5 pr-1.5 py-1.5' : 'pl-7 pr-2 py-1.5');
-          const rowBg = lvl === 1
-            ? (isDetail ? 'toc-row-l1 bg-paper border border-sand' : 'toc-row-l1 bg-[#F3F2EE]/70')
-            : (isCur ? `toc-row-l${lvl} toc-row-cur bg-[#F3F2EE]` : `toc-row-l${lvl} hover:bg-black/5`);
+          const rowPad = lvl === 1 ? 'pl-1.5 pr-1.5 py-2' : (lvl === 2 ? 'pl-4 pr-1.5 py-1.5' : 'pl-8 pr-2 py-1.5');
+          const rowBg = isCur
+            ? `toc-row-l${lvl} toc-row-cur bg-[#F3F2EE]`
+            : `toc-row-l${lvl} hover:bg-black/5`;
           const txtCls = lvl === 1
-            ? 'toc-txt-l1 font-bold text-[12px] text-[#2C3128] uppercase tracking-wide'
-            : (lvl === 2 ? 'toc-txt-l2 font-semibold text-[12.5px] text-[#2C3128]' : 'toc-txt-l3 font-normal text-[11.5px] text-[#5C6157]');
+            ? 'toc-txt-l1 font-bold text-[13.5px] uppercase tracking-wide'
+            : (lvl === 2 ? 'toc-txt-l2 font-semibold text-[12.5px]' : 'toc-txt-l3 font-normal text-[11.5px]');
           const pageAttr = pageNum
             ? `${attrPrefix}-page="${pageNum}" ${attrPrefix}-pdf="${pdfPage}" ${attrPrefix}-ch="${chIdx}" ${attrPrefix}-title="${esc(node.title)}"`
             : '';
@@ -26810,7 +26810,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
               </button>`;
 
           const kidsHtml = hasKids
-            ? `<div id="${node._id}" class="${defaultOpen ? '' : 'hidden'} space-y-0.5 mt-0.5 ${lvl === 2 ? 'toc-kid-branch ml-2 border-l border-black/10 pl-1' : ''}">${node.children.map(renderNode).join('')}</div>`
+            ? `<div id="${node._id}" class="${defaultOpen ? '' : 'hidden'} space-y-0.5 mt-0.5">${node.children.map(renderNode).join('')}</div>`
             : '';
 
           return `<div class="${lvl === 1 ? 'mb-1.5' : ''}">
@@ -26968,8 +26968,8 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
             const body = document.getElementById('readerContentBody');
             const area = document.getElementById('readerScrollArea');
             const ch = chapters[cIdx];
-            if (book.isMultiPart && ch && ch.driveFileId && typeof openReaderModal === 'function') {
-              openReaderModal(book.id, cIdx);
+            if (book.isMultiPart && ch && ch.driveFileId && typeof window.openReaderModal === 'function') {
+              window.openReaderModal(book.id, cIdx);
             } else {
               if (body && ch && ch.content) {
                 body.innerHTML = ch.content;
@@ -28477,8 +28477,8 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         if (!modal || modal.classList.contains('hidden')) return;
         if (opts && opts.chapterIdx !== null && opts.chapterIdx !== undefined && !Number.isNaN(Number(opts.chapterIdx))) {
           const targetCh = Number(opts.chapterIdx);
-          if (Number(br.readerState.chapterIdx) !== targetCh && br.readerState.bookId && typeof openReaderModal === 'function') {
-            await openReaderModal(br.readerState.bookId, targetCh);
+          if (Number(br.readerState.chapterIdx) !== targetCh && br.readerState.bookId && typeof window.openReaderModal === 'function') {
+            await window.openReaderModal(br.readerState.bookId, targetCh);
           }
         }
         const doc = br.readerState.pdfDoc;
