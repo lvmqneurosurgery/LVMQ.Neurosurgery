@@ -5900,10 +5900,8 @@
             window._returnToBookDetailId = book.id;
             modal.classList.add('hidden');
             await openReaderModal(book.id, targetCh);
-            setTimeout(() => {
-              if (typeof window._readerJumpTo === 'function') window._readerJumpTo(targetPdfP);
-              else if (typeof readerGoToPage === 'function') readerGoToPage(targetPdfP);
-            }, 300);
+            if (typeof window._readerJumpTo === 'function') await window._readerJumpTo(targetPdfP, { chapterIdx: targetCh });
+            else if (typeof readerGoToPage === 'function') readerGoToPage(targetPdfP);
           });
         });
         content.querySelectorAll('[data-open-ch-idx]').forEach(btn => {
@@ -9572,7 +9570,7 @@
                   .sort((a, b) => naturalSortNames(a.name, b.name));
                 if (pdfChapters.length > 0) {
                   const explicitCover = chapterItems.find(f => f.mimeType !== 'application/vnd.google-apps.folder' && isCoverImageFile(f));
-                  const explicitTocJson = chapterItems.find(f => f.mimeType !== 'application/vnd.google-apps.folder' && /^(mucluc|muc_luc|muc-luc|toc)\.json$/i.test(String(f.name || '').trim()));
+                  const _tocJsonCandidates = chapterItems.filter(f => f.mimeType !== 'application/vnd.google-apps.folder' && /^(mucluc|muc_luc|muc-luc|toc)\.json$/i.test(String(f.name || '').trim())).sort((a, b) => (Date.parse(b.modifiedTime || '') || 0) - (Date.parse(a.modifiedTime || '') || 0)); const explicitTocJson = _tocJsonCandidates[0] || null;
                   foundMultiBooks.push({
                     folderId: bookFolder.id,
                     title: bookFolder.name,
@@ -26729,7 +26727,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
           // Default state: show Chapters first!
           // If 3-level TOC (Part -> Chapter -> Sub): Parts start expanded, Chapters start collapsed.
           // If 2-level TOC (Chapter -> Sub): Chapters start collapsed.
-          const defaultOpen = hasLvl3 && lvl === 1;
+          const defaultOpen = false;
           const chIdx = (Number.isFinite(Number(node.chapterIdx)) && node.chapterIdx !== null && node.chapterIdx !== undefined)
             ? Number(node.chapterIdx)
             : (chRanges.find(r => r.startPage === pageNum)?.chapterIdx ?? '');
@@ -28425,10 +28423,9 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         const modal = document.getElementById('readerModal');
         if (!modal || modal.classList.contains('hidden')) return;
         if (opts && opts.chapterIdx !== null && opts.chapterIdx !== undefined && !Number.isNaN(Number(opts.chapterIdx))) {
-          const btn = document.querySelector(`[data-open-ch-idx="${Number(opts.chapterIdx)}"]`);
-          if (btn && Number(br.readerState.chapterIdx) !== Number(opts.chapterIdx)) {
-            btn.click();
-            await new Promise(r => setTimeout(r, 650));
+          const targetCh = Number(opts.chapterIdx);
+          if (Number(br.readerState.chapterIdx) !== targetCh && br.readerState.bookId && typeof openReaderModal === 'function') {
+            await openReaderModal(br.readerState.bookId, targetCh);
           }
         }
         const doc = br.readerState.pdfDoc;
