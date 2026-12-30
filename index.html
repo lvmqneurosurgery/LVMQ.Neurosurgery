@@ -456,6 +456,8 @@
     .pdf-sel-layer { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
     .pdf-sel-rect { position: absolute; border-radius: 2px; background: rgba(40, 114, 166, 0.28); pointer-events: none; }
     #readerModal.reader-dark .pdf-sel-rect { background: rgba(94, 176, 239, 0.32); }
+    .pdf-search-rect { position: absolute; border-radius: 3px; background: rgba(245, 158, 11, 0.34); box-shadow: 0 0 0 1px rgba(217, 119, 6, 0.55); pointer-events: none; }
+    #readerModal.reader-dark .pdf-search-rect { background: rgba(251, 191, 36, 0.32); box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.65); }
     .pdf-link-layer a { pointer-events: auto; }
     .pdf-hl-layer { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
     .pdf-text-layer { z-index: 3; }
@@ -3563,6 +3565,33 @@
           </div>
         </div>
 
+        <!-- Page Jump Chip (PDF only) -->
+        <div id="readerPageJumpWrap" class="relative hidden inline-flex items-center">
+          <button id="readerPageJumpBtn" type="button" class="h-8 px-2.5 rounded-full border border-current/15 hover:bg-black/5 inline-flex items-center gap-1 text-[11px] font-semibold tabular-nums whitespace-nowrap" title="Nhấn để nhập số trang" aria-label="Chuyển trang">
+            <span id="readerPageJumpLabel">1 / 1</span>
+          </button>
+          <div id="readerPageJumpPop" class="hidden absolute right-0 top-10 z-[72] w-56 p-2.5 rounded-2xl bg-white text-[#2C3128] border border-black/10 shadow-2xl space-y-2">
+            <div class="flex items-center gap-1.5">
+              <input id="readerPageJumpInput" type="text" inputmode="numeric" placeholder="Trang sách (vd: 59)" class="w-full min-w-0 px-2.5 py-1.5 rounded-xl bg-[#F3F2EE] text-xs font-medium tabular-nums focus:outline-none">
+              <button id="readerPageJumpGoBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold shrink-0" style="background-color: var(--app-c1, #2872A6); color: #FFFFFF;">Đi</button>
+            </div>
+            <div class="pt-1.5 border-t border-black/10 flex items-center justify-between gap-1.5 text-[11px] text-[#8A8D84]">
+              <span id="readerPageJumpHint" class="truncate">PDF 1 / 1</span>
+              <button id="readerCalibrateOffsetBtn" type="button" class="text-[10px] font-semibold shrink-0 hover:underline" style="color: var(--app-c1, #2872A6);" title="Đặt số trang in trên giấy cho trang hiện tại">Gắn số trang in</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- In-book Search Toggle -->
+        <button id="readerSearchBtn" type="button" class="w-8 h-8 rounded-full border border-current/15 hover:bg-black/5 inline-flex items-center justify-center" title="Tìm trong sách" aria-label="Tìm trong sách">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line></svg>
+        </button>
+
+        <!-- Brine Assistant Toggle -->
+        <button id="readerBrineBtn" type="button" class="w-8 h-8 rounded-full border border-current/15 hover:bg-black/5 inline-flex items-center justify-center" title="Bật/tắt Brine" aria-label="Bật/tắt Brine">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"></path><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8Z"></path></svg>
+        </button>
+
         <!-- Reader Comments (Icon + count badge) -->
         <button id="readerCommentsBtn" type="button" class="relative w-8 h-8 rounded-full border border-current/15 hover:bg-black/5 inline-flex items-center justify-center" title="Bình luận" aria-label="Bình luận">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
@@ -3575,6 +3604,24 @@
         </button>
 
       </div>
+    </div>
+
+    <!-- In-book Search Bar (compact dropdown strip under header) -->
+    <div id="readerSearchBar" class="hidden border-b border-current/10 px-3 sm:px-5 py-2 bg-white/95 text-[#2C3128] shrink-0 space-y-2 z-[64] shadow-sm">
+      <div class="flex items-center gap-1.5">
+        <input id="readerSearchInput" type="search" placeholder="Tìm từ khóa trong sách đang đọc..." class="flex-1 min-w-0 px-3 py-1.5 rounded-full bg-[#F3F2EE] text-xs sm:text-sm text-[#2C3128] focus:outline-none">
+        <span id="readerSearchMeta" class="text-[11px] font-medium text-[#8A8D84] tabular-nums shrink-0 px-1"></span>
+        <button id="readerSearchPrevBtn" type="button" class="w-7 h-7 rounded-full border border-black/10 hover:bg-black/5 inline-flex items-center justify-center shrink-0" title="Kết quả trước" aria-label="Kết quả trước">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5"><path d="m18 15-6-6-6 6"></path></svg>
+        </button>
+        <button id="readerSearchNextBtn" type="button" class="w-7 h-7 rounded-full border border-black/10 hover:bg-black/5 inline-flex items-center justify-center shrink-0" title="Kết quả tiếp" aria-label="Kết quả tiếp">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5"><path d="m6 9 6 6 6-6"></path></svg>
+        </button>
+        <button id="readerSearchCloseBtn" type="button" class="w-7 h-7 rounded-full hover:bg-black/5 inline-flex items-center justify-center shrink-0" title="Đóng tìm kiếm" aria-label="Đóng tìm kiếm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <div id="readerSearchResults" class="hidden max-h-48 overflow-y-auto space-y-1 text-xs pr-1"></div>
     </div>
 
     <!-- Reader Subbar for PDF Zoom or EPUB Chapters -->
@@ -3671,10 +3718,7 @@
       <div id="readerCommentsList" class="flex-1 overflow-y-auto p-3 space-y-2 text-xs"></div>
     </div>
 
-<!-- Reader Footer: single thin progress line only -->
-    <div id="readerFooter" class="shrink-0 w-full h-[4px] bg-black/10 relative overflow-hidden">
-      <div id="readerProgressBar" class="h-full transition-all duration-200" style="width: 0%; background-color: var(--app-c1, #2872A6);"></div>
-    </div>
+<!-- Reader Footer progress bar removed by user preference -->
   </div>
 
   <!-- ACCOUNT PROFILE & GEMINI MODAL -->
@@ -19580,6 +19624,7 @@
 
       function buildAppContextSnapshot(userQuery = '') {
         const screenNow = getCurrentScreenSnapshot();
+        const activeBookCtx = (typeof window._buildActiveBookBrineContext === 'function') ? window._buildActiveBookBrineContext(userQuery) : '';
         const allScales = typeof getAllScalesMeta === 'function' ? getAllScalesMeta() : [];
         const scaleNames = allScales.map(s => s.name).join(', ');
         const inventoryLine = `Tổng quan app: ${state.data.books.length} sách, ${theoryList.length} bài Lý thuyết, ${surgeriesList.length} Ca mổ, ${notesList.length} Ghi chú, ${allScales.length} Thang điểm (${scaleNames || 'trống'}).`;
@@ -19593,13 +19638,13 @@
           const surgs = surgeriesList.slice(0, 15).map(s => `- ${s.date || ''} | ${s.patientName} (${s.domain || 'Sọ não'}): CĐ "${s.diagnosis}", PP "${s.procedure}"`).join('\n');
           const notes = notesList.slice(0, 15).map(n => `- [${getNoteTags(n).join(', ')}] ${n.title}: ${getNotePlainText(n).slice(0, 140)}`).join('\n');
           const chipsSnap = buildSurgeryChipsSnapshot();
-          return `[MÀN HÌNH HIỆN TẠI]:\n${screenNow}\n\n${inventoryLine}\n\n${chipsSnap}\n\n[Tủ sách]:\n${books || '(Trống)'}\n\n[Lý thuyết]:\n${theory || '(Trống)'}\n\n[Ca phẫu thuật]:\n${surgs || '(Trống)'}\n\n[Sổ tay]:\n${notes || '(Trống)'}`;
+          return `[MÀN HÌNH HIỆN TẠI]:\n${screenNow}${activeBookCtx ? '\n\n' + activeBookCtx : ''}\n\n${inventoryLine}\n\n${chipsSnap}\n\n[Tủ sách]:\n${books || '(Trống)'}\n\n[Lý thuyết]:\n${theory || '(Trống)'}\n\n[Ca phẫu thuật]:\n${surgs || '(Trống)'}\n\n[Sổ tay]:\n${notes || '(Trống)'}`;
         }
 
         const keywords = extractBrineKeywords(userQuery);
         const wantsChips = state.activeTab === 'surgeries' || /chip|mat benh|chan doan|phuong phap|pppt|lien ket|goi y|ca mo|benh mo|ekip|benh vien|so nao|cot song/.test(normQ);
         if (keywords.length === 0) {
-          return `[MÀN HÌNH HIỆN TẠI]:\n${screenNow}\n\n${inventoryLine}${wantsChips ? '\n\n' + buildSurgeryChipsSnapshot() : ''}`;
+          return `[MÀN HÌNH HIỆN TẠI]:\n${screenNow}${activeBookCtx ? '\n\n' + activeBookCtx : ''}\n\n${inventoryLine}${wantsChips ? '\n\n' + buildSurgeryChipsSnapshot() : ''}`;
         }
 
         const matchedBooks = state.data.books
@@ -19655,7 +19700,9 @@
             return `- [${s.id}] ${s.name} (${s.domain}, built-in): ${JSON.stringify(payload).slice(0, 900)}`;
           });
 
-        const sections = [`[MÀN HÌNH HIỆN TẠI]:\n${screenNow}`, inventoryLine];
+        const sections = [`[MÀN HÌNH HIỆN TẠI]:\n${screenNow}`];
+        if (activeBookCtx) sections.push(activeBookCtx);
+        sections.push(inventoryLine);
         if (matchedBooks.length) sections.push(`[Sách liên quan (${matchedBooks.length})]:\n${matchedBooks.join('\n')}`);
         if (matchedTheory.length) sections.push(`[Lý thuyết liên quan (${matchedTheory.length})]:\n${matchedTheory.join('\n')}`);
         if (matchedSurgs.length) sections.push(`[Ca mổ liên quan (${matchedSurgs.length})]:\n${matchedSurgs.join('\n')}`);
@@ -19889,6 +19936,24 @@
 
       function applyAppAction(actionObj) {
         if (!actionObj || !actionObj.type) return null;
+        if (actionObj.type === 'jump_page') {
+          const p = Math.max(1, Number(actionObj.page) || 1);
+          const ch = (actionObj.chapterIdx !== undefined && actionObj.chapterIdx !== null && actionObj.chapterIdx !== '') ? Number(actionObj.chapterIdx) : null;
+          const q = String(actionObj.query || '').trim();
+          if (typeof window._readerJumpTo === 'function') {
+            window._readerJumpTo(p, { chapterIdx: ch, query: q });
+            return { kind: 'jump_page', page: p };
+          }
+          return null;
+        }
+        if (actionObj.type === 'search_book') {
+          const q = String(actionObj.query || '').trim();
+          if (typeof window._readerOpenSearchAndRun === 'function') {
+            window._readerOpenSearchAndRun(q);
+            return { kind: 'search_book', query: q };
+          }
+          return null;
+        }
         const normalizeBrineText = (v, allowInlineHtml) => {
           if (typeof v !== 'string') return v;
           let s = v
@@ -21402,17 +21467,17 @@ ${cleaned.slice(0, 60000)}`;
           const actionHtml = msg.action ? `
             <div class="mt-2.5 p-2.5 rounded-xl bg-sky-50/70 border border-[#F6C86E]/70 space-y-1.5">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-teal-800">${msg.action.type === 'theory' ? 'Đề xuất Lý thuyết mới' : msg.action.type === 'theory_comment' ? 'Comment của Brine' : msg.action.type === 'theory_edit' ? 'Chỉnh sửa bài Lý thuyết' : (msg.action.type === 'scale' || msg.action.type === 'update_scale') ? 'Đề xuất Thang điểm' : msg.action.type === 'surgery_chips' ? 'Cập nhật Chip ca mổ' : 'Đề xuất Ghi chú Sổ tay'}</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-teal-800">${msg.action.type === 'jump_page' ? 'Điều hướng sách' : msg.action.type === 'search_book' ? 'Tìm trong sách' : msg.action.type === 'theory' ? 'Đề xuất Lý thuyết mới' : msg.action.type === 'theory_comment' ? 'Comment của Brine' : msg.action.type === 'theory_edit' ? 'Chỉnh sửa bài Lý thuyết' : (msg.action.type === 'scale' || msg.action.type === 'update_scale') ? 'Đề xuất Thang điểm' : msg.action.type === 'surgery_chips' ? 'Cập nhật Chip ca mổ' : 'Đề xuất Ghi chú Sổ tay'}</span>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <button type="button" data-preview-gemini-action="${idx}" class="w-6 h-6 rounded-full inline-flex items-center justify-center bg-black/5 hover:bg-black/10 text-[#2C3128] transition-colors" title="Mở rộng xem đầy đủ">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
                   </button>
                   ${msg.actionApplied
                     ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-semibold">✓ Đã áp dụng</span>`
-                    : `<button type="button" data-apply-gemini-action="${idx}" class="px-2.5 py-1 rounded-full bg-[#2C3128] hover:bg-black text-[#F6C86E] text-[10px] font-medium cursor-pointer relative z-10">+ Thêm ngay</button>`}
+                    : `<button type="button" data-apply-gemini-action="${idx}" class="px-2.5 py-1 rounded-full bg-[#2C3128] hover:bg-black text-[#F6C86E] text-[10px] font-medium cursor-pointer relative z-10">${msg.action.type === 'jump_page' ? `Mở trang ${Number(msg.action.page) || ''}`.trim() : msg.action.type === 'search_book' ? 'Tìm ngay' : '+ Thêm ngay'}</button>`}
                 </div>
               </div>
-              <div class="font-semibold text-sm text-[#2C3128]">${escapeHtml(msg.action.title || msg.action.name || '')}</div>
+              <div class="font-semibold text-sm text-[#2C3128]">${escapeHtml(msg.action.label || msg.action.title || msg.action.name || '')}</div>
               ${(msg.action.summary || msg.action.description) ? `<div class="text-xs text-[#8A8D84]">${escapeHtml(msg.action.summary || msg.action.description)}</div>` : ''}
               ${(() => {
                 if (!msg.action || msg.action.type !== 'theory_edit') return '';
@@ -21641,7 +21706,12 @@ QUY TẮC BẮT BUỘC KHI THÊM CHIP: Mọi tên chip mới (mặt bệnh, phư
 6) Nếu người dùng yêu cầu THÊM, BỚT hoặc CHỈNH SỬA nội dung bài Lý thuyết đang mở:
 <APP_ACTION>{"type":"theory_edit","targetId":"<id bài đang mở>","summary":"Mô tả ngắn thay đổi","ops":[{"action":"add","afterBIdx":3,"block":{"type":"callout","children":[{"type":"bullet","level":0,"text":"..."}]}},{"action":"update","bIdx":2,"block":{"type":"paragraph","html":"..."}},{"action":"remove","bIdx":5}]}</APP_ACTION>
 (Dùng được cả "callout"/"quote"/"toggle" có "children", "checkbox", "table" có "caption" (tên bảng canh giữa trên bảng) + "cellHtml" + "headerRows"/"headerCols" + "merges", "image" có "caption" ("Tên hình\nChú thích hình" canh giữa dưới hình); KHÔNG đặt "h1"/"h2"/"h3" trong khung; KHÔNG chỉnh màu/cỡ/B/I/U trên "h1"/"h2"/"h3"; KHÔNG dùng highlight trong nội dung bài. Các mục thêm/sửa tự gắn dấu ngôi sao 4 cánh để người dùng xem lần đầu. Nếu có thao tác "remove", PHẢI ghi rõ nội dung sẽ xóa trong phần trả lời để người dùng xác nhận trước khi áp dụng).
-Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm nội dung mới, comment/chỉnh sửa bài lý thuyết đang mở, chỉnh sửa thang điểm, hoặc cập nhật chip ca mổ.
+7) Nếu người dùng đang ĐỌC SÁCH (thấy [ĐANG ĐỌC SÁCH] trong ngữ cảnh) và hỏi nội dung/chương/bài nằm ở đâu, trang nào, hoặc nhờ chuyển tới trang / tìm từ khóa trong sách:
+- Dẫn tới trang cụ thể (CHỈ dùng số trang có thật trong ngữ cảnh/chỉ mục, KHÔNG tự bịa số trang):
+<APP_ACTION>{"type":"jump_page","page":59,"chapterIdx":null,"query":"từ khóa ngắn","label":"Mở trang 59 · mô tả ngắn"}</APP_ACTION>
+- Hoặc mở thanh tìm kiếm nội bộ trong sách (dùng từ khóa sát ngôn ngữ sách, VD sách tiếng Anh thì ưu tiên thuật ngữ tiếng Anh):
+<APP_ACTION>{"type":"search_book","query":"brain tumor","label":"Tìm "brain tumor" trong sách"}</APP_ACTION>
+Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm nội dung mới, comment/chỉnh sửa bài lý thuyết đang mở, chỉnh sửa thang điểm, cập nhật chip ca mổ, hoặc dẫn tới trang / tìm kiếm trong sách đang đọc.
 
 ĐỀ XUẤT TIẾP THEO (BẮT BUỘC):
 Ở cuối MỌI câu trả lời, hãy luôn kèm 1 thẻ <SUGGESTIONS>["Câu hỏi/yêu cầu tiếp theo 1","Câu hỏi/yêu cầu tiếp theo 2","Câu hỏi/yêu cầu tiếp theo 3"]</SUGGESTIONS> gồm đúng 3 gợi ý ngắn gọn (4–10 từ) liên quan trực tiếp tới nội dung bạn vừa trả lời để người dùng bấm chọn hoặc chỉnh sửa.`;
@@ -27611,6 +27681,587 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closeCollectionBooksModal();
+      });
+    })();
+  </script>
+
+  <script>
+    (function initReaderSmartTools() {
+      const getBridge = () => (typeof window._getReaderBridge === 'function' ? window._getReaderBridge() : null);
+      const normText = (s) => String(s || '')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+        .toLowerCase();
+
+      // Cache extracted text per PDF doc: Map<cacheKey, { pages: string[], outline: {title,page}[], ready: boolean, indexing: Promise|null }>
+      const _textIndexMap = new Map();
+      let _searchMatches = []; // { page, snippet, query, startIdx }
+      let _activeMatchIdx = -1;
+      let _activeHighlightQuery = '';
+
+      function getActivePdfKey(br) {
+        if (!br || !br.readerState) return '';
+        const bId = br.readerState.bookId || '';
+        const chIdx = br.readerState.chapterIdx ?? 0;
+        const nPages = br.readerState.pdfDoc ? (br.readerState.pdfDoc.numPages || 0) : 0;
+        return `${bId}::ch${chIdx}::p${nPages}`;
+      }
+
+      async function ensurePdfTextIndex(br) {
+        const doc = br && br.readerState && br.readerState.pdfDoc;
+        if (!doc) return null;
+        const key = getActivePdfKey(br);
+        let entry = _textIndexMap.get(key);
+        if (entry && entry.ready) return entry;
+        if (entry && entry.indexing) return entry.indexing;
+        entry = { pages: new Array(doc.numPages || 0).fill(''), outline: [], ready: false, indexing: null };
+        _textIndexMap.set(key, entry);
+        entry.indexing = (async () => {
+          try {
+            const rawOutline = await doc.getOutline().catch(() => null);
+            if (Array.isArray(rawOutline)) {
+              const flat = [];
+              const walk = async (items, depth) => {
+                for (const it of items) {
+                  if (!it || flat.length >= 80) break;
+                  let pgNum = null;
+                  try {
+                    if (it.dest) {
+                      const dest = typeof it.dest === 'string' ? await doc.getDestination(it.dest) : it.dest;
+                      if (Array.isArray(dest) && dest[0]) {
+                        const idx = await doc.getPageIndex(dest[0]);
+                        pgNum = idx + 1;
+                      }
+                    }
+                  } catch (_) {}
+                  flat.push({ title: `${'  '.repeat(Math.min(2, depth))}${String(it.title || '').trim()}`, page: pgNum });
+                  if (Array.isArray(it.items) && it.items.length) await walk(it.items, depth + 1);
+                }
+              };
+              await walk(rawOutline, 0);
+              entry.outline = flat.filter(x => x.title);
+            }
+          } catch (_) {}
+          const total = doc.numPages || 0;
+          for (let p = 1; p <= total; p++) {
+            try {
+              const pg = await doc.getPage(p);
+              const tc = await pg.getTextContent();
+              entry.pages[p - 1] = (tc.items || []).map(it => it.str || '').join(' ').replace(/\s+/g, ' ').trim();
+            } catch (_) {
+              entry.pages[p - 1] = '';
+            }
+            if (p % 15 === 0) await new Promise(r => setTimeout(r, 0));
+          }
+          entry.ready = true;
+          entry.indexing = null;
+          return entry;
+        })();
+        return entry.indexing;
+      }
+
+      // Highlight matching search terms on currently rendered PDF page overlay (safe with opacity:0.001 text layer!)
+      function paintSearchHighlights(query) {
+        _activeHighlightQuery = String(query || '').trim();
+        const pdfWrap = document.getElementById('pdfCanvasContainer');
+        if (!pdfWrap) return;
+        pdfWrap.querySelectorAll('.pdf-search-rect').forEach(el => el.remove());
+        if (!_activeHighlightQuery) return;
+        const nq = normText(_activeHighlightQuery);
+        if (!nq) return;
+        pdfWrap.querySelectorAll('.pdf-page-wrap[data-pdf-page]').forEach(slot => {
+          const tl = slot.querySelector('.pdf-text-layer');
+          if (!tl) return;
+          const sRect = slot.getBoundingClientRect();
+          if (sRect.width <= 0 || sRect.height <= 0) return;
+          let layer = slot.querySelector('.pdf-sel-layer');
+          if (!layer) {
+            layer = document.createElement('div');
+            layer.className = 'pdf-sel-layer';
+            slot.insertBefore(layer, tl);
+          }
+          const spans = tl.querySelectorAll('span');
+          const frag = document.createDocumentFragment();
+          for (const sp of spans) {
+            const nt = normText(sp.textContent);
+            if (!nt || !nt.includes(nq)) continue;
+            const r = sp.getBoundingClientRect();
+            if (r.width <= 1 || r.height <= 1) continue;
+            const d = document.createElement('div');
+            d.className = 'pdf-search-rect';
+            d.style.left = (Math.max(0, (r.left - sRect.left) / sRect.width) * 100).toFixed(3) + '%';
+            d.style.top = (Math.max(0, (r.top - sRect.top) / sRect.height) * 100).toFixed(3) + '%';
+            d.style.width = (Math.min(1, r.width / sRect.width) * 100).toFixed(3) + '%';
+            d.style.height = (Math.min(1, r.height / sRect.height) * 100).toFixed(3) + '%';
+            frag.appendChild(d);
+          }
+          layer.appendChild(frag);
+        });
+      }
+
+      // Printed-page offset & range registry per book/chapter (persisted in localStorage)
+      const OFFSET_STORE_KEY = 'neuro_pdf_page_offsets_v1';
+      let _pageOffsets = {};
+      try { _pageOffsets = JSON.parse(localStorage.getItem(OFFSET_STORE_KEY) || '{}') || {}; } catch (_) { _pageOffsets = {}; }
+      const saveOffsets = () => { try { localStorage.setItem(OFFSET_STORE_KEY, JSON.stringify(_pageOffsets)); } catch (_) {} };
+      const _autoOffsetChecked = new Set();
+
+      function getChapterMetaKey(bookId, chIdx) {
+        return `${bookId || ''}::ch${Number(chIdx) || 0}`;
+      }
+
+      // Read printed page offset: printedPage = pdfPage + offset (so startPrintedPage = 1 + offset)
+      function getStoredOffset(bookId, chIdx) {
+        const bRec = _pageOffsets[bookId];
+        if (!bRec || !bRec.chapters) return null;
+        const cRec = bRec.chapters[String(Number(chIdx) || 0)];
+        return (cRec && typeof cRec.offset === 'number') ? cRec : null;
+      }
+
+      function setStoredOffset(bookId, chIdx, offset, numPages) {
+        if (!bookId) return;
+        if (!_pageOffsets[bookId]) _pageOffsets[bookId] = { chapters: {} };
+        const ci = String(Number(chIdx) || 0);
+        const total = Number(numPages) || 1;
+        _pageOffsets[bookId].chapters[ci] = {
+          offset: Number(offset) || 0,
+          startPage: 1 + (Number(offset) || 0),
+          endPage: total + (Number(offset) || 0),
+          numPages: total
+        };
+        saveOffsets();
+      }
+
+      // Auto-detect printed page offset from PDF pageLabels or header/footer consecutive numbers
+      async function autoDetectPrintedOffset(br) {
+        const doc = br && br.readerState && br.readerState.pdfDoc;
+        if (!doc) return null;
+        const bookId = br.readerState.bookId || '';
+        const chIdx = Number(br.readerState.chapterIdx) || 0;
+        const key = getChapterMetaKey(bookId, chIdx);
+        if (getStoredOffset(bookId, chIdx)) return getStoredOffset(bookId, chIdx);
+        if (_autoOffsetChecked.has(key)) return null;
+        _autoOffsetChecked.add(key);
+
+        // 1) Try PDF built-in pageLabels
+        try {
+          if (typeof doc.getPageLabels === 'function') {
+            const labels = await doc.getPageLabels();
+            if (Array.isArray(labels) && labels.length > 0) {
+              for (let i = 0; i < Math.min(labels.length, 6); i++) {
+                const lv = String(labels[i] || '').trim();
+                if (/^\d+$/.test(lv)) {
+                  const num = parseInt(lv, 10);
+                  const off = num - (i + 1);
+                  setStoredOffset(bookId, chIdx, off, doc.numPages);
+                  return getStoredOffset(bookId, chIdx);
+                }
+              }
+            }
+          }
+        } catch (_) {}
+
+        // 2) Try scanning header/footer numbers on the first 4 pages for a consecutive +1 sequence
+        try {
+          const checkCount = Math.min(4, doc.numPages || 0);
+          const candidates = []; // array of Set<number> per page
+          for (let p = 1; p <= checkCount; p++) {
+            const pg = await doc.getPage(p);
+            const vp = pg.getViewport({ scale: 1 });
+            const tc = await pg.getTextContent();
+            const nums = new Set();
+            for (const it of (tc.items || [])) {
+              const s = String(it.str || '').trim();
+              if (!/^\d{1,4}$/.test(s)) continue;
+              const y = it.transform ? it.transform[5] : 0;
+              // Top 14% or bottom 14% of the page (where printed page numbers live)
+              if (y > vp.height * 0.86 || y < vp.height * 0.14) {
+                const n = parseInt(s, 10);
+                if (n >= 1 && n <= 4000) nums.add(n);
+              }
+            }
+            candidates.push(nums);
+          }
+          if (candidates.length >= 2) {
+            for (const startNum of candidates[0]) {
+              let matched = 1;
+              for (let k = 1; k < candidates.length; k++) {
+                if (candidates[k].has(startNum + k)) matched++;
+              }
+              if (matched >= Math.min(2, candidates.length) && startNum !== 0) {
+                const off = startNum - 1;
+                setStoredOffset(bookId, chIdx, off, doc.numPages);
+                return getStoredOffset(bookId, chIdx);
+              }
+            }
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      function pdfPageToPrinted(bookId, chIdx, pdfPage) {
+        const rec = getStoredOffset(bookId, chIdx);
+        return rec ? (Number(pdfPage) + rec.offset) : Number(pdfPage);
+      }
+
+      function findChapterForPrintedPage(bookId, printedPage) {
+        const bRec = _pageOffsets[bookId];
+        if (!bRec || !bRec.chapters) return null;
+        const pp = Number(printedPage);
+        for (const [ciStr, rec] of Object.entries(bRec.chapters)) {
+          if (rec && pp >= rec.startPage && pp <= rec.endPage) {
+            return { chapterIdx: Number(ciStr), pdfPage: pp - rec.offset, offset: rec.offset };
+          }
+        }
+        return null;
+      }
+
+      // Sync Page Jump chip label (shows printed page when known)
+      function syncPageJumpChip() {
+        const wrap = document.getElementById('readerPageJumpWrap');
+        const lbl = document.getElementById('readerPageJumpLabel');
+        const hint = document.getElementById('readerPageJumpHint');
+        const modal = document.getElementById('readerModal');
+        const br = getBridge();
+        if (!wrap || !lbl || !modal || modal.classList.contains('hidden')) return;
+        const doc = br && br.readerState && br.readerState.pdfDoc;
+        if (!doc) {
+          wrap.classList.add('hidden');
+          return;
+        }
+        wrap.classList.remove('hidden');
+        const bookId = br.readerState.bookId || '';
+        const chIdx = Number(br.readerState.chapterIdx) || 0;
+        const cur = Number(br.readerState.pdfPage) || 1;
+        const total = Number(doc.numPages) || 1;
+        const rec = getStoredOffset(bookId, chIdx);
+        const printed = pdfPageToPrinted(bookId, chIdx, cur);
+        lbl.textContent = rec ? `tr.${printed}` : `${cur}`;
+        if (hint) {
+          hint.textContent = rec
+            ? `PDF ${cur}/${total} · tr.${rec.startPage}–${rec.endPage}`
+            : `PDF ${cur}/${total}`;
+        }
+        if (!rec && !_autoOffsetChecked.has(getChapterMetaKey(bookId, chIdx))) {
+          autoDetectPrintedOffset(br).then(r => { if (r) syncPageJumpChip(); });
+        }
+      }
+      setInterval(syncPageJumpChip, 450);
+
+      // Jump to page (optionally switch chapter & highlight query)
+      window._readerJumpTo = async function(pageNum, opts = {}) {
+        const br = getBridge();
+        if (!br || !br.readerState) return;
+        const modal = document.getElementById('readerModal');
+        if (!modal || modal.classList.contains('hidden')) return;
+        if (opts && opts.chapterIdx !== null && opts.chapterIdx !== undefined && !Number.isNaN(Number(opts.chapterIdx))) {
+          const btn = document.querySelector(`[data-open-ch-idx="${Number(opts.chapterIdx)}"]`);
+          if (btn && Number(br.readerState.chapterIdx) !== Number(opts.chapterIdx)) {
+            btn.click();
+            await new Promise(r => setTimeout(r, 650));
+          }
+        }
+        const doc = br.readerState.pdfDoc;
+        if (doc && typeof br.renderPdfPage === 'function') {
+          const clamped = Math.max(1, Math.min(doc.numPages || 1, Math.floor(Number(pageNum) || 1)));
+          await br.renderPdfPage(clamped);
+          syncPageJumpChip();
+          if (opts && opts.query) {
+            setTimeout(() => paintSearchHighlights(opts.query), 280);
+          }
+        }
+      };
+
+      // Build active book context for Brine AI
+      window._buildActiveBookBrineContext = function(userQuery) {
+        const modal = document.getElementById('readerModal');
+        if (!modal || modal.classList.contains('hidden')) return '';
+        const br = getBridge();
+        if (!br || !br.readerState) return '';
+        const books = (br.state && br.state.data && Array.isArray(br.state.data.books)) ? br.state.data.books : [];
+        const book = books.find(b => b.id === br.readerState.bookId);
+        const title = (book && book.title) || (document.getElementById('readerBookTitle')?.textContent || '').trim();
+        const doc = br.readerState.pdfDoc;
+        const curPage = doc ? (Number(br.readerState.pdfPage) || 1) : 1;
+        const totalPages = doc ? (Number(doc.numPages) || 1) : 1;
+        const lines = [`[ĐANG ĐỌC SÁCH]: "${title}"`];
+        if (book && book.isMultiPart && Array.isArray(book.chapters)) {
+          const chIdx = Number(br.readerState.chapterIdx ?? book.lastChapterIdx ?? 0) || 0;
+          const curCh = book.chapters[chIdx];
+          lines.push(`Chương đang mở: ${chIdx + 1}/${book.chapters.length} — "${curCh ? (curCh.title || curCh.fileName) : ''}" (trang ${curPage}/${totalPages})`);
+          const chList = book.chapters.slice(0, 40).map((c, i) => `  - [chIdx=${i}] ${c.title || c.fileName}`).join('\n');
+          if (chList) lines.push(`Danh sách chương:\n${chList}`);
+        } else if (doc) {
+          lines.push(`Đang xem: Trang ${curPage}/${totalPages}`);
+        }
+
+        // Pull from cached PDF text index (kick off indexing in background if not ready yet)
+        if (doc) {
+          const key = getActivePdfKey(br);
+          const idxEntry = _textIndexMap.get(key);
+          if (idxEntry && idxEntry.ready) {
+            if (idxEntry.outline.length > 0) {
+              const outStr = idxEntry.outline.slice(0, 45).map(o => `  - ${o.title}${o.page ? ` (tr.${o.page})` : ''}`).join('\n');
+              lines.push(`Mục lục PDF (Outline):\n${outStr}`);
+            }
+            const curTxt = (idxEntry.pages[curPage - 1] || '').slice(0, 1400);
+            if (curTxt) lines.push(`Nội dung trang hiện tại (tr.${curPage}):\n${curTxt}`);
+            const qNorm = normText(userQuery || '');
+            const kws = qNorm.split(/[^a-z0-9]+/).filter(w => w.length >= 2 && !['la','va','cua','cho','trong','tren','duoi','nay','kia','nao','sao','dau','toi','ban','minh','hay','cai','voi','khi','thi','mot','cac','nhung','duoc','khong','trang','bai','sach','chuong'].includes(w));
+            if (kws.length > 0) {
+              const scored = [];
+              idxEntry.pages.forEach((pTxt, i) => {
+                if (!pTxt) return;
+                const np = normText(pTxt);
+                let sc = 0;
+                kws.forEach(k => { if (np.includes(k)) sc += (np.split(k).length - 1); });
+                if (sc > 0) scored.push({ page: i + 1, sc, txt: pTxt.slice(0, 320) });
+              });
+              scored.sort((a, b) => b.sc - a.sc);
+              const topHits = scored.slice(0, 6);
+              if (topHits.length > 0) {
+                lines.push(`Các trang khớp câu hỏi (dùng đúng số trang này khi dẫn link jump_page):\n${topHits.map(h => `  - Trang ${h.page}: ${h.txt}...`).join('\n')}`);
+              }
+            }
+          } else {
+            ensurePdfTextIndex(br);
+            lines.push(`(Chỉ mục toàn bộ PDF đang được tạo nền; hiện tại có thể trả lời theo tên sách/mục lục chương hoặc đề xuất search_book để tìm chính xác.)`);
+          }
+        } else {
+          const epubTxt = (document.getElementById('readerContentBody')?.innerText || '').trim().slice(0, 2200);
+          if (epubTxt) lines.push(`Nội dung đang hiển thị:\n${epubTxt}`);
+        }
+        return lines.join('\n');
+      };
+
+      // Search UI logic
+      function renderSearchResults() {
+        const resEl = document.getElementById('readerSearchResults');
+        const metaEl = document.getElementById('readerSearchMeta');
+        if (!resEl || !metaEl) return;
+        if (_searchMatches.length === 0) {
+          const q = (document.getElementById('readerSearchInput')?.value || '').trim();
+          metaEl.textContent = q ? '0 kết quả' : '';
+          resEl.innerHTML = '';
+          resEl.classList.add('hidden');
+          return;
+        }
+        metaEl.textContent = `${_activeMatchIdx + 1}/${_searchMatches.length}`;
+        const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+        resEl.innerHTML = _searchMatches.slice(0, 50).map((m, i) => `
+          <button type="button" data-rsearch-idx="${i}" class="w-full text-left px-2.5 py-1.5 rounded-xl flex items-start gap-2 transition-colors ${i === _activeMatchIdx ? 'bg-amber-100 text-amber-950 font-medium' : 'hover:bg-black/5 text-[#2C3128]'}">
+            <span class="px-1.5 py-0.5 rounded-md bg-black/5 text-[10px] font-bold tabular-nums shrink-0">tr.${(() => { const _b = getBridge(); return _b && _b.readerState ? pdfPageToPrinted(_b.readerState.bookId || '', _b.readerState.chapterIdx || 0, m.page) : m.page; })()}</span>
+            <span class="line-clamp-2 text-[11px] leading-snug">${esc(m.snippet)}</span>
+          </button>
+        `).join('');
+        resEl.classList.remove('hidden');
+      }
+
+      async function runBookSearch(query) {
+        const q = String(query || '').trim();
+        const metaEl = document.getElementById('readerSearchMeta');
+        _searchMatches = [];
+        _activeMatchIdx = -1;
+        if (!q) {
+          paintSearchHighlights('');
+          renderSearchResults();
+          return;
+        }
+        const br = getBridge();
+        if (!br || !br.readerState || !br.readerState.pdfDoc) {
+          if (metaEl) metaEl.textContent = 'Chỉ PDF';
+          return;
+        }
+        if (metaEl) metaEl.textContent = 'Đang quét...';
+        const idx = await ensurePdfTextIndex(br);
+        if (!idx) return;
+        const nq = normText(q);
+        idx.pages.forEach((pTxt, pIdx) => {
+          if (!pTxt) return;
+          const np = normText(pTxt);
+          let pos = np.indexOf(nq);
+          let countOnPage = 0;
+          while (pos !== -1 && countOnPage < 3) {
+            const sStart = Math.max(0, pos - 42);
+            const sEnd = Math.min(pTxt.length, pos + nq.length + 58);
+            const snippet = (sStart > 0 ? '…' : '') + pTxt.slice(sStart, sEnd).trim() + (sEnd < pTxt.length ? '…' : '');
+            _searchMatches.push({ page: pIdx + 1, snippet, query: q });
+            countOnPage++;
+            pos = np.indexOf(nq, pos + Math.max(1, nq.length));
+          }
+        });
+        if (_searchMatches.length > 0) {
+          _activeMatchIdx = 0;
+          await window._readerJumpTo(_searchMatches[0].page, { query: q });
+        } else {
+          paintSearchHighlights('');
+        }
+        renderSearchResults();
+      }
+
+      function openSearchBar(prefill) {
+        const bar = document.getElementById('readerSearchBar');
+        const inp = document.getElementById('readerSearchInput');
+        if (!bar || !inp) return;
+        bar.classList.remove('hidden');
+        if (typeof prefill === 'string') inp.value = prefill;
+        setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (_) { inp.focus(); } }, 50);
+      }
+
+      window._readerOpenSearchAndRun = function(query) {
+        openSearchBar(query);
+        runBookSearch(query);
+      };
+
+      // Wire buttons
+      document.getElementById('readerPageJumpBtn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const pop = document.getElementById('readerPageJumpPop');
+        const inp = document.getElementById('readerPageJumpInput');
+        if (!pop) return;
+        pop.classList.toggle('hidden');
+        if (!pop.classList.contains('hidden') && inp) {
+          const br = getBridge();
+          inp.value = String((br && br.readerState && br.readerState.pdfPage) || '');
+          setTimeout(() => { inp.focus(); inp.select(); }, 30);
+        }
+      });
+      const doJumpFromPop = () => {
+        const inp = document.getElementById('readerPageJumpInput');
+        const pop = document.getElementById('readerPageJumpPop');
+        const br = getBridge();
+        if (!inp || !br || !br.readerState) return;
+        const raw = inp.value.trim();
+        const bookId = br.readerState.bookId || '';
+        const curChIdx = Number(br.readerState.chapterIdx) || 0;
+        const m = raw.match(/^(\d+)\s*[:\/]\s*(\d+)$/);
+        if (m) {
+          // Explicit chapter:pdfPage syntax
+          window._readerJumpTo(Number(m[2]), { chapterIdx: Math.max(0, Number(m[1]) - 1) });
+        } else {
+          const p = parseInt(raw, 10);
+          if (p > 0) {
+            // Check multi-chapter printed-page range map first
+            const match = findChapterForPrintedPage(bookId, p);
+            if (match) {
+              window._readerJumpTo(match.pdfPage, { chapterIdx: match.chapterIdx });
+            } else {
+              const curOff = getStoredOffset(bookId, curChIdx);
+              if (curOff) {
+                window._readerJumpTo(p - curOff.offset);
+              } else {
+                window._readerJumpTo(p);
+              }
+            }
+          }
+        }
+        pop?.classList.add('hidden');
+      };
+      document.getElementById('readerPageJumpGoBtn')?.addEventListener('click', doJumpFromPop);
+      document.getElementById('readerCalibrateOffsetBtn')?.addEventListener('click', () => {
+        const br = getBridge();
+        if (!br || !br.readerState || !br.readerState.pdfDoc) return;
+        const bookId = br.readerState.bookId || '';
+        const chIdx = Number(br.readerState.chapterIdx) || 0;
+        const curPdf = Number(br.readerState.pdfPage) || 1;
+        const curPrinted = pdfPageToPrinted(bookId, chIdx, curPdf);
+        const ans = prompt(`Trang PDF hiện tại (${curPdf}) là trang sách in số mấy?`, String(curPrinted));
+        if (ans === null) return;
+        const val = parseInt(String(ans).trim(), 10);
+        if (!Number.isFinite(val) || val < 1) return;
+        setStoredOffset(bookId, chIdx, val - curPdf, br.readerState.pdfDoc.numPages || 1);
+        syncPageJumpChip();
+        if (typeof showToast === 'function') showToast(`Đã gắn trang PDF ${curPdf} = trang sách ${val}`);
+      });
+      document.getElementById('readerPageJumpInput')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); doJumpFromPop(); }
+        if (e.key === 'Escape') document.getElementById('readerPageJumpPop')?.classList.add('hidden');
+      });
+
+      document.getElementById('readerSearchBtn')?.addEventListener('click', () => {
+        const bar = document.getElementById('readerSearchBar');
+        if (!bar) return;
+        if (bar.classList.contains('hidden')) {
+          openSearchBar();
+          const br = getBridge();
+          if (br && br.readerState && br.readerState.pdfDoc) ensurePdfTextIndex(br);
+        } else {
+          bar.classList.add('hidden');
+          paintSearchHighlights('');
+        }
+      });
+      document.getElementById('readerSearchCloseBtn')?.addEventListener('click', () => {
+        document.getElementById('readerSearchBar')?.classList.add('hidden');
+        paintSearchHighlights('');
+      });
+      let _sDebounce = null;
+      document.getElementById('readerSearchInput')?.addEventListener('input', (e) => {
+        clearTimeout(_sDebounce);
+        const val = e.target.value;
+        _sDebounce = setTimeout(() => runBookSearch(val), 280);
+      });
+      document.getElementById('readerSearchInput')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (_searchMatches.length > 0 && _activeMatchIdx >= 0) {
+            _activeMatchIdx = (_activeMatchIdx + (e.shiftKey ? -1 : 1) + _searchMatches.length) % _searchMatches.length;
+            const m = _searchMatches[_activeMatchIdx];
+            window._readerJumpTo(m.page, { query: m.query });
+            renderSearchResults();
+          } else {
+            runBookSearch(e.target.value);
+          }
+        }
+      });
+      document.getElementById('readerSearchPrevBtn')?.addEventListener('click', () => {
+        if (!_searchMatches.length) return;
+        _activeMatchIdx = (_activeMatchIdx - 1 + _searchMatches.length) % _searchMatches.length;
+        const m = _searchMatches[_activeMatchIdx];
+        window._readerJumpTo(m.page, { query: m.query });
+        renderSearchResults();
+      });
+      document.getElementById('readerSearchNextBtn')?.addEventListener('click', () => {
+        if (!_searchMatches.length) return;
+        _activeMatchIdx = (_activeMatchIdx + 1) % _searchMatches.length;
+        const m = _searchMatches[_activeMatchIdx];
+        window._readerJumpTo(m.page, { query: m.query });
+        renderSearchResults();
+      });
+      document.getElementById('readerSearchResults')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-rsearch-idx]');
+        if (!btn) return;
+        const i = Number(btn.dataset.rsearchIdx);
+        if (_searchMatches[i]) {
+          _activeMatchIdx = i;
+          window._readerJumpTo(_searchMatches[i].page, { query: _searchMatches[i].query });
+          renderSearchResults();
+        }
+      });
+
+      // Toggle Brine assistant directly while reading
+      document.getElementById('readerBrineBtn')?.addEventListener('click', () => {
+        const gModal = document.getElementById('geminiModal');
+        const btn = document.getElementById('readerBrineBtn');
+        if (!gModal) return;
+        if (gModal.classList.contains('hidden')) {
+          const openBtn = document.getElementById('openGeminiBtn');
+          if (openBtn) openBtn.click();
+          else gModal.classList.remove('hidden');
+          const br = getBridge();
+          if (br && br.readerState && br.readerState.pdfDoc) ensurePdfTextIndex(br);
+          if (btn) btn.style.borderColor = 'var(--app-c1, #2872A6)';
+        } else {
+          gModal.classList.add('hidden');
+          if (btn) btn.style.borderColor = '';
+        }
+      });
+
+      // Close page jump popover when clicking outside
+      document.addEventListener('click', (e) => {
+        const pop = document.getElementById('readerPageJumpPop');
+        if (pop && !pop.classList.contains('hidden') && !e.target.closest('#readerPageJumpWrap')) {
+          pop.classList.add('hidden');
+        }
       });
     })();
   </script>
