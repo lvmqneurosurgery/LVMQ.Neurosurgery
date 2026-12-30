@@ -228,10 +228,14 @@
       flex: 1 1 0% !important;
       min-width: 0 !important;
     }
-    html.app-mobile #openAddSurgeryBtn {
+    html.app-mobile #surgerySyncAddGroup {
       order: 3 !important;
       flex: 0 0 auto !important;
       margin-left: auto !important;
+    }
+    html.app-mobile #openAddSurgeryBtn {
+      order: unset !important;
+      margin-left: 0 !important;
     }
     html.app-mobile #surgeryHospitalPills {
       order: 4 !important;
@@ -3004,11 +3008,14 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
           </button>
         </div>
-        <button id="openAddBookTopBtn" type="button" class="h-[32px] px-3 sm:px-3.5 rounded-full text-xs font-semibold inline-flex items-center gap-1 shrink-0 whitespace-nowrap shadow-sm transition-transform active:scale-95" style="background-color: var(--app-c1, #2872A6); color: var(--app-c1-on, #FFFFFF);">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="syncBooksTabBtn" data-sync-section="books" type="button" class="tab-sync-btn w-[32px] h-[32px] rounded-full inline-flex items-center justify-center shrink-0 shadow-sm transition-transform active:scale-95" style="background-color: var(--app-c1, #2872A6); color: var(--app-c1-on, #FFFFFF);" title="Đồng bộ Tủ sách" aria-label="Đồng bộ Tủ sách"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 16h5v5"></path></svg></button>
+          <button id="openAddBookTopBtn" type="button" class="h-[32px] px-3 sm:px-3.5 rounded-full text-xs font-semibold inline-flex items-center gap-1 shrink-0 whitespace-nowrap shadow-sm transition-transform active:scale-95" style="background-color: var(--app-c1, #2872A6); color: var(--app-c1-on, #FFFFFF);">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
           <span class="sm:hidden">Thêm</span>
           <span class="hidden sm:inline">Thêm sách</span>
-        </button>
+          </button>
+        </div>
       </div>
 
       <!-- Bookshelves Container (Each Genre/Collection = 1 Tinted Glass Shelf) -->
@@ -3049,9 +3056,12 @@
             <button type="button" data-scale-domain="Cột sống" class="scale-domain-pill h-[30px] px-3 rounded-full text-xs font-medium bg-[#F3F2EE] text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center transition-all">Cột sống</button>
             <button type="button" data-scale-domain="Khác" class="scale-domain-pill h-[30px] px-3 rounded-full text-xs font-medium bg-[#F3F2EE] text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center transition-all">Khác</button>
           </div>
-          <button id="openAddScaleBtn" type="button" class="dev-only h-[30px] px-3.5 rounded-full bg-[#819B55] hover:bg-[#708947] text-white text-xs font-semibold inline-flex items-center gap-1 shrink-0 transition-colors">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg> Thêm
-          </button>
+          <div class="dev-only flex items-center gap-1.5 shrink-0">
+            <button id="syncScalesTabBtn" data-sync-section="scales" type="button" class="tab-sync-btn w-[30px] h-[30px] rounded-full inline-flex items-center justify-center shrink-0 shadow-sm transition-transform active:scale-95" style="background-color: var(--app-c1, #2872A6); color: var(--app-c1-on, #FFFFFF);" title="Đồng bộ Thang điểm" aria-label="Đồng bộ Thang điểm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 16h5v5"></path></svg></button>
+            <button id="openAddScaleBtn" type="button" class="h-[30px] px-3.5 rounded-full bg-[#819B55] hover:bg-[#708947] text-white text-xs font-semibold inline-flex items-center gap-1 shrink-0 transition-colors">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg> Thêm
+            </button>
+          </div>
         </div>
         <div id="scaleSelectorDrawer" class="relative">
           <div id="scaleSelectorPills" class="flex flex-wrap gap-x-1.5 gap-y-2 max-h-[68px] overflow-y-auto no-scrollbar"><button type="button" data-scale="gcs" data-scale-domain="Sọ não" class="scale-pill select-none h-[30px] px-3 rounded-full text-xs font-semibold bg-[#F6C86E] text-white shadow-sm inline-flex items-center transition-all">GCS</button><button type="button" data-scale="hunthess" data-scale-domain="Sọ não" class="scale-pill select-none h-[30px] px-3 rounded-full text-xs font-medium bg-[#F3F2EE] text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center transition-all">Hunt &amp; Hess</button><button type="button" data-scale="wfns" data-scale-domain="Sọ não" class="scale-pill select-none h-[30px] px-3 rounded-full text-xs font-medium bg-[#F3F2EE] text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center transition-all">WFNS</button><button type="button" data-scale="ich" data-scale-domain="Sọ não" class="scale-pill select-none h-[30px] px-3 rounded-full text-xs font-medium bg-[#F3F2EE] text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center transition-all">ICH Score</button><button type="button" data-scale="abc2" data-scale-domain="Sọ não" class="scale-pill select-none h-[30px] px-3 rounded-full text-xs font-medium bg-[#F3F2EE] text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center transition-all">ABC/2</button><button type="button" data-scale="cpp" data-scale-domain="Sọ não" class="scale-pill select-none h-[30px] px-3 rounded-full text-xs font-medium bg-[#F3F2EE] text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center transition-all">CPP</button><button type="button" data-scale="asia" data-scale-domain="Cột sống" class="scale-pill select-none h-[30px] px-3 rounded-full text-xs font-medium bg-[#F3F2EE] text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center transition-all">ASIA</button><button type="button" data-scale="mjoa" data-scale-domain="Cột sống" class="scale-pill select-none h-[30px] px-3 rounded-full text-xs font-medium bg-[#F3F2EE] text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center transition-all">mJOA</button><button type="button" data-scale="tlics" data-scale-domain="Cột sống" class="scale-pill select-none h-[30px] px-3 rounded-full text-xs font-medium bg-[#F3F2EE] text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center transition-all">TLICS</button><button type="button" data-scale="mrs" data-scale-domain="Khác" class="scale-pill select-none h-[30px] px-3 rounded-full text-xs font-medium bg-[#F3F2EE] text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center transition-all">mRS</button><button type="button" data-scale="kps" data-scale-domain="Khác" class="scale-pill select-none h-[30px] px-3 rounded-full text-xs font-medium bg-[#F3F2EE] text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center transition-all">KPS</button></div>
@@ -3230,9 +3240,12 @@
           <button type="button" data-theory-domain="Khác" class="theory-domain-pill h-[30px] px-3 rounded-full text-xs font-medium bg-white border border-black/10 text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center shrink-0 whitespace-nowrap">Khác</button>
         </div>
         <div id="theoryCategoryPills" class="th-fg-cat flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5 pb-0.5" style=""><button type="button" data-theory-cat="all" class="theory-cat-pill h-[30px] px-3 rounded-full text-xs font-semibold bg-[#2C3128] text-white inline-flex items-center shrink-0 whitespace-nowrap">Tất cả</button><button type="button" data-theory-cat="Tổng hợp" class="theory-cat-pill h-[30px] px-3 rounded-full text-xs font-medium bg-white border border-black/10 text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center shrink-0 whitespace-nowrap">Tổng hợp</button><button type="button" data-theory-cat="UMP" class="theory-cat-pill h-[30px] px-3 rounded-full text-xs font-medium bg-white border border-black/10 text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center shrink-0 whitespace-nowrap">UMP</button><button type="button" data-theory-cat="HMU" class="theory-cat-pill h-[30px] px-3 rounded-full text-xs font-medium bg-white border border-black/10 text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center shrink-0 whitespace-nowrap">HMU</button><button type="button" data-theory-cat="Handbook" class="theory-cat-pill h-[30px] px-3 rounded-full text-xs font-medium bg-white border border-black/10 text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center shrink-0 whitespace-nowrap">Handbook</button><button type="button" data-theory-cat="Pediatric" class="theory-cat-pill h-[30px] px-3 rounded-full text-xs font-medium bg-white border border-black/10 text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center shrink-0 whitespace-nowrap">Pediatric</button></div>
-        <button id="openAddTheoryBtn" type="button" class="th-fg-add h-[30px] px-3 rounded-full bg-[#2C3128] hover:bg-black text-white text-xs font-medium inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg> Thêm
-        </button>
+        <div class="th-fg-add flex items-center gap-1.5 shrink-0">
+          <button id="syncTheoryTabBtn" data-sync-section="theory" type="button" class="tab-sync-btn w-[30px] h-[30px] rounded-full inline-flex items-center justify-center shrink-0 shadow-sm transition-transform active:scale-95" style="background-color: var(--app-c1, #2872A6); color: var(--app-c1-on, #FFFFFF);" title="Đồng bộ Lý thuyết & Brine" aria-label="Đồng bộ Lý thuyết & Brine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 16h5v5"></path></svg></button>
+          <button id="openAddTheoryBtn" type="button" class="h-[30px] px-3 rounded-full bg-[#2C3128] hover:bg-black text-white text-xs font-medium inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg> Thêm
+          </button>
+        </div>
       </div>
 
       <div id="theoryGridContainer" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
@@ -3279,9 +3292,12 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="m21 16-4 4-4-4"></path><path d="M17 20V4"></path><path d="m3 8 4-4 4 4"></path><path d="M7 4v16"></path></svg>
               <span id="surgerySortDateLabel">Mới nhất</span>
             </button>
-            <button id="openAddSurgeryBtn" type="button" class="h-[30px] px-3.5 rounded-full bg-[#2C3128] hover:bg-black text-white text-xs font-medium inline-flex items-center gap-1.5 shrink-0">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg> Thêm ca mổ
-            </button>
+            <div id="surgerySyncAddGroup" class="flex items-center gap-1.5 shrink-0">
+              <button id="syncSurgeryTabBtn" data-sync-section="surgery" type="button" class="tab-sync-btn w-[30px] h-[30px] rounded-full inline-flex items-center justify-center shrink-0 shadow-sm transition-transform active:scale-95" style="background-color: var(--app-c1, #2872A6); color: var(--app-c1-on, #FFFFFF);" title="Đồng bộ Bệnh mổ" aria-label="Đồng bộ Bệnh mổ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 16h5v5"></path></svg></button>
+              <button id="openAddSurgeryBtn" type="button" class="h-[30px] px-3.5 rounded-full bg-[#2C3128] hover:bg-black text-white text-xs font-medium inline-flex items-center gap-1.5 shrink-0">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg> Thêm
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -3298,9 +3314,12 @@
         </div>
         <div class="flex items-center gap-2">
           <div id="noteTagPills" class="flex-1 min-w-0 flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5"><button type="button" data-note-tag="all" class="note-tag-pill h-[30px] px-3 rounded-full text-xs font-semibold bg-[#2C3128] text-white inline-flex items-center shrink-0 whitespace-nowrap">Tất cả</button><button type="button" data-note-tag="Lâm sàng" class="note-tag-pill h-[30px] px-3 rounded-full text-xs font-medium bg-white border border-black/10 text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center shrink-0 whitespace-nowrap">Lâm sàng</button><button type="button" data-note-tag="Lý thuyết" class="note-tag-pill h-[30px] px-3 rounded-full text-xs font-medium bg-white border border-black/10 text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center shrink-0 whitespace-nowrap">Lý thuyết</button><button type="button" data-note-tag="Khác" class="note-tag-pill h-[30px] px-3 rounded-full text-xs font-medium bg-white border border-black/10 text-[#8A8D84] hover:text-[#2C3128] inline-flex items-center shrink-0 whitespace-nowrap">Khác</button></div>
-          <button id="openAddNoteBtn" type="button" class="h-[30px] px-3 rounded-full bg-[#2C3128] hover:bg-black text-white text-xs font-medium inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg> Thêm
-          </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="syncNotesTabBtn" data-sync-section="notes" type="button" class="tab-sync-btn w-[30px] h-[30px] rounded-full inline-flex items-center justify-center shrink-0 shadow-sm transition-transform active:scale-95" style="background-color: var(--app-c1, #2872A6); color: var(--app-c1-on, #FFFFFF);" title="Đồng bộ Ghi chú" aria-label="Đồng bộ Ghi chú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 16h5v5"></path></svg></button>
+            <button id="openAddNoteBtn" type="button" class="h-[30px] px-3 rounded-full bg-[#2C3128] hover:bg-black text-white text-xs font-medium inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg> Thêm
+            </button>
+          </div>
         </div>
         <div id="noteTagL2Pills" class="flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5 hidden" style=""></div>
       </div>
@@ -7400,27 +7419,34 @@
         });
       }
 
-      async function hydrateChapterCoversForBook(book, token = null, coversFolderId = null, remoteCoverFiles = null) {
+      async function hydrateChapterCoversForBook(book, token = null, legacyCoversFolderId = null, legacyCoverFiles = null) {
         if (!book || !book.isMultiPart || !Array.isArray(book.chapters)) return;
         const cfg = loadDriveConfig();
         const tok = token || getValidStoredToken();
         if (!tok) return;
         try {
-          let cFolderId = coversFolderId;
-          if (!cFolderId && cfg.folderId) {
-            const libFId = await findDriveSubfolderCaseInsensitive(LIBRARY_FOLDER_NAME, cfg.folderId, tok);
-            if (libFId) {
-              cFolderId = await findDriveSubfolderCaseInsensitive(COVERS_FOLDER_NAME, libFId, tok);
-            }
-            if (!cFolderId) {
-              cFolderId = await findDriveSubfolderCaseInsensitive(COVERS_FOLDER_NAME, cfg.folderId, tok);
-            }
-          }
-          let rFiles = remoteCoverFiles;
-          if (!rFiles && cFolderId) {
+          let cFolderId = book.driveFolderId
+            ? await ensureDriveSubfolder(COVERS_FOLDER_NAME, book.driveFolderId, tok)
+            : legacyCoversFolderId;
+          let rFiles = [];
+          if (cFolderId) {
             try { rFiles = await driveApiList(`'${cFolderId}' in parents and trashed=false`, tok); } catch (e) { rFiles = []; }
           }
-          rFiles = rFiles || [];
+          // Auto-migrate legacy chapter covers from Library/covers/ into <bookFolder>/covers/
+          if (legacyCoversFolderId && cFolderId && legacyCoversFolderId !== cFolderId && Array.isArray(legacyCoverFiles) && legacyCoverFiles.length > 0) {
+            let movedAny = false;
+            for (const ch of book.chapters) {
+              if (!ch || !ch.driveFileId) continue;
+              const alreadyHere = rFiles.some(f => f.name && f.name.startsWith(`${ch.driveFileId}.`));
+              if (!alreadyHere) {
+                const moved = await moveDriveCoverForKey(ch.driveFileId, legacyCoversFolderId, cFolderId, tok, legacyCoverFiles);
+                if (moved) movedAny = true;
+              }
+            }
+            if (movedAny) {
+              try { rFiles = await driveApiList(`'${cFolderId}' in parents and trashed=false`, tok); } catch (e) {}
+            }
+          }
 
           for (const ch of book.chapters) {
             if (!ch || !ch.driveFileId) continue;
@@ -8977,6 +9003,60 @@
         return `${key}.${ext}`;
       }
 
+      // Resolve the dedicated covers/ folder for a book:
+      // - Multi-chapter book: <book.driveFolderId>/covers/
+      // - Single-file book: <collectionFolder>/covers/
+      async function resolveBookCoversFolderId(book, token, cfg, createIfMissing = true, cache = null) {
+        if (!book || !token || !cfg) return null;
+        try {
+          if (book.isMultiPart && book.driveFolderId) {
+            const cKey = 'book:' + book.driveFolderId;
+            if (cache && cache.has(cKey)) return cache.get(cKey);
+            const id = createIfMissing
+              ? await ensureDriveSubfolder(COVERS_FOLDER_NAME, book.driveFolderId, token)
+              : await findDriveSubfolderCaseInsensitive(COVERS_FOLDER_NAME, book.driveFolderId, token);
+            if (cache) cache.set(cKey, id || null);
+            return id || null;
+          }
+          let libFolderId = cfg.libraryFolderId || '';
+          if (!libFolderId && cfg.folderId) {
+            libFolderId = createIfMissing
+              ? await ensureDriveSubfolder(LIBRARY_FOLDER_NAME, cfg.folderId, token)
+              : await findDriveSubfolderCaseInsensitive(LIBRARY_FOLDER_NAME, cfg.folderId, token);
+            if (libFolderId && !cfg.libraryFolderId) {
+              cfg.libraryFolderId = libFolderId;
+              try { saveDriveConfig(cfg); } catch (_) {}
+            }
+          }
+          if (!libFolderId) return null;
+          const colName = book.collection || book.genre || 'Sách tải lên';
+          const cKey = 'col:' + colName.toLowerCase();
+          if (cache && cache.has(cKey)) return cache.get(cKey);
+          const colFolderId = createIfMissing
+            ? await ensureDriveSubfolder(colName, libFolderId, token)
+            : await findDriveSubfolderCaseInsensitive(colName, libFolderId, token);
+          if (!colFolderId) return null;
+          const coversId = createIfMissing
+            ? await ensureDriveSubfolder(COVERS_FOLDER_NAME, colFolderId, token)
+            : await findDriveSubfolderCaseInsensitive(COVERS_FOLDER_NAME, colFolderId, token);
+          if (cache) cache.set(cKey, coversId || null);
+          return coversId || null;
+        } catch (e) { return null; }
+      }
+
+      async function moveDriveCoverForKey(driveKey, fromFolderId, toFolderId, token, fromFiles = null) {
+        if (!driveKey || !fromFolderId || !toFolderId || fromFolderId === toFolderId || !token) return false;
+        try {
+          const files = fromFiles || await driveApiList(`'${fromFolderId}' in parents and trashed=false`, token);
+          const matches = (files || []).filter(f => f.name && f.name.startsWith(`${driveKey}.`));
+          if (!matches.length) return false;
+          for (const m of matches) {
+            await moveDriveItemToFolder(m.id, toFolderId, fromFolderId, token);
+          }
+          return true;
+        } catch (e) { return false; }
+      }
+
       async function uploadBookCoverToDrive(book, dataUrl, token, coversFolderId, existingFiles = null, forceOverwrite = false) {
         const driveKey = book ? (book.driveFolderId || book.driveFileId) : '';
         if (!book || !driveKey || !dataUrl || !dataUrl.startsWith('data:image/') || !token || !coversFolderId) return;
@@ -9037,7 +9117,7 @@
               renderLibrary();
               const cov = getBookCover(book);
               if (cov && cov.startsWith('data:image/')) {
-                const coversFolderId = await ensureDriveSubfolder(COVERS_FOLDER_NAME, libraryFolderId, token);
+                const coversFolderId = await ensureDriveSubfolder(COVERS_FOLDER_NAME, folderId, token);
                 uploadBookCoverToDrive(book, cov, token, coversFolderId);
               }
               showToast(`Đã tải "${book.title}" lên thư mục "${LIBRARY_FOLDER_NAME}/${targetCol}" trên Drive!`);
@@ -9081,26 +9161,35 @@
         } catch (e) {}
       }
 
-      async function trashDriveCoverForFile(driveFileId, token, cfg) {
+      async function trashDriveCoverForFile(driveFileId, token, cfg, book = null) {
         if (!driveFileId || !token || !cfg || !cfg.folderId) return;
         try {
-          const libFId = await findDriveSubfolderCaseInsensitive(LIBRARY_FOLDER_NAME, cfg.folderId, token);
-          let coversFolderId = libFId ? await findDriveSubfolderCaseInsensitive(COVERS_FOLDER_NAME, libFId, token) : null;
-          if (!coversFolderId) {
-            coversFolderId = await findDriveSubfolderCaseInsensitive(COVERS_FOLDER_NAME, cfg.folderId, token);
+          const foldersToCheck = new Set();
+          if (book) {
+            const dedicatedId = await resolveBookCoversFolderId(book, token, cfg, false);
+            if (dedicatedId) foldersToCheck.add(dedicatedId);
           }
-          if (!coversFolderId) return;
-          const coverFiles = await driveApiList(`'${coversFolderId}' in parents and trashed=false`, token);
-          const matches = coverFiles.filter(f => f.name.startsWith(`${driveFileId}.`));
-          for (const m of matches) {
-            await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(m.id)}`, {
-              method: 'PATCH',
-              headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json'
-              },
-              body: JSON.stringify({ trashed: true })
-            });
+          const libFId = cfg.libraryFolderId || await findDriveSubfolderCaseInsensitive(LIBRARY_FOLDER_NAME, cfg.folderId, token);
+          if (libFId) {
+            const legacyLibCovers = await findDriveSubfolderCaseInsensitive(COVERS_FOLDER_NAME, libFId, token);
+            if (legacyLibCovers) foldersToCheck.add(legacyLibCovers);
+          }
+          const rootCovers = await findDriveSubfolderCaseInsensitive(COVERS_FOLDER_NAME, cfg.folderId, token);
+          if (rootCovers) foldersToCheck.add(rootCovers);
+
+          for (const cFolderId of foldersToCheck) {
+            const coverFiles = await driveApiList(`'${cFolderId}' in parents and trashed=false`, token);
+            const matches = (coverFiles || []).filter(f => f.name && f.name.startsWith(`${driveFileId}.`));
+            for (const m of matches) {
+              await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(m.id)}`, {
+                method: 'PATCH',
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ trashed: true })
+              });
+            }
           }
         } catch (e) {}
       }
@@ -9114,16 +9203,7 @@
           const cfg = loadDriveConfig();
           const token = getValidStoredToken();
           if (!token || !cfg) return;
-          let libFolderId = cfg.libraryFolderId || '';
-          if (!libFolderId && cfg.folderId) {
-            libFolderId = await ensureDriveSubfolder(LIBRARY_FOLDER_NAME, cfg.folderId, token);
-            if (libFolderId) {
-              cfg.libraryFolderId = libFolderId;
-              try { saveDriveConfig(cfg); } catch (_) {}
-            }
-          }
-          if (!libFolderId) return;
-          const coversFolderId = await ensureDriveSubfolder(COVERS_FOLDER_NAME, libFolderId, token);
+          const coversFolderId = await resolveBookCoversFolderId(book, token, cfg, true);
           if (!coversFolderId) return;
           await uploadBookCoverToDrive(book, dataUrl, token, coversFolderId, null, true);
           book.coverUpdatedAt = Date.now();
@@ -9201,12 +9281,9 @@
         const cfg = loadDriveConfig();
         const token = getValidStoredToken();
         if (token && (book.driveFileId || book.driveFolderId)) {
-          if (book.driveFileId) await trashDriveFile(book.driveFileId, book.id);
+          if (book.driveFileId) await trashDriveFile(book.driveFileId, book.id, true);
           if (book.driveFolderId && book.driveFolderId !== book.driveFileId) {
-            await trashDriveFile(book.driveFolderId, book.id);
-          }
-          if (cfg && cfg.libraryFolderId) {
-            await trashDriveCoverForFile(book.driveFolderId || book.driveFileId, token, cfg);
+            await trashDriveFile(book.driveFolderId, book.id, true);
           }
           showToast(`Đã chuyển "${book.title}" vào thùng rác & xóa trên Drive`);
         } else {
@@ -9215,7 +9292,7 @@
         return true;
       };
 
-      async function trashDriveFile(driveFileId, bookId = '') {
+      async function trashDriveFile(driveFileId, bookId = '', skipCoverTrash = false) {
         if (bookId) await deleteBookLocalCache(bookId);
         const cfg = loadDriveConfig();
         const token = getValidStoredToken();
@@ -9232,7 +9309,7 @@
             },
             body: JSON.stringify({ trashed: true })
           });
-          await trashDriveCoverForFile(driveFileId, token, cfg);
+          if (!skipCoverTrash) await trashDriveCoverForFile(driveFileId, token, cfg);
           if (res.ok) {
             showToast('Đã xóa sách & ảnh bìa và chuyển tệp trên Drive vào thùng rác');
           } else {
@@ -9485,7 +9562,7 @@
         }
       }
 
-      async function syncWithGoogleDrive(silent = false) {
+      async function syncWithGoogleDrive(silent = false, scope = 'all') {
         if (isSyncingDrive) return;
         const cfg = loadDriveConfig();
         if (!cfg.clientId || !cfg.folderId) return;
@@ -9691,6 +9768,18 @@
                   const oldPid = (Array.isArray(df.parents) && df.parents[0]) || df.parentId || libraryFolderId;
                   if (targetPid && oldPid && targetPid !== oldPid) {
                     await moveDriveItemToFolder(df.id, targetPid, oldPid, token);
+                    try {
+                      const newColCovers = await ensureDriveSubfolder(COVERS_FOLDER_NAME, targetPid, token);
+                      const oldColCovers = await findDriveSubfolderCaseInsensitive(COVERS_FOLDER_NAME, oldPid, token);
+                      let movedCov = false;
+                      if (oldColCovers && newColCovers) {
+                        movedCov = await moveDriveCoverForKey(df.id, oldColCovers, newColCovers, token);
+                      }
+                      if (!movedCov && newColCovers && libraryFolderId) {
+                        const legacyLibCovers = await findDriveSubfolderCaseInsensitive(COVERS_FOLDER_NAME, libraryFolderId, token);
+                        if (legacyLibCovers) await moveDriveCoverForKey(df.id, legacyLibCovers, newColCovers, token);
+                      }
+                    } catch (_) {}
                   }
                 } else {
                   // Drive / remote mới hơn -> cập nhật collection local
@@ -9811,13 +9900,22 @@
           if (libraryFolderId) {
             await pullAndMergeLibraryData(libraryFolderId, token);
           }
-          const syncedScalesCount = await syncScalesWithGoogleDrive(cfg, token, scalesFolderId);
-          const _surgFId = (typeof surgeriesFolderId !== 'undefined' && surgeriesFolderId) ? surgeriesFolderId : await ensureDriveSubfolder(SURGERIES_FOLDER_NAME, cfg.folderId, token);
-          await syncSurgeriesWithGoogleDrive(cfg, token, _surgFId);
-          const theoryFolderId = await ensureDriveSubfolder(THEORY_FOLDER_NAME, cfg.folderId, token);
-          await syncTheoryWithGoogleDrive(cfg, token, theoryFolderId);
-          const notesFolderId = await ensureDriveSubfolder(NOTES_FOLDER_NAME, cfg.folderId, token);
-          await syncNotesWithGoogleDrive(cfg, token, notesFolderId);
+          let syncedScalesCount = 0;
+          if (scope === 'all' || scope === 'scales') {
+            syncedScalesCount = await syncScalesWithGoogleDrive(cfg, token, scalesFolderId);
+          }
+          if (scope === 'all' || scope === 'surgery') {
+            const _surgFId = (typeof surgeriesFolderId !== 'undefined' && surgeriesFolderId) ? surgeriesFolderId : await ensureDriveSubfolder(SURGERIES_FOLDER_NAME, cfg.folderId, token);
+            await syncSurgeriesWithGoogleDrive(cfg, token, _surgFId);
+          }
+          if (scope === 'all' || scope === 'theory') {
+            const theoryFolderId = await ensureDriveSubfolder(THEORY_FOLDER_NAME, cfg.folderId, token);
+            await syncTheoryWithGoogleDrive(cfg, token, theoryFolderId);
+          }
+          if (scope === 'all' || scope === 'notes') {
+            const notesFolderId = await ensureDriveSubfolder(NOTES_FOLDER_NAME, cfg.folderId, token);
+            await syncNotesWithGoogleDrive(cfg, token, notesFolderId);
+          }
           const updatedCfg = loadDriveConfig();
           updatedCfg.lastSync = new Date().toLocaleString('vi-VN');
           saveDriveConfig(updatedCfg);
@@ -9829,10 +9927,14 @@
           if (state.activeTab === 'scales') renderScalesTab();
           renderAccountButton();
           if (!silent || added > 0 || removedCount > 0) {
-            showToast(`Đồng bộ xong: ${foundDriveFiles.length + foundMultiBooks.length} sách (${added} mới, ${removedCount} đã xóa) & ${syncedScalesCount} thang điểm tùy chỉnh.`);
+            if (scope === 'books') {
+              showToast(`Đồng bộ Tủ sách xong: ${foundDriveFiles.length + foundMultiBooks.length} sách (${added} mới, ${removedCount} đã xóa).`);
+            } else {
+              showToast(`Đồng bộ xong: ${foundDriveFiles.length + foundMultiBooks.length} sách (${added} mới, ${removedCount} đã xóa) & ${syncedScalesCount} thang điểm tùy chỉnh.`);
+            }
           }
           hydrateDriveBookCovers(token, coversFolderId);
-          if (typeof scanAndAutoImportBrineDriveFolder === 'function') {
+          if ((scope === 'all' || scope === 'theory') && typeof scanAndAutoImportBrineDriveFolder === 'function') {
             scanAndAutoImportBrineDriveFolder(true);
           }
         } catch (err) {
@@ -9844,8 +9946,78 @@
         }
       }
 
+      async function syncDriveSection(section, btnEl = null) {
+        const svg = btnEl ? btnEl.querySelector('svg') : null;
+        if (btnEl && btnEl.dataset.syncing === '1') return;
+        const setBtnSpin = (on) => {
+          if (!btnEl) return;
+          btnEl.dataset.syncing = on ? '1' : '0';
+          btnEl.disabled = !!on;
+          if (svg) svg.classList.toggle('animate-spin', !!on);
+        };
+        const cfg = loadDriveConfig();
+        if (!cfg.clientId || !cfg.folderId) {
+          showToast('Vui lòng kết nối Google Drive trong Tài khoản trước');
+          return;
+        }
+        try {
+          setBtnSpin(true);
+          if (section === 'books') {
+            await syncWithGoogleDrive(false, 'books');
+            return;
+          }
+          let token = getValidStoredToken();
+          if (!token) {
+            try { token = await requestDriveToken(cfg.clientId, true); }
+            catch (e) { token = await requestDriveToken(cfg.clientId, false); }
+          }
+          if (section === 'scales') {
+            const scalesFolderId = await ensureDriveSubfolder(SCALES_FOLDER_NAME, cfg.folderId, token);
+            const cnt = await syncScalesWithGoogleDrive(cfg, token, scalesFolderId);
+            saveData(true);
+            if (typeof renderScalesTab === 'function') renderScalesTab();
+            showToast(`Đồng bộ Thang điểm xong (${cnt} thang điểm tùy chỉnh)`);
+          } else if (section === 'theory') {
+            const theoryFolderId = await ensureDriveSubfolder(THEORY_FOLDER_NAME, cfg.folderId, token);
+            await syncTheoryWithGoogleDrive(cfg, token, theoryFolderId);
+            if (typeof scanAndAutoImportBrineDriveFolder === 'function') {
+              await scanAndAutoImportBrineDriveFolder(true);
+            }
+            saveData(true);
+            if (typeof renderTheoryTab === 'function') renderTheoryTab();
+            showToast('Đồng bộ Lý thuyết & Brine xong');
+          } else if (section === 'notes') {
+            const notesFolderId = await ensureDriveSubfolder(NOTES_FOLDER_NAME, cfg.folderId, token);
+            await syncNotesWithGoogleDrive(cfg, token, notesFolderId);
+            saveData(true);
+            if (typeof renderNotesTab === 'function') renderNotesTab();
+            showToast('Đồng bộ Ghi chú xong');
+          } else if (section === 'surgery') {
+            const surgFolderId = (typeof surgeriesFolderId !== 'undefined' && surgeriesFolderId) ? surgeriesFolderId : await ensureDriveSubfolder(SURGERIES_FOLDER_NAME, cfg.folderId, token);
+            await syncSurgeriesWithGoogleDrive(cfg, token, surgFolderId);
+            saveData(true);
+            if (typeof renderSurgeriesTab === 'function') renderSurgeriesTab();
+            showToast('Đồng bộ Bệnh mổ xong');
+          }
+          const updatedCfg = loadDriveConfig();
+          updatedCfg.lastSync = new Date().toLocaleString('vi-VN');
+          saveDriveConfig(updatedCfg);
+        } catch (err) {
+          showToast(err && err.message ? err.message : 'Không thể đồng bộ Google Drive');
+        } finally {
+          setBtnSpin(false);
+        }
+      }
+      window._syncDriveSection = syncDriveSection;
+
+      document.querySelectorAll('.tab-sync-btn[data-sync-section]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          syncDriveSection(btn.dataset.syncSection, btn);
+        });
+      });
+
       document.getElementById('syncDriveBtn')?.addEventListener('click', () => {
-        syncWithGoogleDrive(false);
+        syncWithGoogleDrive(false, 'all');
       });
 
       document.getElementById('accountBtn').addEventListener('click', () => {
@@ -9879,18 +10051,53 @@
         isHydratingCovers = true;
         try {
           await restoreCachedBookCovers();
+          const cfgHyd = loadDriveConfig();
           let remoteCoverFiles = [];
           if (coversFolderId) {
             try {
               remoteCoverFiles = await driveApiList(`'${coversFolderId}' in parents and trashed=false`, token);
             } catch (e) {}
           }
+          const _folderCache = new Map();
+          const _folderFilesCache = new Map();
+          const _getDedicatedCoverInfo = async (book) => {
+            const fid = await resolveBookCoversFolderId(book, token, cfgHyd, true, _folderCache);
+            if (!fid) return { folderId: coversFolderId, files: remoteCoverFiles };
+            if (!_folderFilesCache.has(fid)) {
+              let fl = [];
+              try { fl = await driveApiList(`'${fid}' in parents and trashed=false`, token); } catch (e) {}
+              _folderFilesCache.set(fid, fl || []);
+            }
+            return { folderId: fid, files: _folderFilesCache.get(fid) || [] };
+          };
 
-          // Pass 1: Fetch missing OR newer covers from Drive covers/ folder
+          // Auto-migrate legacy covers from Library/covers/ into each book's dedicated covers/ folder
           const driveBooksForCover = state.data.books.filter(b => b.driveFolderId || b.driveFileId);
           for (const b of driveBooksForCover) {
             const driveKey = b.driveFolderId || b.driveFileId;
-            const matches = remoteCoverFiles.filter(f => f.name.startsWith(`${driveKey}.`));
+            const info = await _getDedicatedCoverInfo(b);
+            if (coversFolderId && info.folderId && info.folderId !== coversFolderId && remoteCoverFiles.length > 0) {
+              const hasInTarget = info.files.some(f => f.name && f.name.startsWith(`${driveKey}.`));
+              if (!hasInTarget) {
+                const moved = await moveDriveCoverForKey(driveKey, coversFolderId, info.folderId, token, remoteCoverFiles);
+                if (moved) {
+                  try {
+                    const refreshed = await driveApiList(`'${info.folderId}' in parents and trashed=false`, token);
+                    _folderFilesCache.set(info.folderId, refreshed || []);
+                  } catch (e) {}
+                }
+              }
+            }
+          }
+
+          // Pass 1: Fetch missing OR newer covers from each book's dedicated covers/ folder
+          for (const b of driveBooksForCover) {
+            const driveKey = b.driveFolderId || b.driveFileId;
+            const info = await _getDedicatedCoverInfo(b);
+            let matches = info.files.filter(f => f.name && f.name.startsWith(`${driveKey}.`));
+            if (!matches.length && remoteCoverFiles.length) {
+              matches = remoteCoverFiles.filter(f => f.name && f.name.startsWith(`${driveKey}.`));
+            }
             if (!matches.length) continue;
             matches.sort((x, y) => (Date.parse(y.modifiedTime || '') || 0) - (Date.parse(x.modifiedTime || '') || 0));
             const match = matches[0];
@@ -9974,8 +10181,9 @@
               if (extractedCover) {
                 b.coverImg = extractedCover;
                 await saveBookCover(b.id, extractedCover);
-                if (coversFolderId) {
-                  await uploadBookCoverToDrive(b, extractedCover, token, coversFolderId, remoteCoverFiles);
+                const _p2Info = await _getDedicatedCoverInfo(b);
+                if (_p2Info.folderId) {
+                  await uploadBookCoverToDrive(b, extractedCover, token, _p2Info.folderId, _p2Info.files);
                 }
               }
               saveData(true);
@@ -9990,7 +10198,8 @@
               const driveKey = b.driveFolderId || b.driveFileId;
               const cov = getBookCover(b);
               if (driveKey && cov && cov.startsWith('data:image/') && !remoteCoverFiles.some(f => f.name.startsWith(`${driveKey}.`))) {
-                await uploadBookCoverToDrive(b, cov, token, coversFolderId, remoteCoverFiles);
+                const _p3Info = await _getDedicatedCoverInfo(b);
+                if (_p3Info.folderId) await uploadBookCoverToDrive(b, cov, token, _p3Info.folderId, _p3Info.files);
               }
             }
           }
@@ -14723,7 +14932,14 @@
             if (currentTrashScope === 'books' && item && (item.driveFolderId || item.driveFileId)) {
               await trashDriveFile(item.driveFolderId || item.driveFileId, item);
             } else {
-              if (currentTrashScope === 'books' && item) await deleteBookLocalCache(item);
+              if (currentTrashScope === 'books' && item) {
+                await deleteBookLocalCache(item);
+                const _tok = getValidStoredToken();
+                const _cfg = loadDriveConfig();
+                if (_tok && _cfg && (item.driveFolderId || item.driveFileId)) {
+                  await trashDriveCoverForFile(item.driveFolderId || item.driveFileId, _tok, _cfg, item);
+                }
+              }
               showToast('Đã xóa vĩnh viễn');
             }
           });
@@ -14740,7 +14956,14 @@
             for (const tb of trashItems) {
               const did = tb.driveFolderId || tb.driveFileId;
               if (did) await trashDriveFile(did, tb);
-              else await deleteBookLocalCache(tb);
+              else {
+                await deleteBookLocalCache(tb);
+                const _tok = getValidStoredToken();
+                const _cfg = loadDriveConfig();
+                if (_tok && _cfg && tb && (tb.driveFolderId || tb.driveFileId)) {
+                  await trashDriveCoverForFile(tb.driveFolderId || tb.driveFileId, _tok, _cfg, tb);
+                }
+              }
             }
           } else if (currentTrashScope === 'theory') theoryTrash = [];
           else if (currentTrashScope === 'surgeries') surgeriesTrash = [];
