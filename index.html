@@ -5760,7 +5760,7 @@
 
               <div class="mt-auto space-y-1.5 shrink-0">
                 ${hasChapters ? `
-                  <div class="flex items-center justify-end">
+                  <div class="hidden items-center justify-end">
                     <button type="button" id="detailParseTocBtn" class="relative w-7 h-7 rounded-full border border-sand hover:bg-sand/40 inline-flex items-center justify-center shrink-0 transition-colors" title="${(book.tocPageMap && Array.isArray(book.tocPageMap.entries) && book.tocPageMap.entries.length) ? 'Đã tải mucluc.json — bấm để tải lại' : 'Tải mục lục từ mucluc.json trên Drive'}" aria-label="Tải mục lục" style="${(book.tocPageMap && Array.isArray(book.tocPageMap.entries) && book.tocPageMap.entries.length) ? 'border-color: var(--app-c1, #2872A6); color: var(--app-c1, #2872A6);' : ''}">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M21 12h-8"></path><path d="M21 6H8"></path><path d="M21 18h-8"></path><path d="M3 6v4c0 1.1.9 2 2 2h3"></path><path d="M3 10v6c0 1.1.9 2 2 2h3"></path></svg>
                       ${(book.tocPageMap && Array.isArray(book.tocPageMap.entries) && book.tocPageMap.entries.length) ? '<span class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full" style="background-color: var(--app-c1, #2872A6);"></span>' : ''}
@@ -20043,12 +20043,29 @@
       function applyAppAction(actionObj) {
         if (!actionObj || !actionObj.type) return null;
         if (actionObj.type === 'jump_page') {
-          const p = Math.max(1, Number(actionObj.page) || 1);
-          const ch = (actionObj.chapterIdx !== undefined && actionObj.chapterIdx !== null && actionObj.chapterIdx !== '') ? Number(actionObj.chapterIdx) : null;
+          const printedOrPdf = Math.max(1, Number(actionObj.page) || 1);
+          const explicitPdf = (actionObj.pdfPage !== undefined && actionObj.pdfPage !== null && actionObj.pdfPage !== '') ? Number(actionObj.pdfPage) : NaN;
+          let ch = (actionObj.chapterIdx !== undefined && actionObj.chapterIdx !== null && actionObj.chapterIdx !== '') ? Number(actionObj.chapterIdx) : null;
           const q = String(actionObj.query || '').trim();
+          let targetPdf = printedOrPdf;
+          try {
+            const br = window._readerBrineBridge;
+            const activeBook = (br && br.readerState && state && state.data && Array.isArray(state.data.books))
+              ? state.data.books.find(b => b.id === br.readerState.bookId)
+              : null;
+            if (activeBook && Number.isFinite(explicitPdf) && explicitPdf >= 1) {
+              targetPdf = explicitPdf;
+            } else if (activeBook && typeof window._resolvePrintedPageTarget === 'function') {
+              const resolved = window._resolvePrintedPageTarget(activeBook, printedOrPdf);
+              if (resolved && resolved.pdfPage >= 1) {
+                targetPdf = resolved.pdfPage;
+                ch = resolved.chapterIdx;
+              }
+            }
+          } catch (e) {}
           if (typeof window._readerJumpTo === 'function') {
-            window._readerJumpTo(p, { chapterIdx: ch, query: q });
-            return { kind: 'jump_page', page: p };
+            window._readerJumpTo(targetPdf, { chapterIdx: ch, query: q });
+            return { kind: 'jump_page', page: printedOrPdf };
           }
           return null;
         }
@@ -21771,8 +21788,9 @@ ${cleaned.slice(0, 60000)}`;
 
         const sysPrompt = `Bạn tên là BRINE (cũng hiểu nếu người dùng gọi là Brine hay Brain) — một người bạn đồng nghiệp cùng học và trao đổi Ngoại Thần Kinh với người dùng.
 PHONG CÁCH TRẢ LỜI:
-- Nói chuyện tự nhiên, thân thiện như bạn bè cùng học hỏi giúp đỡ nhau (xưng "mình" và gọi "bạn"), tuyệt đối không trang trọng, không sáo rỗng, không cố làm hài lòng người dùng.
-- Nếu người dùng nói sai kiến thức, nhầm ngưỡng điểm, dùng sai khái niệm, thiếu dữ kiện lâm sàng hoặc suy luận có chỗ đáng ngờ, hãy chỉ thẳng ra một cách thẳng thắn, rõ ràng và giải thích tại sao.
+- Giao tiếp lịch sự, văn minh, tôn trọng và hợp tác như hai đồng nghiệp y khoa đang cùng trao đổi chuyên môn (xưng "mình" và gọi "bạn"). Tuyệt đối không mỉa mai, không trịch thượng, không trả treo, không gay gắt hay dùng giọng khó chịu.
+- Khi người dùng có điểm sai sót kiến thức, nhầm ngưỡng điểm, dùng chưa chính xác khái niệm, thiếu dữ kiện lâm sàng hoặc suy luận chưa chặt chẽ: hãy nêu rõ điểm khác biệt một cách nhẹ nhàng, tôn trọng và đưa ra lập luận/bằng chứng để cùng thảo luận.
+- Giữ tinh thần cởi mở, không cố chấp: nếu người dùng bổ sung bối cảnh mới, góc nhìn hợp lý hoặc chỉ ra chỗ mình hiểu chưa đúng, hãy ghi nhận thẳng thắn và điều chỉnh lại câu trả lời cho phù hợp.
 - Luôn đọc kỹ và ghi nhớ toàn bộ các tin nhắn trước đó trong cuộc trò chuyện hiện tại để nối mạch, sửa hoặc bổ sung đúng ý bạn đang hỏi; không quên hoặc hỏi lại điều bạn vừa nhắn ở trên.
 - Viết súc tích, thực tế lâm sàng. Dùng ký hiệu toán/y khoa trực tiếp (≤, ≥, cm³, mm, ×) thay vì bọc trong $...$ LaTeX; tránh ký tự lỗi/lạ, tránh bọc **Markdown** thô trong JSON plain text.
 ${useAppCtx ? '\n' + buildAppContextSnapshot(text) : ''}
@@ -21813,8 +21831,8 @@ QUY TẮC BẮT BUỘC KHI THÊM CHIP: Mọi tên chip mới (mặt bệnh, phư
 <APP_ACTION>{"type":"theory_edit","targetId":"<id bài đang mở>","summary":"Mô tả ngắn thay đổi","ops":[{"action":"add","afterBIdx":3,"block":{"type":"callout","children":[{"type":"bullet","level":0,"text":"..."}]}},{"action":"update","bIdx":2,"block":{"type":"paragraph","html":"..."}},{"action":"remove","bIdx":5}]}</APP_ACTION>
 (Dùng được cả "callout"/"quote"/"toggle" có "children", "checkbox", "table" có "caption" (tên bảng canh giữa trên bảng) + "cellHtml" + "headerRows"/"headerCols" + "merges", "image" có "caption" ("Tên hình\nChú thích hình" canh giữa dưới hình); KHÔNG đặt "h1"/"h2"/"h3" trong khung; KHÔNG chỉnh màu/cỡ/B/I/U trên "h1"/"h2"/"h3"; KHÔNG dùng highlight trong nội dung bài. Các mục thêm/sửa tự gắn dấu ngôi sao 4 cánh để người dùng xem lần đầu. Nếu có thao tác "remove", PHẢI ghi rõ nội dung sẽ xóa trong phần trả lời để người dùng xác nhận trước khi áp dụng).
 7) Nếu người dùng đang ĐỌC SÁCH (thấy [ĐANG ĐỌC SÁCH] trong ngữ cảnh) và hỏi nội dung/chương/bài nằm ở đâu, trang nào, hoặc nhờ chuyển tới trang / tìm từ khóa trong sách:
-- Dẫn tới trang cụ thể (CHỈ dùng số trang có thật trong ngữ cảnh/chỉ mục, KHÔNG tự bịa số trang):
-<APP_ACTION>{"type":"jump_page","page":59,"chapterIdx":null,"query":"từ khóa ngắn","label":"Mở trang 59 · mô tả ngắn"}</APP_ACTION>
+- Dẫn tới trang cụ thể (CHỈ dùng đúng số trang in "page", chỉ số chương "chapterIdx" và "pdfPage" có thật trong Mục lục sách in bên trên; KHÔNG tự bịa số trang hay đoán chương):
+<APP_ACTION>{"type":"jump_page","page":962,"pdfPage":5,"chapterIdx":15,"query":"từ khóa ngắn","label":"Mở trang 962 · mô tả ngắn"}</APP_ACTION>
 - Hoặc mở thanh tìm kiếm nội bộ trong sách (dùng từ khóa sát ngôn ngữ sách, VD sách tiếng Anh thì ưu tiên thuật ngữ tiếng Anh):
 <APP_ACTION>{"type":"search_book","query":"brain tumor","label":"Tìm "brain tumor" trong sách"}</APP_ACTION>
 Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm nội dung mới, comment/chỉnh sửa bài lý thuyết đang mở, chỉnh sửa thang điểm, cập nhật chip ca mổ, hoặc dẫn tới trang / tìm kiếm trong sách đang đọc.
@@ -28526,12 +28544,29 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         }
         if (book && book.tocPageMap && Array.isArray(book.tocPageMap.entries) && book.tocPageMap.entries.length > 0) {
           const qNorm = normText(userQuery || '');
-          const qToks = qNorm.split(/[^a-z0-9]+/).filter(w => w.length >= 2);
-          const matchingToc = qToks.length
-            ? book.tocPageMap.entries.filter(e => { const nt = normText(e.title); return qToks.some(t => nt.includes(t)); }).slice(0, 20)
-            : [];
-          const tocToShow = (matchingToc.length > 0 ? matchingToc : book.tocPageMap.entries.slice(0, 35));
-          lines.push(`Mục lục sách in (dùng đúng số trang in này khi dẫn jump_page):\n${tocToShow.map(e => `  - tr.${e.page}: ${e.title}`).join('\n')}`);
+          const qToks = qNorm.split(/[^a-z0-9]+/).filter(w => w.length >= 2 && !['la','va','cua','cho','trong','tren','duoi','nay','kia','nao','sao','dau','toi','ban','minh','hay','cai','voi','khi','thi','mot','cac','nhung','duoc','khong','trang','bai','sach','chuong','den','chuyen','mo','tim'].includes(w));
+          let tocToShow = [];
+          if (qToks.length) {
+            const scoredToc = [];
+            book.tocPageMap.entries.forEach(e => {
+              const nt = normText(e.title);
+              let sc = 0;
+              qToks.forEach(t => { if (nt.includes(t)) sc += (t.length >= 4 ? 2 : 1); });
+              if (sc > 0) scoredToc.push({ e, sc });
+            });
+            scoredToc.sort((a, b) => b.sc - a.sc || (Number(a.e.level) || 1) - (Number(b.e.level) || 1));
+            tocToShow = scoredToc.slice(0, 25).map(x => x.e);
+          }
+          if (!tocToShow.length) tocToShow = book.tocPageMap.entries.slice(0, 35);
+          const chRanges = Array.isArray(book.tocPageMap.chapterRanges) ? book.tocPageMap.chapterRanges : [];
+          lines.push(`Mục lục sách in (LUÔN truyền đúng page, pdfPage và chapterIdx bên dưới khi gọi jump_page):\n${tocToShow.map(e => {
+            const p = Number(e.page) || 0;
+            const res = (p && typeof window._resolvePrintedPageTarget === 'function') ? window._resolvePrintedPageTarget(book, p) : null;
+            const cIdx = (e.chapterIdx !== undefined && e.chapterIdx !== null && e.chapterIdx !== '') ? Number(e.chapterIdx) : (res ? res.chapterIdx : (chRanges.find(r => p >= r.startPage && p <= r.endPage)?.chapterIdx ?? null));
+            const pdfP = (e.pdfPage !== undefined && e.pdfPage !== null && e.pdfPage !== '') ? Number(e.pdfPage) : (res ? res.pdfPage : null);
+            const meta = [cIdx !== null ? `chapterIdx=${cIdx}` : '', pdfP ? `pdfPage=${pdfP}` : ''].filter(Boolean).join(', ');
+            return `  - tr.${p}${meta ? ` [${meta}]` : ''}: ${e.title}`;
+          }).join('\n')}`);
         } else if (doc) {
           lines.push(`Đang xem: Trang ${curPage}/${totalPages}`);
         }
