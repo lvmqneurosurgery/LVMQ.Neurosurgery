@@ -3338,6 +3338,33 @@
     </div>
   </div>
 
+  <!-- SPINE COLOR PICKER MODAL -->
+  <div id="spineColorPickerModal" class="hidden fixed inset-0 z-[70] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-[24px] max-w-xs w-full p-5 shadow-2xl border-0 space-y-4" style="border: 0 !important;">
+      <div class="flex items-center justify-between">
+        <h4 class="text-sm font-bold text-ink">Chọn màu gáy sách</h4>
+        <button id="closeSpineColorPickerBtn" type="button" class="w-7 h-7 rounded-full hover:bg-black/5 inline-flex items-center justify-center text-muted">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <div class="space-y-2">
+        <div class="text-[11px] font-semibold text-muted uppercase tracking-wider">5 màu gợi ý từ bìa</div>
+        <div id="spineSuggestedColorsRow" class="flex items-center justify-between gap-2"></div>
+      </div>
+      <div class="space-y-2 pt-2 border-t border-sand">
+        <div class="text-[11px] font-semibold text-muted uppercase tracking-wider">Chọn màu tùy ý</div>
+        <div class="flex items-center gap-2.5">
+          <input id="spineCustomColorInput" type="color" value="#2872A6" class="w-11 h-10 p-0.5 rounded-xl border border-sand bg-white cursor-pointer shrink-0">
+          <input id="spineCustomHexInput" type="text" maxlength="7" value="#2872A6" placeholder="#RRGGBB" class="flex-1 px-3 py-2 rounded-xl bg-[#F3F2EE] border-0 text-xs font-mono text-[#2C3128] focus:outline-none uppercase">
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-sand">
+        <button id="spineColorAutoBtn" type="button" class="px-3 py-2 rounded-full bg-[#F3F2EE] hover:bg-sand text-xs font-semibold text-ink">Tự động theo bìa</button>
+        <button id="spineColorDoneBtn" type="button" class="px-4 py-2 rounded-full text-xs font-semibold" style="background-color: var(--app-c1, #2872A6); color: var(--app-c1-on, #FFFFFF);">Xong</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ADD / EDIT BOOK MODAL -->
   <div id="bookFormModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-[28px] max-w-xl w-full max-h-[90dvh] overflow-y-auto custom-scroll shadow-2xl border border-[#2C3128]/10 p-5 sm:p-7">
@@ -3365,6 +3392,7 @@
         <input id="formCurrentPage" type="hidden" value="">
         <input id="formRating" type="hidden" value="0">
         <input id="formColor" type="hidden" value="#2872A6">
+        <input id="formSpineColor" type="hidden" value="">
         <input id="formCoverUrl" type="hidden" value="">
         <input id="formNotes" type="hidden" value="">
 
@@ -3413,6 +3441,17 @@
             </label>
             <button id="formClearCoverBtn" type="button" class="hidden px-2.5 py-1.5 rounded-full bg-white text-xs font-medium text-[#2C3128]">Xóa</button>
           </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#F3F2EE]">
+          <div class="flex items-center gap-3 min-w-0">
+            <span id="formSpineColorSwatch" class="w-8 h-8 rounded-full shadow-sm border border-black/10 shrink-0" style="background-color: #2872A6;"></span>
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-ink">Màu gáy sách</div>
+              <div id="formSpineColorLabel" class="text-[11px] text-muted truncate">Tự động theo bìa</div>
+            </div>
+          </div>
+          <button id="openSpineColorPickerBtn" type="button" class="px-3 py-1.5 rounded-full text-xs font-semibold shrink-0" style="background-color: var(--app-c1, #2872A6); color: var(--app-c1-on, #FFFFFF);">Chọn màu</button>
         </div>
 
         <div class="flex items-center justify-between gap-2 pt-2">
@@ -5337,7 +5376,7 @@
           if (!imgEl || !imgEl.naturalWidth) return;
           const wrap = imgEl.closest('.book-spine');
           const spine = wrap && wrap.querySelector('.book-spine-col');
-          if (!spine) return;
+          if (!spine || spine.dataset.customSpine === '1') return;
           const key = 'v2:' + (imgEl.currentSrc || imgEl.src);
           const rawKey = imgEl.getAttribute('src') ? ('v2:' + imgEl.getAttribute('src')) : '';
           const cached = window._bookSpinePaletteCache[key] || (rawKey && window._bookSpinePaletteCache[rawKey]);
@@ -5452,6 +5491,138 @@
         }
       };
 
+      window._extractCoverPalette5 = function(src) {
+        return new Promise((resolve) => {
+          const fallback = ['#8C3B2B', '#2872A6', '#2C4A3E', '#614B3F', '#BB3D3D'];
+          if (!src) return resolve(fallback);
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => {
+            try {
+              const c = document.createElement('canvas');
+              const w = 56, h = 84;
+              c.width = w; c.height = h;
+              const ctx = c.getContext('2d', { willReadFrequently: true });
+              ctx.drawImage(img, 0, 0, w, h);
+              const data = ctx.getImageData(0, 0, w, h).data;
+              const buckets = new Map();
+              for (let y = 1; y < h - 1; y++) {
+                for (let x = 1; x < w - 1; x++) {
+                  const i = (y * w + x) * 4;
+                  const r = data[i], g = data[i+1], b = data[i+2];
+                  const kr = Math.floor(r / 24) * 24;
+                  const kg = Math.floor(g / 24) * 24;
+                  const kb = Math.floor(b / 24) * 24;
+                  const bk = kr + ',' + kg + ',' + kb;
+                  const cur = buckets.get(bk) || { count: 0, r: 0, g: 0, b: 0 };
+                  cur.count++; cur.r += r; cur.g += g; cur.b += b;
+                  buckets.set(bk, cur);
+                }
+              }
+              const toHex = (r, g, b) => '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('').toUpperCase();
+              const list = Array.from(buckets.values()).map(v => {
+                const r = v.r / v.count, g = v.g / v.count, b = v.b / v.count;
+                const max = Math.max(r, g, b) / 255, min = Math.min(r, g, b) / 255;
+                const sat = max === min ? 0 : (max - min) / (max + min > 1 ? 2 - max - min : max + min);
+                const lum = (max + min) / 2;
+                return { r, g, b, count: v.count, sat, lum, score: v.count * (0.4 + sat * 1.8) };
+              }).filter(x => x.lum > 0.08 && x.lum < 0.94);
+              list.sort((a, b) => b.score - a.score);
+              const picked = [];
+              for (const item of list) {
+                if (picked.every(p => Math.hypot(p.r - item.r, p.g - item.g, p.b - item.b) >= 48)) {
+                  picked.push(item);
+                  if (picked.length === 5) break;
+                }
+              }
+              const hexes = picked.map(p => toHex(p.r, p.g, p.b));
+              for (const fb of fallback) {
+                if (hexes.length >= 5) break;
+                if (!hexes.includes(fb)) hexes.push(fb);
+              }
+              resolve(hexes.slice(0, 5));
+            } catch (_) { resolve(fallback); }
+          };
+          img.onerror = () => resolve(fallback);
+          img.src = src;
+        });
+      };
+
+      window._syncSpineColorFormPreview = function(hexVal, bookRef) {
+        const sw = document.getElementById('formSpineColorSwatch');
+        const lb = document.getElementById('formSpineColorLabel');
+        if (!sw || !lb) return;
+        const clean = (typeof hexVal === 'string' && /^#[0-9a-fA-F]{6}$/.test(hexVal.trim())) ? hexVal.trim().toUpperCase() : '';
+        if (clean) {
+          sw.style.backgroundColor = clean;
+          lb.textContent = clean + ' (tùy chỉnh)';
+        } else {
+          const cov = (bookRef && (bookRef.coverImg || (typeof getBookCover === 'function' ? getBookCover(bookRef) : ''))) || '';
+          const auto = (cov && window._bookSpinePaletteCache && (window._bookSpinePaletteCache['v2:' + cov] || window._bookSpinePaletteCache[cov])) || null;
+          sw.style.backgroundColor = auto ? auto.bg : (document.getElementById('formColor')?.value || '#2872A6');
+          lb.textContent = 'Tự động theo bìa';
+        }
+      };
+
+      (function bindSpineColorPickerModal() {
+        const modal = document.getElementById('spineColorPickerModal');
+        const row = document.getElementById('spineSuggestedColorsRow');
+        const cInput = document.getElementById('spineCustomColorInput');
+        const hInput = document.getElementById('spineCustomHexInput');
+        const applyHex = (hex) => {
+          const clean = String(hex || '').trim().toUpperCase();
+          if (!/^#[0-9A-F]{6}$/.test(clean)) return;
+          const spIn = document.getElementById('formSpineColor');
+          if (spIn) spIn.value = clean;
+          if (cInput) cInput.value = clean;
+          if (hInput) hInput.value = clean;
+          window._syncSpineColorFormPreview(clean, null);
+        };
+        document.getElementById('openSpineColorPickerBtn')?.addEventListener('click', async () => {
+          if (!modal || !row) return;
+          const bid = document.getElementById('formBookId')?.value || '';
+          const book = bid ? (state.data.books || []).find(b => b.id === bid) : null;
+          const curVal = (document.getElementById('formSpineColor')?.value || '').trim().toUpperCase();
+          const urlVal = (document.getElementById('formCoverUrl')?.value || '').trim();
+          const prevSrc = document.getElementById('formCoverPreview')?.getAttribute('src') || '';
+          const coverSrc = urlVal || prevSrc || (book && (book.coverImg || (typeof getBookCover === 'function' ? getBookCover(book) : ''))) || '';
+          row.innerHTML = '<div class="text-[11px] text-muted">Đang trích màu từ bìa...</div>';
+          modal.classList.remove('hidden');
+          const colors = await window._extractCoverPalette5(coverSrc);
+          const initHex = /^#[0-9A-F]{6}$/.test(curVal) ? curVal : colors[0];
+          if (cInput) cInput.value = initHex;
+          if (hInput) hInput.value = initHex;
+          row.innerHTML = colors.map(col => `
+            <button type="button" data-pick-spine="${col}" title="${col}" class="w-10 h-10 rounded-full shadow-sm border-2 transition-transform hover:scale-110 active:scale-95 ${col === curVal ? 'border-[#2C3128] ring-2 ring-black/15' : 'border-white'}" style="background-color: ${col};"></button>
+          `).join('');
+          row.querySelectorAll('[data-pick-spine]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              applyHex(btn.dataset.pickSpine);
+              row.querySelectorAll('[data-pick-spine]').forEach(b => {
+                b.className = b.className.replace('border-[#2C3128] ring-2 ring-black/15', 'border-white');
+              });
+              btn.className = btn.className.replace('border-white', 'border-[#2C3128] ring-2 ring-black/15');
+            });
+          });
+        });
+        cInput?.addEventListener('input', () => applyHex(cInput.value));
+        hInput?.addEventListener('input', () => {
+          const v = hInput.value.startsWith('#') ? hInput.value : ('#' + hInput.value);
+          if (/^#[0-9a-fA-F]{6}$/.test(v)) applyHex(v);
+        });
+        document.getElementById('spineColorAutoBtn')?.addEventListener('click', () => {
+          const spIn = document.getElementById('formSpineColor');
+          if (spIn) spIn.value = '';
+          const bid = document.getElementById('formBookId')?.value || '';
+          const book = bid ? (state.data.books || []).find(b => b.id === bid) : null;
+          window._syncSpineColorFormPreview('', book);
+          modal?.classList.add('hidden');
+        });
+        document.getElementById('spineColorDoneBtn')?.addEventListener('click', () => modal?.classList.add('hidden'));
+        document.getElementById('closeSpineColorPickerBtn')?.addEventListener('click', () => modal?.classList.add('hidden'));
+        modal?.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+      })();
+
       function _wrapSvgText(text, maxChars, maxLines) {
         const words = String(text || '').trim().split(/\s+/).filter(Boolean);
         if (!words.length) return [''];
@@ -5487,14 +5658,15 @@
           return /^(bia|bia sach|trang bia|cover|front\s*cover|muc luc|table of contents|contents|toc)(\b|\s|$)/.test(norm);
         };
         const countActualChapters = (chs) => (typeof window._countActualChapters === 'function') ? window._countActualChapters(chs) : (Array.isArray(chs) ? chs.filter(ch => !_isNonContentCh(ch)).length : 0);
-        const cachedSpine = (_coverSrc && window._bookSpinePaletteCache && window._bookSpinePaletteCache[_coverSrc]) ? window._bookSpinePaletteCache[_coverSrc] : null;
-        const spineBg = cachedSpine ? cachedSpine.bg : bg;
-        const spineFg = cachedSpine ? cachedSpine.fg : autoFg;
-        const topLabel = book.fileType ? (String(book.fileType).toUpperCase().includes('EPUB') ? 'EPUB' : (String(book.fileType).toUpperCase().includes('PDF') ? 'PDF' : String(book.fileType).replace(/^sách\s+/i, '').toUpperCase())) : '';
+        const customSpine = (book && typeof book.spineColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(book.spineColor.trim())) ? book.spineColor.trim() : '';
+        const cachedSpine = (!customSpine && _coverSrc && window._bookSpinePaletteCache) ? (window._bookSpinePaletteCache['v2:' + _coverSrc] || window._bookSpinePaletteCache[_coverSrc]) : null;
+        const spineBg = customSpine || (cachedSpine ? cachedSpine.bg : bg);
+        const spineFg = customSpine ? (_hexLum(customSpine) > 0.55 ? '#1F1A17' : '#FFFFFF') : (cachedSpine ? cachedSpine.fg : autoFg);
+        const topLabel = (book && book.year) ? String(book.year).trim() : '';
         const chCount = (book.isMultiPart && Array.isArray(book.chapters) && book.chapters.length > 0) ? countActualChapters(book.chapters) : 0;
         const botLabel = chCount > 0 ? `${chCount} chương` : '';
         const spineHtml = noSpine ? '' : `
-          <div class="book-spine-col" style="background-color: ${escapeHtml(spineBg)}; color: ${escapeHtml(spineFg)};">
+          <div class="book-spine-col"${customSpine ? ' data-custom-spine="1"' : ''} style="background-color: ${escapeHtml(spineBg)}; color: ${escapeHtml(spineFg)};">
             <svg viewBox="0 0 25 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
               ${topLabel ? `<text x="12.5" y="18" fill="currentColor" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="1.1" text-anchor="end" dominant-baseline="central" opacity="0.92" transform="rotate(-90 12.5 18)">${escapeHtml(topLabel)}</text>` : ''}
               ${botLabel ? `<text x="12.5" y="282" fill="currentColor" font-family="Inter, system-ui, sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.4" text-anchor="start" dominant-baseline="central" opacity="0.92" transform="rotate(-90 12.5 282)">${escapeHtml(botLabel)}</text>` : ''}
@@ -6087,6 +6259,10 @@
         document.getElementById('formCurrentPage').value = book ? (book.currentPage || 0) : 0;
         document.getElementById('formRating').value = book ? (book.rating || 0) : 0;
         document.getElementById('formColor').value = book ? (book.color || '#8C3B2B') : '#8C3B2B';
+        const _spVal = (book && typeof book.spineColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(book.spineColor.trim())) ? book.spineColor.trim().toUpperCase() : '';
+        const _spInput = document.getElementById('formSpineColor');
+        if (_spInput) _spInput.value = _spVal;
+        window._syncSpineColorFormPreview && window._syncSpineColorFormPreview(_spVal, book);
         document.getElementById('formCoverUrl').value = (book && book.coverImg && book.coverImg.startsWith('http')) ? book.coverImg : '';
         document.getElementById('formNotes').value = book ? (book.notes || '') : '';
         modal.classList.remove('hidden');
@@ -6271,6 +6447,7 @@
           currentPage,
           rating: Number(document.getElementById('formRating').value) || 0,
           color: document.getElementById('formColor').value,
+          spineColor: (document.getElementById('formSpineColor')?.value || '').trim().toUpperCase(),
           notes: document.getElementById('formNotes').value.trim()
         };
         const urlInput = document.getElementById('formCoverUrl').value.trim();
@@ -9485,6 +9662,7 @@
             quotes: Array.isArray(b.quotes) ? b.quotes : [],
             readerComments: Array.isArray(b.readerComments) ? b.readerComments : [],
             coverUpdatedAt: _syncTsToMs(b.coverUpdatedAt || 0),
+            spineColor: b.spineColor || '',
             tocPageMap: b.tocPageMap || null,
             tocJsonDriveId: b.tocJsonDriveId || null,
             tocJsonModifiedTime: b.tocJsonModifiedTime || '',
@@ -9706,6 +9884,7 @@
               if (typeof rm.collection === 'string' && rm.collection) b.collection = rm.collection;
               if (rm.year !== undefined && rm.year !== null) b.year = rm.year;
               if (rm.color) b.color = rm.color;
+              if (typeof rm.spineColor === 'string') b.spineColor = rm.spineColor;
               b.currentPage = rm.currentPage ?? b.currentPage;
               if (rm.totalPages) b.totalPages = rm.totalPages;
               b.status = rm.status || b.status;
