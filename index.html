@@ -5169,25 +5169,25 @@
       let confirmCallback = null;
       let toastTimer = null;
 
-      const SPINE_COLORS_KEY = 'neuro_book_spine_colors_v1';
+      var SPINE_COLORS_KEY = 'neuro_book_spine_colors_v1';
       function _loadSpineColorMap() {
         try {
-          const m = JSON.parse(localStorage.getItem(SPINE_COLORS_KEY) || '{}');
+          const m = JSON.parse(localStorage.getItem('neuro_book_spine_colors_v1') || '{}');
           return (m && typeof m === 'object') ? m : {};
         } catch (e) { return {}; }
       }
       function _saveSpineColorMap(map) {
-        try { localStorage.setItem(SPINE_COLORS_KEY, JSON.stringify(map || {})); } catch (e) {}
+        try { localStorage.setItem('neuro_book_spine_colors_v1', JSON.stringify(map || {})); } catch (e) {}
       }
-      window._getSavedSpineColor = function(book) {
+      function _getSavedSpineColor(book) {
         if (!book) return '';
         const norm = (v) => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim())) ? v.trim().toUpperCase() : '';
         const direct = norm(book.spineColor);
         if (direct) return direct;
         const m = _loadSpineColorMap();
         return norm(m[book.driveFolderId] || m[book.driveFileId] || m[book.id] || '');
-      };
-      window._setSavedSpineColor = function(book, hex) {
+      }
+      function _setSavedSpineColor(book, hex) {
         if (!book) return;
         const clean = (typeof hex === 'string' && /^#[0-9a-fA-F]{6}$/.test(hex.trim())) ? hex.trim().toUpperCase() : '';
         const m = _loadSpineColorMap();
@@ -5198,7 +5198,9 @@
         });
         _saveSpineColorMap(m);
         book.spineColor = clean;
-      };
+      }
+      window._getSavedSpineColor = _getSavedSpineColor;
+      window._setSavedSpineColor = _setSavedSpineColor;
 
       function loadData() {
         try {
@@ -5212,7 +5214,7 @@
                 title: b.title || 'Chưa đặt tên',
                 author: b.author || 'Không rõ tác giả',
                 status: b.status || 'want',
-                spineColor: window._getSavedSpineColor(b),
+                spineColor: _getSavedSpineColor(b),
                 quotes: Array.isArray(b.quotes) ? b.quotes : []
               }));
               // Sample book auto-seeding disabled
