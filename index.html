@@ -3338,29 +3338,34 @@
     </div>
   </div>
 
-  <!-- SPINE COLOR PICKER MODAL -->
+  <!-- SPINE COLOR PICKER MODAL (same style as app theme color picker) -->
   <div id="spineColorPickerModal" class="hidden fixed inset-0 z-[70] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-[24px] max-w-xs w-full p-5 shadow-2xl border-0 space-y-4" style="border: 0 !important;">
-      <div class="flex items-center justify-between">
-        <h4 class="text-sm font-bold text-ink">Chọn màu gáy sách</h4>
-        <button id="closeSpineColorPickerBtn" type="button" class="w-7 h-7 rounded-full hover:bg-black/5 inline-flex items-center justify-center text-muted">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
-        </button>
+    <div class="bg-white rounded-[24px] max-w-xs w-full p-5 shadow-2xl border-0 space-y-3" style="border: 0 !important;">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-[#2C3128]">Chọn màu — Gáy sách</span>
+        <button id="closeSpineColorPickerBtn" type="button" class="w-6 h-6 rounded-full hover:bg-black/5 text-[#8A8D84] inline-flex items-center justify-center text-sm font-bold">×</button>
       </div>
-      <div class="space-y-2">
-        <div class="text-[11px] font-semibold text-muted uppercase tracking-wider">5 màu gợi ý từ bìa</div>
+      <div class="space-y-1.5">
+        <div class="text-[10px] font-semibold text-[#8A8D84] uppercase tracking-wider">5 màu gợi ý từ bìa</div>
         <div id="spineSuggestedColorsRow" class="flex items-center justify-between gap-2"></div>
       </div>
-      <div class="space-y-2 pt-2 border-t border-sand">
-        <div class="text-[11px] font-semibold text-muted uppercase tracking-wider">Chọn màu tùy ý</div>
-        <div class="flex items-center gap-2.5">
-          <input id="spineCustomColorInput" type="color" value="#2872A6" class="w-11 h-10 p-0.5 rounded-xl border border-sand bg-white cursor-pointer shrink-0">
-          <input id="spineCustomHexInput" type="text" maxlength="7" value="#2872A6" placeholder="#RRGGBB" class="flex-1 px-3 py-2 rounded-xl bg-[#F3F2EE] border-0 text-xs font-mono text-[#2C3128] focus:outline-none uppercase">
-        </div>
+      <div id="spineColorSVBox" class="relative w-full h-32 rounded-xl overflow-hidden cursor-crosshair touch-none select-none border border-black/10" style="background-color: rgb(0, 119, 255);">
+        <div class="absolute inset-0" style="background: linear-gradient(to right, #FFFFFF, transparent);"></div>
+        <div class="absolute inset-0" style="background: linear-gradient(to top, #000000, transparent);"></div>
+        <div id="spineColorSVThumb" class="pointer-events-none absolute w-4 h-4 -ml-2 -mt-2 rounded-full border-2 border-white shadow-md" style="left: 75%; top: 35%; background-color: #2872A6;"></div>
       </div>
-      <div class="flex items-center justify-between gap-2 pt-2 border-t border-sand">
-        <button id="spineColorAutoBtn" type="button" class="px-3 py-2 rounded-full bg-[#F3F2EE] hover:bg-sand text-xs font-semibold text-ink">Tự động theo bìa</button>
-        <button id="spineColorDoneBtn" type="button" class="px-4 py-2 rounded-full text-xs font-semibold" style="background-color: var(--app-c1, #2872A6); color: var(--app-c1-on, #FFFFFF);">Xong</button>
+      <input id="spineColorHueSlider" type="range" min="0" max="360" value="205" class="w-full h-3 rounded-full appearance-none cursor-pointer" style="background: linear-gradient(to right, #FF0000 0%, #FFFF00 17%, #00FF00 33%, #00FFFF 50%, #0000FF 67%, #FF00FF 83%, #FF0000 100%);">
+      <div class="flex items-center gap-2">
+        <span id="spineColorPreviewDot" class="w-6 h-6 rounded-full border border-black/15 shrink-0" style="background-color: #2872A6;"></span>
+        <input id="spineCustomHexInput" type="text" maxlength="7" spellcheck="false" placeholder="#RRGGBB" class="flex-1 min-w-0 px-3 py-1.5 rounded-full bg-[#F3F2EE] border border-black/15 text-xs font-mono uppercase text-[#2C3128] focus:outline-none">
+        <label title="Bảng màu hệ thống" class="w-8 h-8 rounded-full bg-[#F3F2EE] hover:bg-black/10 border border-black/10 inline-flex items-center justify-center cursor-pointer shrink-0">
+          <input id="spineCustomColorInput" type="color" value="#2872A6" class="sr-only">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5 text-[#2C3128]"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
+        </label>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-black/10">
+        <button id="spineColorAutoBtn" type="button" class="px-3 py-1.5 rounded-full bg-[#F3F2EE] hover:bg-black/10 text-xs font-semibold text-[#2C3128]">Tự động</button>
+        <button id="spineColorDoneBtn" type="button" class="px-4 py-1.5 rounded-full text-xs font-semibold" style="background-color: var(--app-c1, #2872A6); color: var(--app-c1-on, #FFFFFF);">Xong</button>
       </div>
     </div>
   </div>
@@ -5567,17 +5572,90 @@
       (function bindSpineColorPickerModal() {
         const modal = document.getElementById('spineColorPickerModal');
         const row = document.getElementById('spineSuggestedColorsRow');
+        const svBox = document.getElementById('spineColorSVBox');
+        const svThumb = document.getElementById('spineColorSVThumb');
+        const hueEl = document.getElementById('spineColorHueSlider');
+        const dotEl = document.getElementById('spineColorPreviewDot');
         const cInput = document.getElementById('spineCustomColorInput');
         const hInput = document.getElementById('spineCustomHexInput');
+        let hsv = { h: 205, s: 0.76, v: 0.65 };
+
+        const hexToHsv = (hex) => {
+          const clean = String(hex || '#2872A6').replace('#', '');
+          const r = parseInt(clean.slice(0, 2), 16) / 255;
+          const g = parseInt(clean.slice(2, 4), 16) / 255;
+          const b = parseInt(clean.slice(4, 6), 16) / 255;
+          const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+          let h = 0;
+          if (d !== 0) {
+            if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+            else if (max === g) h = ((b - r) / d + 2) / 6;
+            else h = ((r - g) / d + 4) / 6;
+          }
+          return { h: Math.round(h * 360), s: max === 0 ? 0 : d / max, v: max };
+        };
+        const hsvToHex = (h, s, v) => {
+          const f = (n) => {
+            const k = (n + h / 60) % 6;
+            const val = v - v * s * Math.max(Math.min(k, 4 - k, 1), 0);
+            return Math.round(val * 255).toString(16).padStart(2, '0');
+          };
+          return ('#' + f(5) + f(3) + f(1)).toUpperCase();
+        };
+        const syncUI = (writeToForm = true) => {
+          const hex = hsvToHex(hsv.h, hsv.s, hsv.v);
+          const pureHueHex = hsvToHex(hsv.h, 1, 1);
+          if (svBox) svBox.style.backgroundColor = pureHueHex;
+          if (svThumb) {
+            svThumb.style.left = (hsv.s * 100).toFixed(1) + '%';
+            svThumb.style.top = ((1 - hsv.v) * 100).toFixed(1) + '%';
+            svThumb.style.backgroundColor = hex;
+          }
+          if (hueEl && document.activeElement !== hueEl) hueEl.value = String(hsv.h);
+          if (dotEl) dotEl.style.backgroundColor = hex;
+          if (cInput) cInput.value = hex;
+          if (hInput && document.activeElement !== hInput) hInput.value = hex;
+          if (writeToForm) {
+            const spIn = document.getElementById('formSpineColor');
+            if (spIn) spIn.value = hex;
+            window._syncSpineColorFormPreview(hex, null);
+          }
+        };
         const applyHex = (hex) => {
           const clean = String(hex || '').trim().toUpperCase();
           if (!/^#[0-9A-F]{6}$/.test(clean)) return;
-          const spIn = document.getElementById('formSpineColor');
-          if (spIn) spIn.value = clean;
-          if (cInput) cInput.value = clean;
-          if (hInput) hInput.value = clean;
-          window._syncSpineColorFormPreview(clean, null);
+          hsv = hexToHsv(clean);
+          syncUI(true);
         };
+        const pickSV = (clientX, clientY) => {
+          if (!svBox) return;
+          const rect = svBox.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          hsv.s = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+          hsv.v = Math.max(0, Math.min(1, 1 - (clientY - rect.top) / rect.height));
+          syncUI(true);
+        };
+        if (svBox) {
+          let dragging = false;
+          svBox.addEventListener('pointerdown', (e) => {
+            dragging = true;
+            try { svBox.setPointerCapture(e.pointerId); } catch (_) {}
+            pickSV(e.clientX, e.clientY);
+          });
+          svBox.addEventListener('pointermove', (e) => { if (dragging) pickSV(e.clientX, e.clientY); });
+          svBox.addEventListener('pointerup', () => { dragging = false; });
+          svBox.addEventListener('pointercancel', () => { dragging = false; });
+        }
+        hueEl?.addEventListener('input', (e) => {
+          hsv.h = Number(e.target.value) || 0;
+          syncUI(true);
+        });
+        cInput?.addEventListener('input', () => applyHex(cInput.value));
+        hInput?.addEventListener('input', () => {
+          const v = hInput.value.startsWith('#') ? hInput.value : ('#' + hInput.value);
+          if (/^#[0-9a-fA-F]{6}$/.test(v)) applyHex(v);
+        });
+
         document.getElementById('openSpineColorPickerBtn')?.addEventListener('click', async () => {
           if (!modal || !row) return;
           const bid = document.getElementById('formBookId')?.value || '';
@@ -5590,10 +5668,10 @@
           modal.classList.remove('hidden');
           const colors = await window._extractCoverPalette5(coverSrc);
           const initHex = /^#[0-9A-F]{6}$/.test(curVal) ? curVal : colors[0];
-          if (cInput) cInput.value = initHex;
-          if (hInput) hInput.value = initHex;
+          hsv = hexToHsv(initHex);
+          syncUI(false);
           row.innerHTML = colors.map(col => `
-            <button type="button" data-pick-spine="${col}" title="${col}" class="w-10 h-10 rounded-full shadow-sm border-2 transition-transform hover:scale-110 active:scale-95 ${col === curVal ? 'border-[#2C3128] ring-2 ring-black/15' : 'border-white'}" style="background-color: ${col};"></button>
+            <button type="button" data-pick-spine="${col}" title="${col}" class="w-9 h-9 rounded-full shadow-sm border-2 transition-transform hover:scale-110 active:scale-95 ${col === curVal ? 'border-[#2C3128] ring-2 ring-black/15' : 'border-white'}" style="background-color: ${col};"></button>
           `).join('');
           row.querySelectorAll('[data-pick-spine]').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -5604,11 +5682,6 @@
               btn.className = btn.className.replace('border-white', 'border-[#2C3128] ring-2 ring-black/15');
             });
           });
-        });
-        cInput?.addEventListener('input', () => applyHex(cInput.value));
-        hInput?.addEventListener('input', () => {
-          const v = hInput.value.startsWith('#') ? hInput.value : ('#' + hInput.value);
-          if (/^#[0-9a-fA-F]{6}$/.test(v)) applyHex(v);
         });
         document.getElementById('spineColorAutoBtn')?.addEventListener('click', () => {
           const spIn = document.getElementById('formSpineColor');
@@ -6499,6 +6572,26 @@
         if (typeof window._schedulePushLibraryData === 'function') window._schedulePushLibraryData();
         document.getElementById('bookFormModal').classList.add('hidden');
         renderLibrary();
+        if (typeof renderHomeTab === 'function' && state.activeTab === 'home') renderHomeTab();
+        if (savedBookRef && window._returnToBookDetailId === savedBookRef.id && typeof openDetailModal === 'function') {
+          window._returnToBookDetailId = null;
+          openDetailModal(savedBookRef.id);
+        }
+      });
+
+      // Live-update publication year & spine label on the book card/detail modal when typing in #formYear
+      document.getElementById('formYear')?.addEventListener('input', (e) => {
+        const bid = document.getElementById('formBookId')?.value || '';
+        if (!bid) return;
+        const val = String(e.target.value || '').trim();
+        const yearNum = /^\d{4}$/.test(val) ? Number(val) : null;
+        const book = (state.data.books || []).find(b => b.id === bid);
+        if (!book || yearNum === null) return;
+        book.year = yearNum;
+        book.updatedAt = Date.now();
+        saveData();
+        renderLibrary();
+        if (typeof renderHomeTab === 'function' && state.activeTab === 'home') renderHomeTab();
       });
 
       // Filters & Search
@@ -10199,8 +10292,13 @@
               const rMeta = _remoteLibMeta && _remoteLibMeta.booksMeta ? _remoteLibMeta.booksMeta[mb.folderId] : null;
               const remoteMetaTs = _syncTsToMs((rMeta && rMeta.updatedAt) || 0);
               const driveTs = mb.modifiedTime ? (Date.parse(mb.modifiedTime) || 0) : 0;
-              if (localTs <= Math.max(remoteMetaTs, driveTs)) {
-                existing.title = (remoteMetaTs > driveTs && rMeta && rMeta.title) ? rMeta.title : mb.title;
+              const _hasMetaTitle = !!(existing.tocPageMap && existing.tocPageMap.bookMeta && existing.tocPageMap.bookMeta.title);
+              if (remoteMetaTs > localTs && rMeta && rMeta.title) {
+                existing.title = rMeta.title;
+                if (typeof rMeta.author === 'string' && rMeta.author) existing.author = rMeta.author;
+                if (rMeta.year) existing.year = rMeta.year;
+              } else if (driveTs > localTs && !_hasMetaTitle) {
+                existing.title = mb.title;
               }
               const localCol = String(existing.collection || '').trim();
               const driveCol = String(mb.collectionName || '').trim();
@@ -29155,16 +29253,17 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
               chapterPageMaps[String(cIdx)] = arr;
             }
           }
+          const _bookMeta = {};
           if (!Array.isArray(parsed) && parsed && typeof parsed === 'object') {
             const _metaTitle = String(parsed.title || parsed.bookTitle || '').trim();
             const _metaAuthor = String(parsed.author || parsed.authors || '').trim();
             const _rawYear = parsed.year !== undefined ? parsed.year : parsed.publishYear;
             const _metaYear = (_rawYear !== undefined && _rawYear !== null && String(_rawYear).trim() !== '') ? Number(_rawYear) : NaN;
-            if (_metaTitle) book.title = _metaTitle;
-            if (_metaAuthor) book.author = _metaAuthor;
-            if (Number.isFinite(_metaYear) && _metaYear >= 1000 && _metaYear <= 3000) book.year = Math.floor(_metaYear);
+            if (_metaTitle) { book.title = _metaTitle; _bookMeta.title = _metaTitle; }
+            if (_metaAuthor) { book.author = _metaAuthor; _bookMeta.author = _metaAuthor; }
+            if (Number.isFinite(_metaYear) && _metaYear >= 1000 && _metaYear <= 3000) { book.year = Math.floor(_metaYear); _bookMeta.year = Math.floor(_metaYear); }
           }
-          book.tocPageMap = { entries, chapterRanges, chapterPageMaps, source: 'mucluc.json', sourceModifiedTime: book.tocJsonModifiedTime || '', updatedAt: Date.now() };
+          book.tocPageMap = { entries, chapterRanges, chapterPageMaps, bookMeta: Object.keys(_bookMeta).length ? _bookMeta : null, source: 'mucluc.json', sourceModifiedTime: book.tocJsonModifiedTime || '', updatedAt: Date.now() };
           book.updatedAt = Date.now();
           // Save full tocPageMap + raw mucluc.json in IndexedDB so localStorage quota can never lose it on reload
           if (typeof br.saveBookBinary === 'function') {
@@ -29186,6 +29285,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
             setStoredOffset(book.id, r.chapterIdx, r.startPage - 1, (ch && ch.totalPages) ? ch.totalPages : Math.max(50, ((r.endPage && r.endPage < 9000) ? (r.endPage - r.startPage + 1) : 50)));
           });
           if (typeof br.saveData === 'function') br.saveData();
+          if (typeof br.renderLibrary === 'function') br.renderLibrary();
           if (!skipDrivePush) {
             if (forceRefresh && typeof br.pushLibraryDataToDrive === 'function') {
               try { await br.pushLibraryDataToDrive(); } catch (_) {}
@@ -29221,12 +29321,20 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
             const savedTs = Number(saved.updatedAt) || 0;
             if (!b.tocPageMap || !Array.isArray(b.tocPageMap.entries) || !b.tocPageMap.entries.length || savedTs > localTs) {
               b.tocPageMap = saved;
+              if (saved.bookMeta && typeof saved.bookMeta === 'object') {
+                if (saved.bookMeta.title) b.title = saved.bookMeta.title;
+                if (saved.bookMeta.author) b.author = saved.bookMeta.author;
+                if (saved.bookMeta.year) b.year = saved.bookMeta.year;
+              }
               hydrated++;
             }
           }
-          if (hydrated > 0 && typeof renderContentsDrawer === 'function') {
-            const modal = document.getElementById('readerModal');
-            if (modal && !modal.classList.contains('hidden')) renderContentsDrawer();
+          if (hydrated > 0) {
+            if (typeof br.renderLibrary === 'function') br.renderLibrary();
+            if (typeof renderContentsDrawer === 'function') {
+              const modal = document.getElementById('readerModal');
+              if (modal && !modal.classList.contains('hidden')) renderContentsDrawer();
+            }
           }
         } catch (_) {}
       })();
