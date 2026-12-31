@@ -5688,10 +5688,31 @@
           if (spIn) spIn.value = '';
           const bid = document.getElementById('formBookId')?.value || '';
           const book = bid ? (state.data.books || []).find(b => b.id === bid) : null;
+          if (book) {
+            book.spineColor = '';
+            book.updatedAt = Date.now();
+            saveData();
+            if (typeof pushLibraryDataToDrive === 'function') pushLibraryDataToDrive();
+            renderLibrary();
+            if (typeof renderHomeTab === 'function' && state.activeTab === 'home') renderHomeTab();
+          }
           window._syncSpineColorFormPreview('', book);
           modal?.classList.add('hidden');
         });
-        document.getElementById('spineColorDoneBtn')?.addEventListener('click', () => modal?.classList.add('hidden'));
+        document.getElementById('spineColorDoneBtn')?.addEventListener('click', () => {
+          const chosen = (document.getElementById('formSpineColor')?.value || '').trim().toUpperCase();
+          const bid = document.getElementById('formBookId')?.value || '';
+          const book = bid ? (state.data.books || []).find(b => b.id === bid) : null;
+          if (book && /^#[0-9A-F]{6}$/.test(chosen)) {
+            book.spineColor = chosen;
+            book.updatedAt = Date.now();
+            saveData();
+            if (typeof pushLibraryDataToDrive === 'function') pushLibraryDataToDrive();
+            renderLibrary();
+            if (typeof renderHomeTab === 'function' && state.activeTab === 'home') renderHomeTab();
+          }
+          modal?.classList.add('hidden');
+        });
         document.getElementById('closeSpineColorPickerBtn')?.addEventListener('click', () => modal?.classList.add('hidden'));
         modal?.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
       })();
@@ -6569,7 +6590,11 @@
           }
         }
         saveData();
-        if (typeof window._schedulePushLibraryData === 'function') window._schedulePushLibraryData();
+        if (savedBookRef && typeof pushLibraryDataToDrive === 'function') {
+          try { pushLibraryDataToDrive(); } catch (_) {}
+        } else if (typeof window._schedulePushLibraryData === 'function') {
+          window._schedulePushLibraryData();
+        }
         document.getElementById('bookFormModal').classList.add('hidden');
         renderLibrary();
         if (typeof renderHomeTab === 'function' && state.activeTab === 'home') renderHomeTab();
@@ -9977,7 +10002,7 @@
               if (typeof rm.collection === 'string' && rm.collection) b.collection = rm.collection;
               if (rm.year !== undefined && rm.year !== null) b.year = rm.year;
               if (rm.color) b.color = rm.color;
-              if (typeof rm.spineColor === 'string') b.spineColor = rm.spineColor;
+              if (typeof rm.spineColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(rm.spineColor.trim())) b.spineColor = rm.spineColor.trim().toUpperCase();
               b.currentPage = rm.currentPage ?? b.currentPage;
               if (rm.totalPages) b.totalPages = rm.totalPages;
               b.status = rm.status || b.status;
