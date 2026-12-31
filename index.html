@@ -5838,10 +5838,18 @@
                       <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                         ${_extra.map(({ ch, idx }) => `<button type="button" data-open-ch-idx="${idx}" class="text-left px-3 py-2 rounded-xl bg-paper border border-sand hover:bg-sand/40 text-xs font-medium text-ink truncate">${escapeHtml(ch.title || ('Chương ' + (idx + 1)))}</button>`).join('')}
                       </div>` : '';
-                    const _langBtnHtml = (typeof window._bookHasTocVi === 'function' && window._bookHasTocVi(book)) ? (() => {
-                      const _lg = window._getTocLang(book.id);
-                      return `<div class="flex items-center justify-end px-1 mb-1"><button type="button" id="detailTocLangToggleBtn" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full transition-colors" style="background-color: var(--app-soft, #F3F2EE); color: var(--app-text, #2C3128);">${_lg === 'vi' ? 'VI' : 'Gốc'}</button></div>`;
-                    })() : '';
+                    const _langBtnHtml = (() => {
+                      const _isVi = (typeof window._getTocLang === 'function') && window._getTocLang(book.id) === 'vi';
+                      return `<div class="flex items-center justify-end px-1 mb-1.5">
+                        <button type="button" id="detailTocLangToggleBtn" role="switch" aria-checked="${_isVi ? 'true' : 'false'}" title="Chuyển mục lục EN / VI" aria-label="Chuyển mục lục EN / VI" class="relative inline-flex items-center h-[24px] w-[60px] shrink-0 rounded-full p-0.5 cursor-pointer transition-colors" style="background-color: var(--app-soft, #F3F2EE);">
+                          <span class="pointer-events-none absolute top-[2px] left-[2px] h-[20px] w-[28px] rounded-full shadow-sm transition-transform duration-200 ${_isVi ? 'translate-x-[28px]' : 'translate-x-0'}" style="background-color: var(--app-c1, #2872A6);"></span>
+                          <span class="relative z-10 grid grid-cols-2 w-full text-[10px] font-bold leading-none text-center tracking-wide">
+                            <span style="color: ${_isVi ? 'var(--app-muted, #8A8D84)' : 'var(--app-c1-on, #FFFFFF)'};">EN</span>
+                            <span style="color: ${_isVi ? 'var(--app-c1-on, #FFFFFF)' : 'var(--app-muted, #8A8D84)'};">VI</span>
+                          </span>
+                        </button>
+                      </div>`;
+                    })();
                     return `${_langBtnHtml}<div class="space-y-1 max-h-[55vh] overflow-y-auto pr-0.5">${_pinnedHtml}${_tocHtml}${_extraHtml}</div>`;
                   }
                   return `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
@@ -5930,7 +5938,12 @@
         });
         content.querySelector('#detailTocLangToggleBtn')?.addEventListener('click', () => {
           const cur = (typeof window._getTocLang === 'function') ? window._getTocLang(book.id) : 'orig';
-          if (typeof window._setTocLang === 'function') window._setTocLang(book.id, cur === 'vi' ? 'orig' : 'vi');
+          const next = cur === 'vi' ? 'orig' : 'vi';
+          if (next === 'vi' && typeof window._bookHasTocVi === 'function' && !window._bookHasTocVi(book)) {
+            if (typeof showToast === 'function') showToast('mucluc.json của sách này chưa có bản tiếng Việt (titleVi)');
+            return;
+          }
+          if (typeof window._setTocLang === 'function') window._setTocLang(book.id, next);
           if (typeof openBookDetailModal === 'function') openBookDetailModal(book.id);
         });
         if (typeof window._bindTocAccordionToggles === 'function') window._bindTocAccordionToggles(content, book && book.id);
@@ -27176,10 +27189,16 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
               ? `<div class="flex items-center justify-between px-1 mb-1.5 gap-2">
                   <span class="text-[10px] font-semibold uppercase tracking-wider opacity-60">Mục lục (${tocEntries.length})</span>
                   <div class="flex items-center gap-1.5 shrink-0">
-                    ${(typeof window._bookHasTocVi === 'function' && window._bookHasTocVi(book)) ? (() => {
-                      const _lg = window._getTocLang(book.id);
-                      return `<button type="button" data-toc-lang-toggle="reader" class="text-[10px] font-bold px-2 py-0.5 rounded-full border transition-colors" style="border-color: color-mix(in srgb, currentColor 25%, transparent); color: inherit;">${_lg === 'vi' ? 'VI' : 'Gốc'}</button>`;
-                    })() : ''}
+                    ${(() => {
+                      const _isVi = (typeof window._getTocLang === 'function') && window._getTocLang(book.id) === 'vi';
+                      return `<button type="button" data-toc-lang-toggle="reader" role="switch" aria-checked="${_isVi ? 'true' : 'false'}" title="Chuyển mục lục EN / VI" aria-label="Chuyển mục lục EN / VI" class="relative inline-flex items-center h-[22px] w-[54px] shrink-0 rounded-full p-0.5 cursor-pointer transition-colors" style="background-color: color-mix(in srgb, currentColor 16%, transparent);">
+                        <span class="pointer-events-none absolute top-[2px] left-[2px] h-[18px] w-[25px] rounded-full shadow-sm transition-transform duration-200 ${_isVi ? 'translate-x-[25px]' : 'translate-x-0'}" style="background-color: var(--app-c1, #2872A6);"></span>
+                        <span class="relative z-10 grid grid-cols-2 w-full text-[9px] font-bold leading-none text-center tracking-wide">
+                          <span style="color: ${_isVi ? 'inherit' : 'var(--app-c1-on, #FFFFFF)'}; opacity: ${_isVi ? '0.65' : '1'};">EN</span>
+                          <span style="color: ${_isVi ? 'var(--app-c1-on, #FFFFFF)' : 'inherit'}; opacity: ${_isVi ? '1' : '0.65'};">VI</span>
+                        </span>
+                      </button>`;
+                    })()}
                     <button type="button" id="readerDrawerParseTocBtn" class="text-[10px] font-semibold opacity-75 hover:opacity-100 px-1.5 py-0.5 rounded-lg transition-colors">Đọc lại</button>
                   </div>
                 </div>`
@@ -27228,7 +27247,12 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
 
         list.querySelector('[data-toc-lang-toggle="reader"]')?.addEventListener('click', () => {
           const cur = (typeof window._getTocLang === 'function') ? window._getTocLang(book.id) : 'orig';
-          if (typeof window._setTocLang === 'function') window._setTocLang(book.id, cur === 'vi' ? 'orig' : 'vi');
+          const next = cur === 'vi' ? 'orig' : 'vi';
+          if (next === 'vi' && typeof window._bookHasTocVi === 'function' && !window._bookHasTocVi(book)) {
+            if (typeof showToast === 'function') showToast('mucluc.json của sách này chưa có bản tiếng Việt (titleVi)');
+            return;
+          }
+          if (typeof window._setTocLang === 'function') window._setTocLang(book.id, next);
           renderContentsDrawer();
         });
 
