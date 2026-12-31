@@ -4777,6 +4777,7 @@
       <div id="trashTabsBar" class="px-4 sm:px-5 py-2.5 bg-[#F3F2EE] border-b border-black/5 flex flex-wrap gap-1.5 shrink-0">
         <button type="button" data-trash-tab="books" class="trash-tab-pill px-3 py-1 rounded-full text-xs font-medium transition-colors">Tủ sách (<span id="booksTrashCount">0</span>)</button>
         <button type="button" data-trash-tab="theory" class="trash-tab-pill px-3 py-1 rounded-full text-xs font-medium transition-colors">Lý thuyết (<span id="theoryTrashCount">0</span>)</button>
+        <button type="button" data-trash-tab="translations" class="trash-tab-pill px-3 py-1 rounded-full text-xs font-medium transition-colors">Sách dịch (<span id="translationsTrashCount">0</span>)</button>
         <button type="button" data-trash-tab="surgeries" class="trash-tab-pill px-3 py-1 rounded-full text-xs font-medium transition-colors">Ca phẫu thuật (<span id="surgeriesTrashCount">0</span>)</button>
         <button type="button" data-trash-tab="notes" class="trash-tab-pill px-3 py-1 rounded-full text-xs font-medium transition-colors">Sổ tay (<span id="notesTrashCount">0</span>)</button>
         <button type="button" data-trash-tab="scales" class="trash-tab-pill px-3 py-1 rounded-full text-xs font-medium transition-colors">Thang điểm (<span id="scalesTrashCount">0</span>)</button>
@@ -6437,9 +6438,9 @@
             <div id="detailTranslateSection" class="p-5 sm:p-7 space-y-3" style="background-color: var(--app-soft, #F3F2EE); color: var(--app-text, #2C3128);">
               <div class="flex items-center justify-between gap-2">
                 <div id="detailTranslateCountHeading" class="text-base sm:text-lg font-bold tracking-tight" style="color: var(--app-text, #2C3128);">Bài dịch tiếng Việt</div>
-                <button type="button" id="detailTranslateRefreshBtn" title="Quét lại thư mục sách và Translate trên Drive" class="px-3 py-1 rounded-full text-[11px] font-semibold inline-flex items-center gap-1.5 transition-opacity hover:opacity-80" style="background-color: var(--app-surface, #FFFFFF); color: var(--app-text, #2C3128);">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 16h5v5"></path></svg>
-                  Làm mới
+                <button type="button" id="detailTranslateImportBtn" title="Quét thư mục sách trên Drive để tìm bài dịch mới" class="px-3.5 py-1 rounded-full text-[11px] font-semibold inline-flex items-center gap-1.5 transition-opacity hover:opacity-85 shadow-sm" style="background-color: var(--app-c1, #2872A6); color: var(--app-c1-on, #FFFFFF);">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>
+                  Nhập
                 </button>
               </div>
               <div id="detailTranslateListContainer" class="space-y-2 max-h-[55vh] overflow-y-auto pr-0.5">
@@ -6511,7 +6512,6 @@
                       <button type="button" data-open-ch-idx="${idx}" class="flex flex-col items-stretch justify-start self-start text-left w-full">
                         ${renderCover(chCard, 'aspect-[2/3]', true)}
                         <div class="mt-1.5 text-[11px] font-medium leading-tight truncate" style="color: var(--app-text, #2C3128);">${escapeHtml(ch.title || ('Chương ' + (idx + 1)))}</div>
-                        <div class="text-[10px] leading-tight tabular-nums min-h-[14px]" style="color: var(--app-muted, #8A8D84);">${ch.startPage ? `tr.${ch.startPage}${ch.endPage ? '–' + ch.endPage : ''}` : '&nbsp;'}</div>
                       </button>
                     `;
                   }).join('')}
@@ -6561,21 +6561,28 @@
           }
         });
         if (canTranslateTab && detailLang === 'vietnamese') {
-          const renderTranslateList = async (forceDrive = false) => {
+          const renderTranslateList = async (scanDrive = false) => {
             const box = document.getElementById('detailTranslateListContainer');
             const heading = document.getElementById('detailTranslateCountHeading');
             if (!box) return;
-            if (forceDrive) {
-              box.innerHTML = `<div class="text-xs py-4 text-center" style="color: var(--app-muted, #8A8D84);">Đang quét thư mục Drive...</div>`;
+            let items = sortBookTranslations(await loadBookTranslationsLocal(book.id));
+            let pending = Array.isArray(window._bookTranslatePendingCache[book.id]) ? window._bookTranslatePendingCache[book.id] : [];
+            if (scanDrive) {
+              const btn = document.getElementById('detailTranslateImportBtn');
+              if (btn) { btn.disabled = true; btn.style.opacity = '0.6'; }
+              const res = await refreshBookTranslationsFromDrive(book, true);
+              items = res.items;
+              pending = res.pending;
+              if (btn) { btn.disabled = false; btn.style.opacity = ''; }
+              if (!pending.length) showToast('Không có bài dịch mới nào trong thư mục sách');
             }
-            const { items, pending } = await refreshBookTranslationsFromDrive(book, forceDrive);
             if (!document.getElementById('detailTranslateListContainer')) return;
             if (heading) {
               heading.textContent = items.length > 0 ? `${items.length} bài dịch` : 'Bài dịch tiếng Việt';
             }
             const pendingHtml = pending.length ? `
               <div class="space-y-1.5 pb-2">
-                <div class="text-[10px] font-bold uppercase tracking-wider px-1" style="color: var(--app-muted, #8A8D84);">Chưa nhập từ thư mục sách (${pending.length})</div>
+                <div class="text-[10px] font-bold uppercase tracking-wider px-1" style="color: var(--app-muted, #8A8D84);">Bài mới chưa nhập (${pending.length})</div>
                 ${pending.map((doc, i) => `
                   <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl shadow-sm" style="background-color: var(--app-surface, #FFFFFF);">
                     <div class="min-w-0">
@@ -6597,14 +6604,11 @@
                         <div class="text-xs sm:text-sm font-semibold leading-snug line-clamp-2" style="color: var(--app-text, #2C3128);">${escapeHtml(it.title || 'Bài dịch')}</div>
                         ${sub ? `<div class="text-[11px] mt-0.5 truncate" style="color: var(--app-muted, #8A8D84);">${escapeHtml(sub)}</div>` : ''}
                       </div>
-                      <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" data-del-btr="${escapeHtml(it.id)}" title="Xóa bài dịch" class="px-2.5 py-1 rounded-full text-[11px] font-medium border border-red-200 text-red-600 hover:bg-red-50 transition-colors">Xóa</button>
-                      </div>
                     </div>
                   `;
                 }).join('')}
               </div>
-            ` : (!pending.length ? `<div class="text-xs py-6 text-center" style="color: var(--app-muted, #8A8D84);">Chưa có bài dịch nào. Dùng @brinedich lưu bài dịch vào thư mục sách rồi bấm Làm mới.</div>` : '');
+            ` : (!pending.length ? `<div class="text-xs py-6 text-center" style="color: var(--app-muted, #8A8D84);">Chưa có bài dịch nào. Bấm <b>Nhập</b> để quét bài dịch mới từ thư mục sách trên Drive.</div>` : '');
             box.innerHTML = pendingHtml + itemsHtml;
             box.querySelectorAll('[data-import-btr-idx]').forEach(btn => {
               btn.addEventListener('click', async (ev) => {
@@ -6618,21 +6622,6 @@
                 else { btn.disabled = false; btn.textContent = 'Nhập'; }
               });
             });
-            box.querySelectorAll('[data-del-btr]').forEach(btn => {
-              btn.addEventListener('click', async (ev) => {
-                ev.stopPropagation();
-                const tid = btn.dataset.delBtr;
-                const target = items.find(x => x.id === tid);
-                if (!target) return;
-                openConfirm('Xóa bài dịch?', `Xóa bài dịch "${target.title}" khỏi danh sách?`, async () => {
-                  const next = items.filter(x => x.id !== tid);
-                  await saveBookTranslationsLocal(book.id, next, Date.now());
-                  await pushBookTranslationsToDrive(book);
-                  showToast('Đã xóa bài dịch');
-                  renderTranslateList(false);
-                });
-              });
-            });
             box.querySelectorAll('[data-open-btr]').forEach(card => {
               card.addEventListener('click', () => {
                 window._openBookTranslationDetail(book.id, card.dataset.openBtr);
@@ -6640,7 +6629,7 @@
             });
           };
           renderTranslateList(false);
-          document.getElementById('detailTranslateRefreshBtn')?.addEventListener('click', () => renderTranslateList(true));
+          document.getElementById('detailTranslateImportBtn')?.addEventListener('click', () => renderTranslateList(true));
         }
 
         document.getElementById('detailReadBtn')?.addEventListener('click', () => {
@@ -11257,6 +11246,7 @@
         books: 'neuro_trash_books_v1',
         notes: 'neuro_trash_notes_v1',
         theory: 'neuro_trash_theory_v1',
+        translations: 'neuro_trash_book_translations_v1',
         surgeries: 'neuro_trash_surgeries_v1',
         scales: 'neuro_trash_scales_v1'
       };
@@ -11275,6 +11265,7 @@
       let booksTrash = loadJsonList(TRASH_KEYS.books, []);
       let notesTrash = loadJsonList(TRASH_KEYS.notes, []);
       let theoryTrash = loadJsonList(TRASH_KEYS.theory, []);
+      let translationsTrash = loadJsonList(TRASH_KEYS.translations, []);
       let surgeriesTrash = loadJsonList(TRASH_KEYS.surgeries, []);
       let scalesTrash = loadJsonList(TRASH_KEYS.scales, []);
 
@@ -11283,6 +11274,7 @@
           localStorage.setItem(TRASH_KEYS.books, JSON.stringify(booksTrash));
           localStorage.setItem(TRASH_KEYS.notes, JSON.stringify(notesTrash));
           localStorage.setItem(TRASH_KEYS.theory, JSON.stringify(theoryTrash));
+          localStorage.setItem(TRASH_KEYS.translations, JSON.stringify(translationsTrash));
           localStorage.setItem(TRASH_KEYS.surgeries, JSON.stringify(surgeriesTrash));
           localStorage.setItem(TRASH_KEYS.scales, JSON.stringify(scalesTrash));
         } catch (e) {}
@@ -11291,16 +11283,18 @@
       function updateTrashBadges() {
         const bEl = document.getElementById('booksTrashCount');
         const tEl = document.getElementById('theoryTrashCount');
+        const trEl = document.getElementById('translationsTrashCount');
         const sEl = document.getElementById('surgeriesTrashCount');
         const nEl = document.getElementById('notesTrashCount');
         const scEl = document.getElementById('scalesTrashCount');
         const totalEl = document.getElementById('accountTotalTrashCount');
         if (bEl) bEl.textContent = booksTrash.length;
         if (tEl) tEl.textContent = theoryTrash.length;
+        if (trEl) trEl.textContent = translationsTrash.length;
         if (sEl) sEl.textContent = surgeriesTrash.length;
         if (nEl) nEl.textContent = notesTrash.length;
         if (scEl) scEl.textContent = scalesTrash.length;
-        if (totalEl) totalEl.textContent = booksTrash.length + theoryTrash.length + surgeriesTrash.length + notesTrash.length + scalesTrash.length;
+        if (totalEl) totalEl.textContent = booksTrash.length + theoryTrash.length + translationsTrash.length + surgeriesTrash.length + notesTrash.length + scalesTrash.length;
       }
 
       const NOTE_TAG_TREE_STORAGE_KEY = 'neuro_note_tag_tree_v2';
@@ -15810,13 +15804,14 @@
       function getTrashArray(scope) {
         if (scope === 'books') return booksTrash;
         if (scope === 'theory') return theoryTrash;
+        if (scope === 'translations') return translationsTrash;
         if (scope === 'surgeries') return surgeriesTrash;
         if (scope === 'scales') return scalesTrash;
         return notesTrash;
       }
 
       function openTrashModal(scope) {
-        const nextScope = scope || (booksTrash.length ? 'books' : (theoryTrash.length ? 'theory' : (surgeriesTrash.length ? 'surgeries' : (notesTrash.length ? 'notes' : (scalesTrash.length ? 'scales' : 'books')))));
+        const nextScope = scope || (booksTrash.length ? 'books' : (theoryTrash.length ? 'theory' : (translationsTrash.length ? 'translations' : (surgeriesTrash.length ? 'surgeries' : (notesTrash.length ? 'notes' : (scalesTrash.length ? 'scales' : 'books'))))));
         currentTrashScope = nextScope;
         document.getElementById('trashModalTitle').textContent = 'Thùng rác';
         renderTrashModalBody();
@@ -15887,6 +15882,19 @@
           delete item.deletedAt;
           if (currentTrashScope === 'books') { state.data.books.unshift(item); saveData(); renderLibrary(); }
           else if (currentTrashScope === 'theory') { theoryList.unshift(item); saveTheoryList(); renderTheoryTab(); }
+          else if (currentTrashScope === 'translations') {
+            const bid = item.bookId;
+            if (bid) {
+              const curItems = (await loadBookTranslationsLocal(bid)).slice();
+              const restored = { ...item };
+              delete restored.deletedAt;
+              delete restored.bookTitle;
+              curItems.push(restored);
+              await saveBookTranslationsLocal(bid, curItems, Date.now());
+              const _bk = (state.data.books || []).find(b => b.id === bid);
+              if (_bk) await pushBookTranslationsToDrive(_bk);
+            }
+          }
           else if (currentTrashScope === 'surgeries') { surgeriesList.unshift(item); saveSurgeriesList(); renderSurgeriesTab(); }
           else if (currentTrashScope === 'scales') {
             if (item.isBuiltIn) {
@@ -15955,6 +15963,7 @@
               }
             }
           } else if (currentTrashScope === 'theory') theoryTrash = [];
+          else if (currentTrashScope === 'translations') translationsTrash = [];
           else if (currentTrashScope === 'surgeries') surgeriesTrash = [];
           else if (currentTrashScope === 'scales') scalesTrash = [];
           else notesTrash = [];
@@ -16928,6 +16937,29 @@
           return;
         }
         if (!activeTheoryEditorId) return;
+        if (window._editingBookTranslationCtx && window._editingBookTranslationCtx.itemId === activeTheoryEditorId) {
+          const _ctx = window._editingBookTranslationCtx;
+          const _tr = window._findBookTranslationById ? window._findBookTranslationById(_ctx.itemId, _ctx.bookId) : null;
+          if (_tr && _tr.item) {
+            openConfirm('Chuyển vào thùng rác?', `Bạn có chắc chắn muốn chuyển bài dịch "${_tr.item.title}" vào Thùng rác?`, async () => {
+              const _entry = window._bookTranslationsCache && window._bookTranslationsCache[_ctx.bookId];
+              const _next = (_entry && Array.isArray(_entry.items) ? _entry.items : []).filter(x => x.id !== _ctx.itemId);
+              const _bk = (state.data.books || []).find(b => b.id === _ctx.bookId);
+              translationsTrash.unshift({ ..._tr.item, bookId: _ctx.bookId, bookTitle: (_bk && _bk.title) || '', deletedAt: new Date().toLocaleString('vi-VN') });
+              saveTrashData();
+              updateTrashBadges();
+              await saveBookTranslationsLocal(_ctx.bookId, _next, Date.now());
+              if (_bk) await pushBookTranslationsToDrive(_bk);
+              window._editingBookTranslationCtx = null;
+              window._activeBookTranslationCtx = null;
+              document.getElementById('theoryEditorOverlay').classList.add('hidden');
+              closeTheoryTocDrawer(); hideCmFloatBar(); document.getElementById('theoryDetailModal').classList.add('hidden');
+              if (_bk && !document.getElementById('detailModal')?.classList.contains('hidden')) openDetailModal(_bk.id);
+              showToast('Đã chuyển bài dịch vào Thùng rác');
+            });
+          }
+          return;
+        }
         const item = theoryList.find(t => t.id === activeTheoryEditorId);
         if (!item) return;
         openConfirm('Chuyển vào thùng rác?', `Bạn có chắc chắn muốn chuyển bài "${item.title}" vào Thùng rác?`, () => {
@@ -16949,13 +16981,16 @@
             openConfirm('Xóa bài dịch?', `Bạn có chắc chắn muốn xóa bài dịch "${_tr.item.title}"?`, async () => {
               const _entry = window._bookTranslationsCache && window._bookTranslationsCache[_ctx.bookId];
               const _next = (_entry && Array.isArray(_entry.items) ? _entry.items : []).filter(x => x.id !== _ctx.itemId);
-              await saveBookTranslationsLocal(_ctx.bookId, _next, Date.now());
               const _bk = (state.data.books || []).find(b => b.id === _ctx.bookId);
+              translationsTrash.unshift({ ..._tr.item, bookId: _ctx.bookId, bookTitle: (_bk && _bk.title) || '', deletedAt: new Date().toLocaleString('vi-VN') });
+              saveTrashData();
+              updateTrashBadges();
+              await saveBookTranslationsLocal(_ctx.bookId, _next, Date.now());
               if (_bk) await pushBookTranslationsToDrive(_bk);
               window._activeBookTranslationCtx = null;
               closeTheoryTocDrawer(); hideCmFloatBar(); document.getElementById('theoryDetailModal').classList.add('hidden');
               if (_bk && !document.getElementById('detailModal')?.classList.contains('hidden')) openDetailModal(_bk.id);
-              showToast('Đã xóa bài dịch');
+              showToast('Đã chuyển bài dịch vào Thùng rác');
             });
           }
           return;
@@ -29825,6 +29860,15 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
                 if (saved.bookMeta.title) b.title = saved.bookMeta.title;
                 if (saved.bookMeta.author) b.author = saved.bookMeta.author;
                 if (saved.bookMeta.year) b.year = saved.bookMeta.year;
+              }
+              if (Array.isArray(saved.chapterRanges) && Array.isArray(b.chapters)) {
+                saved.chapterRanges.forEach(r => {
+                  const ci = Number(r && r.chapterIdx);
+                  if (Number.isInteger(ci) && b.chapters[ci]) {
+                    if (r.startPage !== undefined && r.startPage !== null && Number(r.startPage) > 0) b.chapters[ci].startPage = Number(r.startPage);
+                    if (r.endPage !== undefined && r.endPage !== null && Number(r.endPage) > 0) b.chapters[ci].endPage = Number(r.endPage);
+                  }
+                });
               }
               hydrated++;
             }
