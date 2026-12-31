@@ -5169,6 +5169,37 @@
       let confirmCallback = null;
       let toastTimer = null;
 
+      const SPINE_COLORS_KEY = 'neuro_book_spine_colors_v1';
+      function _loadSpineColorMap() {
+        try {
+          const m = JSON.parse(localStorage.getItem(SPINE_COLORS_KEY) || '{}');
+          return (m && typeof m === 'object') ? m : {};
+        } catch (e) { return {}; }
+      }
+      function _saveSpineColorMap(map) {
+        try { localStorage.setItem(SPINE_COLORS_KEY, JSON.stringify(map || {})); } catch (e) {}
+      }
+      window._getSavedSpineColor = function(book) {
+        if (!book) return '';
+        const norm = (v) => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v.trim())) ? v.trim().toUpperCase() : '';
+        const direct = norm(book.spineColor);
+        if (direct) return direct;
+        const m = _loadSpineColorMap();
+        return norm(m[book.driveFolderId] || m[book.driveFileId] || m[book.id] || '');
+      };
+      window._setSavedSpineColor = function(book, hex) {
+        if (!book) return;
+        const clean = (typeof hex === 'string' && /^#[0-9a-fA-F]{6}$/.test(hex.trim())) ? hex.trim().toUpperCase() : '';
+        const m = _loadSpineColorMap();
+        const keys = [book.driveFolderId, book.driveFileId, book.id].filter(Boolean);
+        keys.forEach(k => {
+          if (clean) m[k] = clean;
+          else delete m[k];
+        });
+        _saveSpineColorMap(m);
+        book.spineColor = clean;
+      };
+
       function loadData() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
@@ -5181,6 +5212,7 @@
                 title: b.title || 'Chưa đặt tên',
                 author: b.author || 'Không rõ tác giả',
                 status: b.status || 'want',
+                spineColor: window._getSavedSpineColor(b),
                 quotes: Array.isArray(b.quotes) ? b.quotes : []
               }));
               // Sample book auto-seeding disabled
@@ -5689,27 +5721,40 @@
           const bid = document.getElementById('formBookId')?.value || '';
           const book = bid ? (state.data.books || []).find(b => b.id === bid) : null;
           if (book) {
-            book.spineColor = '';
+            if (typeof window._setSavedSpineColor === 'function') window._setSavedSpineColor(book, '');
+            else book.spineColor = '';
             book.updatedAt = Date.now();
             saveData();
             if (typeof pushLibraryDataToDrive === 'function') pushLibraryDataToDrive();
             renderLibrary();
             if (typeof renderHomeTab === 'function' && state.activeTab === 'home') renderHomeTab();
+            if (typeof showToast === 'function') showToast('Đã đặt lại màu gáy tự động theo bìa');
           }
           window._syncSpineColorFormPreview('', book);
           modal?.classList.add('hidden');
         });
         document.getElementById('spineColorDoneBtn')?.addEventListener('click', () => {
-          const chosen = (document.getElementById('formSpineColor')?.value || '').trim().toUpperCase();
+          const spIn = document.getElementById('formSpineColor');
+          let chosen = (spIn?.value || '').trim().toUpperCase();
+          if (!/^#[0-9A-F]{6}$/.test(chosen)) {
+            const fallbackHex = (hInput?.value || cInput?.value || '').trim().toUpperCase();
+            if (/^#[0-9A-F]{6}$/.test(fallbackHex)) chosen = fallbackHex;
+          }
+          if (spIn && /^#[0-9A-F]{6}$/.test(chosen)) spIn.value = chosen;
           const bid = document.getElementById('formBookId')?.value || '';
           const book = bid ? (state.data.books || []).find(b => b.id === bid) : null;
-          if (book && /^#[0-9A-F]{6}$/.test(chosen)) {
-            book.spineColor = chosen;
-            book.updatedAt = Date.now();
-            saveData();
-            if (typeof pushLibraryDataToDrive === 'function') pushLibraryDataToDrive();
-            renderLibrary();
-            if (typeof renderHomeTab === 'function' && state.activeTab === 'home') renderHomeTab();
+          if (/^#[0-9A-F]{6}$/.test(chosen)) {
+            if (book) {
+              if (typeof window._setSavedSpineColor === 'function') window._setSavedSpineColor(book, chosen);
+              else book.spineColor = chosen;
+              book.updatedAt = Date.now();
+              saveData();
+              if (typeof pushLibraryDataToDrive === 'function') pushLibraryDataToDrive();
+              renderLibrary();
+              if (typeof renderHomeTab === 'function' && state.activeTab === 'home') renderHomeTab();
+              if (typeof showToast === 'function') showToast(`Đã lưu màu gáy ${chosen}`);
+            }
+            window._syncSpineColorFormPreview(chosen, book);
           }
           modal?.classList.add('hidden');
         });
@@ -5752,7 +5797,7 @@
           return /^(bia|bia sach|trang bia|cover|front\s*cover|muc luc|table of contents|contents|toc)(\b|\s|$)/.test(norm);
         };
         const countActualChapters = (chs) => (typeof window._countActualChapters === 'function') ? window._countActualChapters(chs) : (Array.isArray(chs) ? chs.filter(ch => !_isNonContentCh(ch)).length : 0);
-        const customSpine = (book && typeof book.spineColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(book.spineColor.trim())) ? book.spineColor.trim() : '';
+        const customSpine = (typeof window._getSavedSpineColor === 'function') ? window._getSavedSpineColor(book) : ((book && typeof book.spineColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(book.spineColor.trim())) ? book.spineColor.trim().toUpperCase() : '');
         const cachedSpine = (!customSpine && _coverSrc && window._bookSpinePaletteCache) ? (window._bookSpinePaletteCache['v2:' + _coverSrc] || window._bookSpinePaletteCache[_coverSrc]) : null;
         const spineBg = customSpine || (cachedSpine ? cachedSpine.bg : bg);
         const spineFg = customSpine ? (_hexLum(customSpine) > 0.55 ? '#1F1A17' : '#FFFFFF') : (cachedSpine ? cachedSpine.fg : autoFg);
@@ -5774,7 +5819,7 @@
             <div class="${wrapCls}">
               ${spineHtml}
               <div class="book-cover-art"${noSpine ? ' style="width:100%;flex:1;"' : ''}>
-                <img src="${escapeHtml(_coverSrc)}" alt="${escapeHtml(book.title)}" class="w-full h-full object-cover" ${(noSpine || cachedSpine) ? '' : 'onload="window._applySpinePaletteFromImg && window._applySpinePaletteFromImg(this)"'} />
+                <img src="${escapeHtml(_coverSrc)}" alt="${escapeHtml(book.title)}" class="w-full h-full object-cover" ${(noSpine || customSpine || cachedSpine) ? '' : 'onload="window._applySpinePaletteFromImg && window._applySpinePaletteFromImg(this)"'} />
               </div>
             </div>
           `;
@@ -6079,6 +6124,248 @@
         refreshIcons();
       }
 
+      // === BOOK TRANSLATIONS (Translate/translate_data.json per multi-part Drive book) ===
+      const TRANSLATE_FOLDER_NAME = 'Translate';
+      const TRANSLATE_DATA_FILENAME = 'translate_data.json';
+      window._bookTranslationsCache = window._bookTranslationsCache || {};
+      window._bookTranslatePendingCache = window._bookTranslatePendingCache || {};
+      window._detailLangTab = window._detailLangTab || {};
+      window._activeBookTranslationCtx = null;
+      window._editingBookTranslationCtx = null;
+
+      function _btCacheKey(bookId) { return 'book_tr_' + String(bookId || ''); }
+      function _btParseOrder(item) {
+        if (!item) return [999999, 0, 0];
+        const raw = (item.order !== undefined && item.order !== null && String(item.order).trim() !== '')
+          ? String(item.order).trim()
+          : String(item.title || '').trim();
+        const m = raw.match(/^(?:chương|chuong|phần|phan|bài|bai|ch\.?|part)?\s*(\d+)(?:[.\-_](\d+))?(?:[.\-_](\d+))?/i);
+        if (m) {
+          return [Number(m[1]) || 0, Number(m[2]) || 0, Number(m[3]) || 0];
+        }
+        return [999999, 0, 0];
+      }
+      function sortBookTranslations(list) {
+        return (Array.isArray(list) ? list.slice() : []).sort((a, b) => {
+          const oa = _btParseOrder(a);
+          const ob = _btParseOrder(b);
+          for (let i = 0; i < 3; i++) {
+            if (oa[i] !== ob[i]) return oa[i] - ob[i];
+          }
+          return String(a.title || '').localeCompare(String(b.title || ''), 'vi');
+        });
+      }
+      function formatBookTranslationSubtitle(item) {
+        if (!item) return '';
+        const lines = String(item.summary || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        return lines[0] || '';
+      }
+      async function loadBookTranslationsLocal(bookId) {
+        if (!bookId) return [];
+        if (window._bookTranslationsCache[bookId] && Array.isArray(window._bookTranslationsCache[bookId].items)) {
+          return window._bookTranslationsCache[bookId].items;
+        }
+        try {
+          if (typeof loadBookBinary === 'function') {
+            const buf = await loadBookBinary(_btCacheKey(bookId));
+            if (buf) {
+              const parsed = JSON.parse(new TextDecoder().decode(buf));
+              if (parsed && Array.isArray(parsed.items)) {
+                window._bookTranslationsCache[bookId] = parsed;
+                return parsed.items;
+              }
+            }
+          }
+        } catch (_) {}
+        window._bookTranslationsCache[bookId] = { items: [], updatedAt: 0 };
+        return [];
+      }
+      async function saveBookTranslationsLocal(bookId, items, updatedAt = Date.now()) {
+        if (!bookId) return;
+        const payload = { version: 1, updatedAt, items: sortBookTranslations(items) };
+        window._bookTranslationsCache[bookId] = payload;
+        try {
+          if (typeof saveBookBinary === 'function') {
+            await saveBookBinary(_btCacheKey(bookId), new TextEncoder().encode(JSON.stringify(payload)).buffer);
+          }
+        } catch (_) {}
+      }
+      async function findTranslateDataFileId(translateFolderId, token) {
+        if (!translateFolderId || !token) return null;
+        try {
+          const files = await driveApiList(`'${translateFolderId}' in parents and name='${TRANSLATE_DATA_FILENAME}' and trashed=false`, token);
+          return (files && files[0]) ? files[0].id : null;
+        } catch (_) { return null; }
+      }
+      async function pushBookTranslationsToDrive(book) {
+        if (!book || !book.driveFolderId) return false;
+        const token = (typeof getValidStoredToken === 'function') ? getValidStoredToken() : null;
+        if (!token) return false;
+        try {
+          const trFolderId = await ensureDriveSubfolder(TRANSLATE_FOLDER_NAME, book.driveFolderId, token);
+          if (!trFolderId) return false;
+          const cur = window._bookTranslationsCache[book.id] || { version: 1, updatedAt: Date.now(), items: [] };
+          const payloadStr = JSON.stringify({
+            version: 1,
+            bookId: book.id,
+            bookTitle: book.title || '',
+            updatedAt: cur.updatedAt || Date.now(),
+            items: sortBookTranslations(cur.items || [])
+          }, null, 2);
+          const existingId = await findTranslateDataFileId(trFolderId, token);
+          if (existingId) {
+            await fetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existingId)}?uploadType=media`, {
+              method: 'PATCH',
+              headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+              body: payloadStr
+            });
+          } else {
+            const form = new FormData();
+            form.append('metadata', new Blob([JSON.stringify({ name: TRANSLATE_DATA_FILENAME, parents: [trFolderId] })], { type: 'application/json' }));
+            form.append('file', new Blob([payloadStr], { type: 'application/json' }));
+            await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+              method: 'POST',
+              headers: { Authorization: `Bearer ${token}` },
+              body: form
+            });
+          }
+          return true;
+        } catch (_) { return false; }
+      }
+      async function refreshBookTranslationsFromDrive(book, interactiveAuth = false) {
+        if (!book || !book.driveFolderId) return { items: [], pending: [] };
+        const localItems = await loadBookTranslationsLocal(book.id);
+        let token = (typeof getValidStoredToken === 'function') ? getValidStoredToken() : null;
+        if (!token && interactiveAuth && typeof loadDriveConfig === 'function' && typeof requestDriveToken === 'function') {
+          const cfg = loadDriveConfig();
+          if (cfg && cfg.clientId) {
+            try { token = await requestDriveToken(cfg.clientId, false); } catch (_) {}
+          }
+        }
+        if (!token) {
+          return { items: sortBookTranslations(localItems), pending: window._bookTranslatePendingCache[book.id] || [] };
+        }
+        let mergedItems = localItems.slice();
+        let pendingDocs = [];
+        try {
+          const trFolderId = await findDriveSubfolderCaseInsensitive(TRANSLATE_FOLDER_NAME, book.driveFolderId, token);
+          if (trFolderId) {
+            const dataFileId = await findTranslateDataFileId(trFolderId, token);
+            if (dataFileId) {
+              const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(dataFileId)}?alt=media`, {
+                headers: { Authorization: `Bearer ${token}` },
+                cache: 'no-store'
+              });
+              if (res.ok) {
+                const remote = await res.json();
+                if (remote && Array.isArray(remote.items)) {
+                  const localTs = Number((window._bookTranslationsCache[book.id] && window._bookTranslationsCache[book.id].updatedAt) || 0);
+                  const remoteTs = Number(remote.updatedAt || 0);
+                  if (remoteTs >= localTs || localItems.length === 0) {
+                    mergedItems = remote.items.slice();
+                    await saveBookTranslationsLocal(book.id, mergedItems, remoteTs || Date.now());
+                  }
+                }
+              }
+            }
+          }
+          // Pending un-imported Google Docs placed directly in the book's root folder by @brinedich
+          const docs = await driveApiList(`'${book.driveFolderId}' in parents and mimeType='application/vnd.google-apps.document' and trashed=false`, token);
+          const importedIds = new Set(mergedItems.map(x => x && x.sourceDocId).filter(Boolean));
+          pendingDocs = (docs || []).filter(d => d && d.id && !importedIds.has(d.id));
+          window._bookTranslatePendingCache[book.id] = pendingDocs;
+        } catch (_) {}
+        return { items: sortBookTranslations(mergedItems), pending: pendingDocs };
+      }
+      async function importSingleBookTranslationDoc(book, docFile) {
+        if (!book || !book.driveFolderId || !docFile || !docFile.id) return false;
+        let token = (typeof getValidStoredToken === 'function') ? getValidStoredToken() : null;
+        if (!token && typeof loadDriveConfig === 'function' && typeof requestDriveToken === 'function') {
+          const cfg = loadDriveConfig();
+          if (cfg && cfg.clientId) token = await requestDriveToken(cfg.clientId, false);
+        }
+        if (!token) {
+          showToast('Vui lòng kết nối Google Drive trước');
+          return false;
+        }
+        try {
+          showToast(`Đang nhập "${docFile.name}"...`);
+          const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(docFile.id)}/export?mimeType=text%2Fplain`, {
+            headers: { Authorization: `Bearer ${token}` },
+            cache: 'no-store'
+          });
+          if (!res.ok) throw new Error('Không đọc được Google Doc');
+          const rawText = await res.text();
+          const parsed = (typeof tryParseBrineStructuredContent === 'function')
+            ? tryParseBrineStructuredContent(rawText, docFile.name)
+            : null;
+          if (!parsed || !Array.isArray(parsed.blocks) || parsed.blocks.length === 0) {
+            showToast('File này chưa có khối <APP_ACTION> hợp lệ');
+            return false;
+          }
+          const items = (await loadBookTranslationsLocal(book.id)).slice();
+          const existingIdx = items.findIndex(x => x && x.sourceDocId === docFile.id);
+          const itemObj = {
+            id: existingIdx >= 0 ? items[existingIdx].id : ('btr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+            bookId: book.id,
+            sourceDocId: docFile.id,
+            sourceDocName: docFile.name || '',
+            order: parsed.order !== undefined ? parsed.order : '',
+            title: parsed.title || docFile.name || 'Bài dịch',
+            summary: parsed.summary || '',
+            blocks: parsed.blocks,
+            bullets: (typeof theoryBlocksToLegacyBullets === 'function') ? theoryBlocksToLegacyBullets(parsed.blocks) : [],
+            isBookTranslation: true,
+            updatedAt: new Date().toISOString(),
+            lastActiveAt: Date.now()
+          };
+          if (existingIdx >= 0) items[existingIdx] = itemObj;
+          else items.push(itemObj);
+          await saveBookTranslationsLocal(book.id, items, Date.now());
+          // Move imported Google Doc into <Book Folder>/Translate/ so it won't be imported again
+          const trFolderId = await ensureDriveSubfolder(TRANSLATE_FOLDER_NAME, book.driveFolderId, token);
+          if (trFolderId && typeof moveDriveItemToFolder === 'function') {
+            await moveDriveItemToFolder(docFile.id, trFolderId, book.driveFolderId, token);
+          }
+          await pushBookTranslationsToDrive(book);
+          if (Array.isArray(window._bookTranslatePendingCache[book.id])) {
+            window._bookTranslatePendingCache[book.id] = window._bookTranslatePendingCache[book.id].filter(d => d.id !== docFile.id);
+          }
+          showToast(`Đã nhập bài dịch "${itemObj.title}"`);
+          return true;
+        } catch (e) {
+          showToast('Lỗi nhập bài dịch: ' + (e && e.message ? e.message : 'không rõ'));
+          return false;
+        }
+      }
+      function findBookTranslationById(id, preferredBookId = null) {
+        if (!id) return null;
+        const tryBook = (bid) => {
+          const entry = window._bookTranslationsCache && window._bookTranslationsCache[bid];
+          if (!entry || !Array.isArray(entry.items)) return null;
+          const found = entry.items.find(x => x && x.id === id);
+          return found ? { bookId: bid, item: found } : null;
+        };
+        if (preferredBookId) {
+          const r = tryBook(preferredBookId);
+          if (r) return r;
+        }
+        const bids = Object.keys(window._bookTranslationsCache || {});
+        for (const bid of bids) {
+          const r = tryBook(bid);
+          if (r) return r;
+        }
+        return null;
+      }
+      window._findBookTranslationById = findBookTranslationById;
+      window._openBookTranslationDetail = async function(bookId, itemId) {
+        await loadBookTranslationsLocal(bookId);
+        const found = findBookTranslationById(itemId, bookId);
+        if (!found) { showToast('Không tìm thấy bài dịch'); return; }
+        window._activeBookTranslationCtx = { bookId, itemId };
+        if (typeof openTheoryDetailModal === 'function') openTheoryDetailModal(itemId);
+      };
+
       function openDetailModal(bookId) {
         const book = state.data.books.find(b => b.id === bookId);
         if (!book) return;
@@ -6087,6 +6374,8 @@
         const content = document.getElementById('detailModalContent');
         const hasChapters = book.isMultiPart && Array.isArray(book.chapters) && book.chapters.length > 0;
         const chMode = window._detailChapterViewMode || 'grid';
+        const canTranslateTab = !!(hasChapters && book.driveFolderId);
+        const detailLang = canTranslateTab ? (window._detailLangTab[book.id] || 'original') : 'original';
         const resumeLabel = ((Number(book.currentPage) || 0) > 0 || (Number(book.lastChapterIdx) || 0) > 0) ? 'Đọc tiếp' : 'Đọc sách';
 
         content.innerHTML = `
@@ -6118,8 +6407,9 @@
                     </button>
                   </div>
                 ` : ''}
+                ${(!canTranslateTab || detailLang === 'original') ? `
                 <div class="flex items-center gap-1.5">
-                  <button type="button" id="detailReadBtn" class="flex-1 min-w-0 h-[34px] px-3 rounded-full text-[12px] font-semibold flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap" style="background-color: var(--app-c1, #2872A6); color: var(--app-c1-on, #FFFFFF);">
+                  <button type="button" id="detailReadBtn" class="flex-1 min-w-0 h-[34px] px-3 rounded-full text-[12px] font-semibold flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap" style="background-color: var(--app-c2, #BB3D3D); color: var(--app-c2-on, #FFFFFF);">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 shrink-0"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
                     <span>${resumeLabel}</span>
                   </button>
@@ -6130,11 +6420,31 @@
                     </button>
                   </div>
                 </div>
+                ` : ''}
+                ${canTranslateTab ? `
+                <div class="grid grid-cols-2 gap-1.5 w-full">
+                  <button type="button" id="detailLangOriginalBtn" class="h-[34px] px-3 rounded-full text-[12px] font-semibold flex items-center justify-center transition-all whitespace-nowrap ${detailLang === 'original' ? 'shadow-sm' : 'hover:opacity-90'}" style="${detailLang === 'original' ? 'background-color: var(--app-c1, #2872A6); color: var(--app-c1-on, #FFFFFF);' : 'background-color: var(--app-soft, #F3F2EE); color: var(--app-muted, #8A8D84);'}">Original</button>
+                  <button type="button" id="detailLangVietnameseBtn" class="h-[34px] px-3 rounded-full text-[12px] font-semibold flex items-center justify-center transition-all whitespace-nowrap ${detailLang === 'vietnamese' ? 'shadow-sm' : 'hover:opacity-90'}" style="${detailLang === 'vietnamese' ? 'background-color: var(--app-c1, #2872A6); color: var(--app-c1-on, #FFFFFF);' : 'background-color: var(--app-soft, #F3F2EE); color: var(--app-muted, #8A8D84);'}">Vietnamese</button>
+                </div>
+                ` : ''}
               </div>
             </div>
           </div>
 
-          ${hasChapters ? `
+          ${hasChapters && detailLang === 'vietnamese' ? `
+            <div id="detailTranslateSection" class="p-5 sm:p-7 space-y-3" style="background-color: var(--app-soft, #F3F2EE); color: var(--app-text, #2C3128);">
+              <div class="flex items-center justify-between gap-2">
+                <div id="detailTranslateCountHeading" class="text-base sm:text-lg font-bold tracking-tight" style="color: var(--app-text, #2C3128);">Bài dịch tiếng Việt</div>
+                <button type="button" id="detailTranslateRefreshBtn" title="Quét lại thư mục sách và Translate trên Drive" class="px-3 py-1 rounded-full text-[11px] font-semibold inline-flex items-center gap-1.5 transition-opacity hover:opacity-80" style="background-color: var(--app-surface, #FFFFFF); color: var(--app-text, #2C3128);">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 16h5v5"></path></svg>
+                  Làm mới
+                </button>
+              </div>
+              <div id="detailTranslateListContainer" class="space-y-2 max-h-[55vh] overflow-y-auto pr-0.5">
+                <div class="text-xs py-4 text-center" style="color: var(--app-muted, #8A8D84);">Đang tải danh sách bài dịch...</div>
+              </div>
+            </div>
+          ` : hasChapters ? `
             <div class="p-5 sm:p-7 space-y-3" style="background-color: var(--app-soft, #F3F2EE); color: var(--app-text, #2C3128);">
               <div class="flex items-center justify-between gap-2">
                 <button type="button" id="detailChapterCountRefreshBtn" title="Bấm để tải lại mucluc.json mới nhất từ Drive" class="text-base sm:text-lg font-bold tracking-tight hover:opacity-75 active:scale-[0.98] transition-all cursor-pointer text-left" style="color: var(--app-text, #2C3128); background: transparent; border: 0; padding: 0;">${(typeof window._countActualChapters === 'function') ? window._countActualChapters(book.chapters) : (Array.isArray(book.chapters) ? book.chapters.length : 0)} chương</button>
@@ -6236,7 +6546,102 @@
           }, 300);
         };
 
-        document.getElementById('detailReadBtn').addEventListener('click', () => {
+        document.getElementById('detailLangOriginalBtn')?.addEventListener('click', () => {
+          if (window._detailLangTab[book.id] !== 'original') {
+            window._detailLangTab[book.id] = 'original';
+            openDetailModal(book.id);
+          }
+        });
+        document.getElementById('detailLangVietnameseBtn')?.addEventListener('click', () => {
+          if (window._detailLangTab[book.id] !== 'vietnamese') {
+            window._detailLangTab[book.id] = 'vietnamese';
+            openDetailModal(book.id);
+          }
+        });
+        if (canTranslateTab && detailLang === 'vietnamese') {
+          const renderTranslateList = async (forceDrive = false) => {
+            const box = document.getElementById('detailTranslateListContainer');
+            const heading = document.getElementById('detailTranslateCountHeading');
+            if (!box) return;
+            if (forceDrive) {
+              box.innerHTML = `<div class="text-xs py-4 text-center" style="color: var(--app-muted, #8A8D84);">Đang quét thư mục Drive...</div>`;
+            }
+            const { items, pending } = await refreshBookTranslationsFromDrive(book, forceDrive);
+            if (!document.getElementById('detailTranslateListContainer')) return;
+            if (heading) {
+              heading.textContent = items.length > 0 ? `${items.length} bài dịch` : 'Bài dịch tiếng Việt';
+            }
+            const pendingHtml = pending.length ? `
+              <div class="space-y-1.5 pb-2">
+                <div class="text-[10px] font-bold uppercase tracking-wider px-1" style="color: var(--app-muted, #8A8D84);">Chưa nhập từ thư mục sách (${pending.length})</div>
+                ${pending.map((doc, i) => `
+                  <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl shadow-sm" style="background-color: var(--app-surface, #FFFFFF);">
+                    <div class="min-w-0">
+                      <div class="text-xs sm:text-sm font-semibold truncate" style="color: var(--app-text, #2C3128);">${escapeHtml(doc.name || 'Google Doc')}</div>
+                      <div class="text-[11px] truncate" style="color: var(--app-muted, #8A8D84);">Google Doc · Sẵn sàng nhập</div>
+                    </div>
+                    <button type="button" data-import-btr-idx="${i}" class="px-3 py-1.5 rounded-full text-[11px] font-semibold shrink-0 transition-opacity hover:opacity-85" style="background-color: var(--app-c1, #2872A6); color: var(--app-c1-on, #FFFFFF);">Nhập</button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : '';
+            const itemsHtml = items.length ? `
+              <div class="space-y-2">
+                ${items.map((it) => {
+                  const sub = formatBookTranslationSubtitle(it);
+                  return `
+                    <div class="flex items-center justify-between gap-2 px-3.5 py-3 rounded-2xl shadow-sm cursor-pointer transition-opacity hover:opacity-90" data-open-btr="${escapeHtml(it.id)}" style="background-color: var(--app-surface, #FFFFFF);">
+                      <div class="min-w-0 flex-1">
+                        <div class="text-xs sm:text-sm font-semibold leading-snug line-clamp-2" style="color: var(--app-text, #2C3128);">${escapeHtml(it.title || 'Bài dịch')}</div>
+                        ${sub ? `<div class="text-[11px] mt-0.5 truncate" style="color: var(--app-muted, #8A8D84);">${escapeHtml(sub)}</div>` : ''}
+                      </div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" data-del-btr="${escapeHtml(it.id)}" title="Xóa bài dịch" class="px-2.5 py-1 rounded-full text-[11px] font-medium border border-red-200 text-red-600 hover:bg-red-50 transition-colors">Xóa</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : (!pending.length ? `<div class="text-xs py-6 text-center" style="color: var(--app-muted, #8A8D84);">Chưa có bài dịch nào. Dùng @brinedich lưu bài dịch vào thư mục sách rồi bấm Làm mới.</div>` : '');
+            box.innerHTML = pendingHtml + itemsHtml;
+            box.querySelectorAll('[data-import-btr-idx]').forEach(btn => {
+              btn.addEventListener('click', async (ev) => {
+                ev.stopPropagation();
+                const doc = pending[Number(btn.dataset.importBtrIdx)];
+                if (!doc) return;
+                btn.disabled = true;
+                btn.textContent = 'Đang nhập...';
+                const ok = await importSingleBookTranslationDoc(book, doc);
+                if (ok) renderTranslateList(false);
+                else { btn.disabled = false; btn.textContent = 'Nhập'; }
+              });
+            });
+            box.querySelectorAll('[data-del-btr]').forEach(btn => {
+              btn.addEventListener('click', async (ev) => {
+                ev.stopPropagation();
+                const tid = btn.dataset.delBtr;
+                const target = items.find(x => x.id === tid);
+                if (!target) return;
+                openConfirm('Xóa bài dịch?', `Xóa bài dịch "${target.title}" khỏi danh sách?`, async () => {
+                  const next = items.filter(x => x.id !== tid);
+                  await saveBookTranslationsLocal(book.id, next, Date.now());
+                  await pushBookTranslationsToDrive(book);
+                  showToast('Đã xóa bài dịch');
+                  renderTranslateList(false);
+                });
+              });
+            });
+            box.querySelectorAll('[data-open-btr]').forEach(card => {
+              card.addEventListener('click', () => {
+                window._openBookTranslationDetail(book.id, card.dataset.openBtr);
+              });
+            });
+          };
+          renderTranslateList(false);
+          document.getElementById('detailTranslateRefreshBtn')?.addEventListener('click', () => renderTranslateList(true));
+        }
+
+        document.getElementById('detailReadBtn')?.addEventListener('click', () => {
           window._returnToBookDetailId = book.id;
           modal.classList.add('hidden');
           openReaderModal(book.id, hasChapters ? (book.lastChapterIdx || 0) : undefined);
@@ -6353,7 +6758,7 @@
         document.getElementById('formCurrentPage').value = book ? (book.currentPage || 0) : 0;
         document.getElementById('formRating').value = book ? (book.rating || 0) : 0;
         document.getElementById('formColor').value = book ? (book.color || '#8C3B2B') : '#8C3B2B';
-        const _spVal = (book && typeof book.spineColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(book.spineColor.trim())) ? book.spineColor.trim().toUpperCase() : '';
+        const _spVal = (typeof window._getSavedSpineColor === 'function') ? window._getSavedSpineColor(book) : ((book && typeof book.spineColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(book.spineColor.trim())) ? book.spineColor.trim().toUpperCase() : '');
         const _spInput = document.getElementById('formSpineColor');
         if (_spInput) _spInput.value = _spVal;
         window._syncSpineColorFormPreview && window._syncSpineColorFormPreview(_spVal, book);
@@ -6558,6 +6963,7 @@
               existing.coverImg = '';
               existing.coverUpdatedAt = Date.now();
             }
+            if (typeof window._setSavedSpineColor === 'function') window._setSavedSpineColor(existing, payload.spineColor);
             existing.updatedAt = Date.now();
             savedBookRef = existing;
           }
@@ -9780,7 +10186,7 @@
             quotes: Array.isArray(b.quotes) ? b.quotes : [],
             readerComments: Array.isArray(b.readerComments) ? b.readerComments : [],
             coverUpdatedAt: _syncTsToMs(b.coverUpdatedAt || 0),
-            spineColor: b.spineColor || '',
+            spineColor: (typeof window._getSavedSpineColor === 'function') ? window._getSavedSpineColor(b) : (b.spineColor || ''),
             tocPageMap: b.tocPageMap || null,
             tocJsonDriveId: b.tocJsonDriveId || null,
             tocJsonModifiedTime: b.tocJsonModifiedTime || '',
@@ -9881,7 +10287,8 @@
           const fileId = await findLibraryDataFileId(folderId, token);
           if (!fileId) return false;
           const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
-            headers: { Authorization: `Bearer ${token}` }
+            headers: { Authorization: `Bearer ${token}` },
+            cache: 'no-store'
           });
           if (!res.ok) return false;
           const remote = await res.json();
@@ -10002,7 +10409,11 @@
               if (typeof rm.collection === 'string' && rm.collection) b.collection = rm.collection;
               if (rm.year !== undefined && rm.year !== null) b.year = rm.year;
               if (rm.color) b.color = rm.color;
-              if (typeof rm.spineColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(rm.spineColor.trim())) b.spineColor = rm.spineColor.trim().toUpperCase();
+              if (typeof rm.spineColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(rm.spineColor.trim())) {
+                const _rc = rm.spineColor.trim().toUpperCase();
+                if (typeof window._setSavedSpineColor === 'function') window._setSavedSpineColor(b, _rc);
+                else b.spineColor = _rc;
+              }
               b.currentPage = rm.currentPage ?? b.currentPage;
               if (rm.totalPages) b.totalPages = rm.totalPages;
               b.status = rm.status || b.status;
@@ -13635,14 +14046,31 @@
       }
 
       function openTheoryDetailModal(id) {
-        const item = theoryList.find(t => t.id === id);
+        let item = theoryList.find(t => t.id === id);
+        let _trFound = null;
+        if (!item && typeof window._findBookTranslationById === 'function') {
+          _trFound = window._findBookTranslationById(id, window._activeBookTranslationCtx && window._activeBookTranslationCtx.bookId);
+          if (_trFound) {
+            item = _trFound.item;
+            window._activeBookTranslationCtx = { bookId: _trFound.bookId, itemId: item.id };
+          }
+        } else if (item) {
+          window._activeBookTranslationCtx = null;
+        }
         if (!item) return;
         activeTheoryDetailId = item.id;
-        if (typeof window.__pushTheoryRoute === 'function' && !(typeof window.__isTheoryPopping === 'function' && window.__isTheoryPopping())) {
+        if (!_trFound && typeof window.__pushTheoryRoute === 'function' && !(typeof window.__isTheoryPopping === 'function' && window.__isTheoryPopping())) {
           window.__pushTheoryRoute(`#theory/${encodeURIComponent(item.id)}`, { route: `#theory/${encodeURIComponent(item.id)}`, tab: 'theory', theoryId: item.id });
         }
-        document.getElementById('theoryDetailDomainBadge').textContent = getTheoryDomains(item).join(' · ');
-        document.getElementById('theoryDetailCatBadge').textContent = item.category || 'Giải phẫu';
+        const _domBadge = document.getElementById('theoryDetailDomainBadge');
+        const _catBadge = document.getElementById('theoryDetailCatBadge');
+        if (_trFound) {
+          if (_domBadge) { _domBadge.textContent = ''; _domBadge.classList.add('hidden'); }
+          if (_catBadge) { _catBadge.textContent = ''; _catBadge.classList.add('hidden'); }
+        } else {
+          if (_domBadge) { _domBadge.textContent = getTheoryDomains(item).join(' · '); _domBadge.classList.remove('hidden'); }
+          if (_catBadge) { _catBadge.textContent = item.category || 'Giải phẫu'; _catBadge.classList.remove('hidden'); }
+        }
         document.getElementById('theoryDetailTitle').textContent = item.title || '';
         const sumEl = document.getElementById('theoryDetailSummary');
         if (item.summary) {
@@ -14450,7 +14878,15 @@
           _tReset.style.height = 'auto';
         }
         if (_tReset) _tReset.placeholder = 'Tiêu đề';
-        const existing = idOrNull ? theoryList.find(t => t.id === idOrNull) : null;
+        let existing = idOrNull ? theoryList.find(t => t.id === idOrNull) : null;
+        window._editingBookTranslationCtx = null;
+        if (!existing && idOrNull && typeof window._findBookTranslationById === 'function') {
+          const _trEd = window._findBookTranslationById(idOrNull, window._activeBookTranslationCtx && window._activeBookTranslationCtx.bookId);
+          if (_trEd) {
+            existing = _trEd.item;
+            window._editingBookTranslationCtx = { bookId: _trEd.bookId, itemId: existing.id };
+          }
+        }
         activeTheoryEditorId = existing ? existing.id : null;
         if (typeof window.__pushTheoryRoute === 'function' && !(typeof window.__isTheoryPopping === 'function' && window.__isTheoryPopping())) {
           const _edHash = existing ? `#theory-edit/${encodeURIComponent(existing.id)}` : '#theory-new';
@@ -16504,6 +16940,24 @@
       });
       document.getElementById('theoryDetailDeleteBtn')?.addEventListener('click', () => {
         if (!activeTheoryDetailId) return;
+        if (window._activeBookTranslationCtx && window._activeBookTranslationCtx.itemId === activeTheoryDetailId) {
+          const _ctx = window._activeBookTranslationCtx;
+          const _tr = window._findBookTranslationById ? window._findBookTranslationById(_ctx.itemId, _ctx.bookId) : null;
+          if (_tr && _tr.item) {
+            openConfirm('Xóa bài dịch?', `Bạn có chắc chắn muốn xóa bài dịch "${_tr.item.title}"?`, async () => {
+              const _entry = window._bookTranslationsCache && window._bookTranslationsCache[_ctx.bookId];
+              const _next = (_entry && Array.isArray(_entry.items) ? _entry.items : []).filter(x => x.id !== _ctx.itemId);
+              await saveBookTranslationsLocal(_ctx.bookId, _next, Date.now());
+              const _bk = (state.data.books || []).find(b => b.id === _ctx.bookId);
+              if (_bk) await pushBookTranslationsToDrive(_bk);
+              window._activeBookTranslationCtx = null;
+              closeTheoryTocDrawer(); hideCmFloatBar(); document.getElementById('theoryDetailModal').classList.add('hidden');
+              if (_bk && !document.getElementById('detailModal')?.classList.contains('hidden')) openDetailModal(_bk.id);
+              showToast('Đã xóa bài dịch');
+            });
+          }
+          return;
+        }
         const item = theoryList.find(t => t.id === activeTheoryDetailId);
         if (!item) return;
         openConfirm('Chuyển vào thùng rác?', `Bạn có chắc chắn muốn chuyển bài "${item.title}" vào Thùng rác?`, () => {
@@ -16642,6 +17096,25 @@
         const category = document.getElementById('theoryEditorCat').value;
         const blocks = JSON.parse(JSON.stringify(theoryEditorBlocks));
         const bullets = theoryBlocksToLegacyBullets(blocks);
+        if (window._editingBookTranslationCtx && activeTheoryEditorId) {
+          const _ctx = window._editingBookTranslationCtx;
+          const _entry = window._bookTranslationsCache && window._bookTranslationsCache[_ctx.bookId];
+          if (_entry && Array.isArray(_entry.items)) {
+            const _ti = _entry.items.findIndex(t => t && t.id === activeTheoryEditorId);
+            if (_ti >= 0) {
+              _entry.items[_ti] = { ..._entry.items[_ti], title, summary, blocks, bullets, updatedAt: new Date().toISOString(), lastActiveAt: Date.now() };
+              saveBookTranslationsLocal(_ctx.bookId, _entry.items, Date.now());
+              const _bk = (state.data.books || []).find(b => b.id === _ctx.bookId);
+              if (_bk) pushBookTranslationsToDrive(_bk);
+            }
+          }
+          clearEditorAutoDraft('theory');
+          _theoryEditorInitialSnap = getTheoryEditorSnapshot();
+          showToast('Đã cập nhật bài dịch');
+          window._editingBookTranslationCtx = null;
+          closeEditorToArticle(activeTheoryEditorId);
+          return true;
+        }
         let savedId = activeTheoryEditorId;
         if (activeTheoryEditorId) {
           const idx = theoryList.findIndex(t => t.id === activeTheoryEditorId);
