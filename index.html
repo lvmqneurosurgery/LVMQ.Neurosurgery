@@ -1182,7 +1182,7 @@
       line-height: 1.25;
       font-weight: 700;
       text-transform: uppercase;
-      color: var(--theory-body-color, var(--app-c5, #000000));
+      color: var(--app-c2) !important;
     }
     #theoryDetailSummary {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -5781,7 +5781,7 @@
             </div>
             <div class="min-w-0 flex flex-col justify-between gap-2">
               <div class="space-y-1">
-                <h2 class="font-serif text-lg sm:text-2xl font-bold leading-tight" style="color: var(--app-c2);">${escapeHtml(book.title)}</h2>
+                <h2 class="font-serif text-lg sm:text-2xl font-bold text-ink leading-tight">${escapeHtml(book.title)}</h2>
                 <div class="flex items-start justify-between gap-2 pt-0.5">
                   <p class="text-xs sm:text-sm text-muted leading-snug">
                     ${book.author ? `<span class="font-medium text-ink">${escapeHtml(book.author)}</span>` : ''}
@@ -28904,6 +28904,15 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
             if (cIdx !== null && Array.isArray(arr)) {
               chapterPageMaps[String(cIdx)] = arr;
             }
+          }
+          if (!Array.isArray(parsed) && parsed && typeof parsed === 'object') {
+            const _metaTitle = String(parsed.title || parsed.bookTitle || '').trim();
+            const _metaAuthor = String(parsed.author || parsed.authors || '').trim();
+            const _rawYear = parsed.year !== undefined ? parsed.year : parsed.publishYear;
+            const _metaYear = (_rawYear !== undefined && _rawYear !== null && String(_rawYear).trim() !== '') ? Number(_rawYear) : NaN;
+            if (_metaTitle) book.title = _metaTitle;
+            if (_metaAuthor) book.author = _metaAuthor;
+            if (Number.isFinite(_metaYear) && _metaYear >= 1000 && _metaYear <= 3000) book.year = Math.floor(_metaYear);
           }
           book.tocPageMap = { entries, chapterRanges, chapterPageMaps, source: 'mucluc.json', sourceModifiedTime: book.tocJsonModifiedTime || '', updatedAt: Date.now() };
           book.updatedAt = Date.now();
