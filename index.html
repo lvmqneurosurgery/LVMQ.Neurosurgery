@@ -3003,7 +3003,7 @@
       <div class="flex items-center gap-2 !mt-0">
         <div class="relative flex-1 min-w-0">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4 text-[#8A8D84] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-          <input id="searchInput" type="text" placeholder="Tìm theo tên sách, tác giả hoặc ghi chú..." class="w-full h-[32px] pl-10 pr-9 py-0 rounded-full bg-white border-0 text-xs font-medium text-[#2C3128] placeholder:text-[#8A8D84] focus:outline-none">
+          <input id="searchInput" type="text" placeholder="Tìm tên sách, tác giả, mục lục (Anh/Việt), bài dịch..." class="w-full h-[32px] pl-10 pr-9 py-0 rounded-full bg-white border-0 text-xs font-medium text-[#2C3128] placeholder:text-[#8A8D84] focus:outline-none">
           <button id="clearSearchBtn" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink" aria-label="Xóa tìm kiếm">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
           </button>
@@ -4258,7 +4258,7 @@
   <!-- THEORY DETAIL READER POPUP -->
   <div id="theoryDetailModal" class="fixed inset-0 z-50 hidden flex flex-col p-0 overflow-hidden" style="background-color: var(--app-surface, #FFFFFF);">
     <div class="relative w-full h-full flex-1 flex flex-col overflow-hidden" style="background-color: var(--app-surface, #FFFFFF);">
-      <div id="theoryDetailHeader" class="relative z-20 px-4 sm:px-6 pt-3.5 pb-2.5 shrink-0 space-y-2 rounded-b-[20px]" style="background-color: var(--app-bg, #FAF5E8) !important; border-bottom: 0 !important; box-shadow: none !important;">
+      <div id="theoryDetailHeader" class="relative z-40 px-4 sm:px-6 pt-3.5 pb-2.5 shrink-0 space-y-2 rounded-b-[20px]" style="background-color: var(--app-bg, #FAF5E8) !important; border-bottom: 0 !important; box-shadow: none !important;">
         <div class="grid grid-cols-[auto_1fr_auto] items-center gap-2">
           <!-- Hidden tags preserved for JS bindings -->
           <div class="hidden">
@@ -4793,7 +4793,7 @@
     <div class="bg-white rounded-[28px] max-w-2xl w-full shadow-2xl border border-[#2C3128]/10 overflow-hidden flex flex-col max-h-[80vh]">
       <div class="p-4 border-b border-black/10 flex items-center gap-2.5">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4 text-[#8A8D84] shrink-0"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-        <input id="globalSearchInput" type="text" placeholder="Tìm tất cả: tên sách, thang điểm, bài lý thuyết, ghi chú..." class="flex-1 text-xs font-medium bg-transparent focus:outline-none text-[#2C3128] placeholder:text-[#8A8D84]">
+        <input id="globalSearchInput" type="text" placeholder="Tìm tất cả: sách, mục lục (Anh/Việt), bài dịch, thang điểm, lý thuyết..." class="flex-1 text-xs font-medium bg-transparent focus:outline-none text-[#2C3128] placeholder:text-[#8A8D84]">
         <button id="closeGlobalSearchBtn" type="button" class="p-1.5 rounded-full hover:bg-black/5 text-[#8A8D84]">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
         </button>
@@ -5950,7 +5950,14 @@
           if (state.collectionFilter !== 'all' && (book.collection || 'Khác') !== state.collectionFilter) return false;
           if (q) {
             const hay = `${book.title} ${book.author} ${book.genre || ''} ${book.notes || ''}`;
-            if (!matchViSearch(hay, q)) return false;
+            let matched = matchViSearch(hay, q);
+            if (!matched && book.tocPageMap && Array.isArray(book.tocPageMap.entries)) {
+              matched = book.tocPageMap.entries.some(e => e && matchViSearch(`${e.title || ''} ${e.titleVi || ''}`, q));
+            }
+            if (!matched && window._bookTranslationsCache && window._bookTranslationsCache[book.id] && Array.isArray(window._bookTranslationsCache[book.id].items)) {
+              matched = window._bookTranslationsCache[book.id].items.some(tr => tr && matchViSearch(`${tr.title || ''} ${tr.summary || ''}`, q));
+            }
+            if (!matched) return false;
           }
           return true;
         });
@@ -6169,8 +6176,8 @@
           return window._bookTranslationsCache[bookId].items;
         }
         try {
-          if (typeof loadBookBinary === 'function') {
-            const buf = await loadBookBinary(_btCacheKey(bookId));
+          if (typeof getBookBinary === 'function') {
+            const buf = await getBookBinary(_btCacheKey(bookId));
             if (buf) {
               const parsed = JSON.parse(new TextDecoder().decode(buf));
               if (parsed && Array.isArray(parsed.items)) {
@@ -6234,6 +6241,71 @@
           }
           return true;
         } catch (_) { return false; }
+      }
+      async function syncBookTranslationsForDrive(book, token) {
+        if (!book || !book.driveFolderId || !token) return false;
+        const localItems = await loadBookTranslationsLocal(book.id);
+        let remoteItems = [];
+        let remoteTs = 0;
+        let hasRemoteFile = false;
+        try {
+          const trFolderId = await findDriveSubfolderCaseInsensitive(TRANSLATE_FOLDER_NAME, book.driveFolderId, token);
+          if (trFolderId) {
+            const dataFileId = await findTranslateDataFileId(trFolderId, token);
+            if (dataFileId) {
+              const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(dataFileId)}?alt=media`, {
+                headers: { Authorization: `Bearer ${token}` },
+                cache: 'no-store'
+              });
+              if (res.ok) {
+                const remote = await res.json();
+                if (remote && Array.isArray(remote.items)) {
+                  remoteItems = remote.items;
+                  remoteTs = Number(remote.updatedAt || 0);
+                  hasRemoteFile = true;
+                }
+              }
+            }
+          }
+        } catch (_) {}
+        if (!localItems.length && !remoteItems.length) return false;
+        const map = new Map();
+        const getTs = (it) => Number((it && (it.updatedAt || it.createdAt)) || 0);
+        let needPush = false;
+        let changedLocal = false;
+        localItems.forEach(it => { if (it && it.id) map.set(it.id, it); });
+        const remoteIdSet = new Set();
+        remoteItems.forEach(rIt => {
+          if (!rIt || !rIt.id) return;
+          remoteIdSet.add(rIt.id);
+          const lIt = map.get(rIt.id);
+          if (!lIt) {
+            map.set(rIt.id, rIt);
+            changedLocal = true;
+          } else {
+            const lTs = getTs(lIt);
+            const rTs = getTs(rIt);
+            if (rTs > lTs) {
+              map.set(rIt.id, rIt);
+              changedLocal = true;
+            } else if (lTs > rTs) {
+              needPush = true;
+            }
+          }
+        });
+        localItems.forEach(lIt => {
+          if (lIt && lIt.id && !remoteIdSet.has(lIt.id)) needPush = true;
+        });
+        const merged = sortBookTranslations(Array.from(map.values()));
+        const localTs = Number((window._bookTranslationsCache[book.id] && window._bookTranslationsCache[book.id].updatedAt) || 0);
+        const finalTs = Math.max(localTs, remoteTs, changedLocal || needPush ? Date.now() : 0);
+        if (changedLocal || !hasRemoteFile) {
+          await saveBookTranslationsLocal(book.id, merged, finalTs);
+        }
+        if (needPush || (!hasRemoteFile && merged.length > 0)) {
+          await pushBookTranslationsToDrive(book);
+        }
+        return changedLocal || needPush;
       }
       async function refreshBookTranslationsFromDrive(book, interactiveAuth = false) {
         if (!book || !book.driveFolderId) return { items: [], pending: [] };
@@ -6361,6 +6433,44 @@
         return null;
       }
       window._findBookTranslationById = findBookTranslationById;
+      window._renameDriveBookFolder = async function(folderId, newName) {
+        if (!folderId || !newName) return false;
+        const token = (typeof getValidStoredToken === 'function') ? getValidStoredToken() : null;
+        if (!token) return false;
+        const safeName = String(newName).replace(/[\\/]+/g, '-').trim();
+        if (!safeName) return false;
+        try {
+          const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(folderId)}?fields=id,name`, {
+            method: 'PATCH',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ name: safeName })
+          });
+          if (res.ok) {
+            if (typeof showToast === 'function') showToast(`Đã đổi tên thư mục Drive: ${safeName}`);
+            return true;
+          }
+        } catch (_) {}
+        return false;
+      };
+      window._loadBookTranslationsLocal = loadBookTranslationsLocal;
+      window._saveActiveTheoryOrTranslation = function() {
+        const _ctx = window._activeBookTranslationCtx;
+        if (_ctx && _ctx.bookId && _ctx.itemId && window._bookTranslationsCache && window._bookTranslationsCache[_ctx.bookId]) {
+          const _items = window._bookTranslationsCache[_ctx.bookId].items || [];
+          const _found = _items.find(x => x.id === _ctx.itemId);
+          if (_found) _found.updatedAt = Date.now();
+          saveBookTranslationsLocal(_ctx.bookId, _items, Date.now());
+          try {
+            const _bk = (state && state.data && Array.isArray(state.data.books)) ? state.data.books.find(b => b.id === _ctx.bookId) : null;
+            if (_bk && _bk.driveFolderId) pushBookTranslationsToDrive(_bk);
+          } catch (_) {}
+          return;
+        }
+        if (typeof saveTheoryList === 'function') saveTheoryList();
+      };
       window._openBookTranslationDetail = async function(bookId, itemId) {
         await loadBookTranslationsLocal(bookId);
         const found = findBookTranslationById(itemId, bookId);
@@ -6392,8 +6502,7 @@
                 <div class="flex items-start justify-between gap-2 pt-0.5">
                   <p class="text-xs sm:text-sm text-muted leading-snug">
                     ${book.author ? `<span class="font-medium text-ink">${escapeHtml(book.author)}</span>` : ''}
-                    ${book.author && book.year ? ' • ' : ''}
-                    ${book.year ? `<span>${escapeHtml(book.year)}</span>` : ''}
+
                   </p>
                   <button type="button" id="detailEditBtn" title="Sửa sách" aria-label="Sửa sách" class="dev-only w-7 h-7 rounded-full border border-sand hover:bg-sand/40 inline-flex items-center justify-center shrink-0">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
@@ -6537,7 +6646,12 @@
             : (hasChapters ? (book.lastChapterIdx || 0) : undefined);
           const targetPdfP = resolved ? Math.max(1, resolved.pdfPage) : (book.totalPages > 0 ? Math.min(book.totalPages, printedP) : printedP);
           book.currentPage = targetPdfP;
-          if (hasChapters && targetCh !== undefined) book.lastChapterIdx = targetCh;
+          if (hasChapters && targetCh !== undefined) {
+            book.lastChapterIdx = targetCh;
+            if (book.chapters && book.chapters[targetCh]) {
+              book.chapters[targetCh].currentPage = targetPdfP;
+            }
+          }
           book.updatedAt = Date.now();
           saveData();
           modal.classList.add('hidden');
@@ -6943,10 +7057,15 @@
         const urlInput = document.getElementById('formCoverUrl').value.trim();
 
         let savedBookRef = null;
+        let renamedDriveFolderTask = null;
         if (id) {
           const existing = state.data.books.find(b => b.id === id);
           if (existing) {
+            const _prevTitle = String(existing.title || '').trim();
             Object.assign(existing, payload);
+            if (existing.driveFolderId && _prevTitle !== title) {
+              renamedDriveFolderTask = { folderId: existing.driveFolderId, newName: title };
+            }
             if (urlInput) {
               existing.coverImg = urlInput;
               existing.coverUpdatedAt = Date.now();
@@ -6959,6 +7078,9 @@
             savedBookRef = existing;
           }
           showToast('Đã cập nhật thông tin sách');
+          if (renamedDriveFolderTask && typeof window._renameDriveBookFolder === 'function') {
+            window._renameDriveBookFolder(renamedDriveFolderTask.folderId, renamedDriveFolderTask.newName);
+          }
         } else {
           savedBookRef = {
             id: 'b_' + Date.now(),
@@ -8348,7 +8470,7 @@
           multiWrap.classList.toggle('flex', isMulti);
           if (isMulti && activeCh) {
             const cIdx = readerState.chapterIdx || 0;
-            document.getElementById('readerChapterBtnLabel').textContent = `Ch. ${cIdx + 1}/${book.chapters.length}: ${activeCh.title}`;
+            document.getElementById('readerChapterBtnLabel').textContent = activeCh.title;
             const prevChBtn = document.getElementById('readerPrevChapterBtn');
             const nextChBtn = document.getElementById('readerNextChapterBtn');
             prevChBtn.disabled = cIdx <= 0;
@@ -8411,8 +8533,11 @@
           readerState.chapterIdx = Math.max(0, Math.min(book.chapters.length - 1, targetIdx));
           book.lastChapterIdx = readerState.chapterIdx;
           const ch = book.chapters[readerState.chapterIdx];
-          book.currentPage = ch.currentPage || 1;
-          book.totalPages = ch.totalPages || 1;
+          const sameCh = Number(book.lastChapterIdx) === readerState.chapterIdx;
+          const savedP = Number(ch.currentPage) || (sameCh ? Number(book.currentPage) : 0) || 1;
+          ch.currentPage = savedP;
+          book.currentPage = savedP;
+          book.totalPages = ch.totalPages || book.totalPages || 1;
         } else {
           readerState.chapterIdx = 0;
         }
@@ -9532,7 +9657,7 @@
             saveTheoryList(true);
             if (typeof renderTheoryTab === 'function') renderTheoryTab();
             if (typeof activeTheoryDetailId !== 'undefined' && activeTheoryDetailId && !document.getElementById('theoryDetailModal')?.classList.contains('hidden')) {
-              const curItem = theoryList.find(t => t.id === activeTheoryDetailId);
+              const curItem = ((typeof window._findActiveTheoryItem === 'function') ? window._findActiveTheoryItem(activeTheoryDetailId) : theoryList.find(t => t.id === activeTheoryDetailId));
               if (curItem) {
                 document.getElementById('theoryDetailBody').innerHTML = renderTheoryBlocksHtml(getTheoryBlocks(curItem), curItem.id);
                 if (typeof syncTheoryCommentsVisibilityUI === 'function') syncTheoryCommentsVisibilityUI();
@@ -10372,11 +10497,42 @@
             const remoteCoverTime = _syncTsToMs(rm.coverUpdatedAt || 0);
 
             // Khôi phục ảnh bìa tùy chỉnh nếu bản remote mới hơn (không bao giờ ghi đè bìa local bằng chuỗi rỗng)
-            if (typeof rm.coverImg === 'string' && rm.coverImg && (remoteCoverTime > localCoverTime || (!b.coverImg && remoteTime >= localTime))) {
+            if (typeof rm.coverImg === 'string' && rm.coverImg && (remoteCoverTime > localCoverTime || (!b.coverImg && remoteCoverTime >= localCoverTime))) {
               b.coverImg = rm.coverImg;
               if (remoteCoverTime) b.coverUpdatedAt = remoteCoverTime;
               try { if (typeof saveBookCover === 'function' && rm.coverImg.startsWith('data:')) saveBookCover(b.id, rm.coverImg); } catch (e) {}
               changed = true;
+            }
+
+            // Đồng bộ màu gáy sách độc lập (không bị bỏ sót khi remoteTime <= localTime)
+            if (typeof rm.spineColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(rm.spineColor.trim())) {
+              const _rcSp = rm.spineColor.trim().toUpperCase();
+              const _locSp = (typeof window._getSavedSpineColor === 'function') ? window._getSavedSpineColor(b) : (b.spineColor || '');
+              if ((!_locSp) || (remoteTime >= localTime && _locSp !== _rcSp)) {
+                if (typeof window._setSavedSpineColor === 'function') window._setSavedSpineColor(b, _rcSp);
+                else b.spineColor = _rcSp;
+                changed = true;
+              }
+            }
+
+            // Hợp nhất comment đọc sách theo id (tránh mất comment khi sửa ở nhiều thiết bị)
+            if (Array.isArray(rm.readerComments) && rm.readerComments.length > 0) {
+              const _localCm = Array.isArray(b.readerComments) ? b.readerComments : [];
+              const _cmMap = new Map();
+              _localCm.forEach(c => { if (c && c.id) _cmMap.set(c.id, c); });
+              let _cmChanged = false;
+              rm.readerComments.forEach(c => {
+                if (!c || !c.id) return;
+                const prev = _cmMap.get(c.id);
+                if (!prev || _syncTsToMs(c.updatedAt || c.createdAt || 0) > _syncTsToMs(prev.updatedAt || prev.createdAt || 0)) {
+                  _cmMap.set(c.id, c);
+                  _cmChanged = true;
+                }
+              });
+              if (_cmChanged) {
+                b.readerComments = Array.from(_cmMap.values());
+                changed = true;
+              }
             }
 
             const localTocTs = _syncTsToMs((b.tocPageMap && b.tocPageMap.updatedAt) || 0);
@@ -10804,6 +10960,16 @@
               } catch (_) {}
             }
           }
+          let syncedTrCount = 0;
+          if ((scope === 'all' || scope === 'books') && typeof syncBookTranslationsForDrive === 'function') {
+            const trBooks = (state.data.books || []).filter(b => b && b.isMultiPart && b.driveFolderId);
+            for (const b of trBooks) {
+              try {
+                const trOk = await syncBookTranslationsForDrive(b, token);
+                if (trOk) syncedTrCount++;
+              } catch (_) {}
+            }
+          }
           let syncedScalesCount = 0;
           if (scope === 'all' || scope === 'scales') {
             syncedScalesCount = await syncScalesWithGoogleDrive(cfg, token, scalesFolderId);
@@ -10834,10 +11000,11 @@
             await hydrateDriveBookCovers(token, coversFolderId, !silent);
           }
           renderLibrary();
-          if (!silent || added > 0 || removedCount > 0 || syncedTocCount > 0) {
+          if (!silent || added > 0 || removedCount > 0 || syncedTocCount > 0 || syncedTrCount > 0) {
             const tocMsg = syncedTocCount > 0 ? `, ${syncedTocCount} mục lục` : '';
+            const trMsg = syncedTrCount > 0 ? `, ${syncedTrCount} sách dịch` : '';
             if (scope === 'books') {
-              showToast(`Đồng bộ Tủ sách xong: ${foundDriveFiles.length + foundMultiBooks.length} sách (${added} mới, ${removedCount} đã xóa)${tocMsg} & đã cập nhật bìa.`);
+              showToast(`Đồng bộ Tủ sách xong: ${foundDriveFiles.length + foundMultiBooks.length} sách (${added} mới, ${removedCount} đã xóa)${tocMsg}${trMsg}, màu gáy, bìa & comment.`);
             } else {
               showToast(`Đồng bộ xong: ${foundDriveFiles.length + foundMultiBooks.length} sách (${added} mới, ${removedCount} đã xóa)${tocMsg}, bìa & ${syncedScalesCount} thang điểm tùy chỉnh.`);
             }
@@ -14077,7 +14244,7 @@
           sumEl.classList.add('hidden');
         }
         item.lastActiveAt = Date.now();
-        saveTheoryList();
+        window._saveActiveTheoryOrTranslation();
         const bodyEl = document.getElementById('theoryDetailBody');
         const _curBlocksForOpen = getTheoryBlocks(item);
         bodyEl.innerHTML = renderTheoryBlocksHtml(_curBlocksForOpen, item.id);
@@ -14889,7 +15056,12 @@
           window.__pushTheoryRoute(_edHash, { route: _edHash, tab: 'theory', theoryId: activeTheoryEditorId, mode: 'edit' });
         }
         const _bDelWrap = document.getElementById('theoryEditorBottomActions'); if (_bDelWrap) _bDelWrap.classList.toggle('hidden', !existing);
-        const _thEdHd = document.getElementById('theoryEditorHeading'); if (_thEdHd) _thEdHd.textContent = existing ? 'Chỉnh sửa bài lý thuyết' : 'Soạn bài lý thuyết mới';
+        const _isTrEd = !!window._editingBookTranslationCtx;
+        const _tagPickerWrap = document.getElementById('theoryTagPickerBtn');
+        if (_tagPickerWrap) _tagPickerWrap.classList.toggle('hidden', _isTrEd);
+        const _tagPop = document.getElementById('theoryTagPopover');
+        if (_tagPop && _isTrEd) _tagPop.classList.add('hidden');
+        const _thEdHd = document.getElementById('theoryEditorHeading'); if (_thEdHd) _thEdHd.textContent = _isTrEd ? 'Chỉnh sửa bài dịch sách' : (existing ? 'Chỉnh sửa bài lý thuyết' : 'Soạn bài lý thuyết mới');
         document.getElementById('theoryEditorTitle').value = existing ? (existing.title || '') : '';
         document.getElementById('theoryEditorSummary').value = existing ? (existing.summary || '') : '';
         document.getElementById('theoryEditorDomain').value = existing ? getTheoryDomains(existing).join(',') : 'Sọ não';
@@ -15914,63 +16086,197 @@
           showToast('Đã khôi phục thành công');
           return;
         }
+        async function _permanentlyDeleteDriveId(fileId, token) {
+          if (!fileId || !token) return false;
+          try {
+            const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}`, {
+              method: 'DELETE',
+              headers: { Authorization: `Bearer ${token}` }
+            });
+            if (res.ok || res.status === 404) return true;
+            // Fallback to trashed:true if permanent delete is disallowed (e.g. shared item)
+            const trRes = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}`, {
+              method: 'PATCH',
+              headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ trashed: true })
+            });
+            return trRes.ok;
+          } catch (_) { return false; }
+        }
+
+        async function _purgeTrashItemOnDrive(scope, item) {
+          if (!item) return false;
+          const _tok = (typeof getValidStoredToken === 'function') ? getValidStoredToken() : null;
+          const _cfg = (typeof loadDriveConfig === 'function') ? loadDriveConfig() : null;
+          if (scope === 'books') {
+            await deleteBookLocalCache(item);
+            if (_tok) {
+              if (item.driveFolderId || item.driveFileId) {
+                await trashDriveCoverForFile(item.driveFolderId || item.driveFileId, _tok, _cfg, item);
+              }
+              if (item.driveFileId && item.driveFileId !== item.driveFolderId) {
+                await _permanentlyDeleteDriveId(item.driveFileId, _tok);
+              }
+              if (item.driveFolderId) {
+                await _permanentlyDeleteDriveId(item.driveFolderId, _tok);
+              }
+            }
+            return !!_tok;
+          }
+          if (!_tok) return false;
+          const _docId = item.sourceDocId || item.driveFileId || '';
+          if (_docId) await _permanentlyDeleteDriveId(_docId, _tok);
+          if (scope === 'translations') {
+            if (item.imageFolderId) {
+              await _permanentlyDeleteDriveId(item.imageFolderId, _tok);
+            } else if (item.bookId && item.title) {
+              try {
+                const _bk = (state && state.data && Array.isArray(state.data.books)) ? state.data.books.find(b => b.id === item.bookId) : null;
+                if (_bk && _bk.driveFolderId) {
+                  const _trFid = await findDriveSubfolderCaseInsensitive(TRANSLATE_FOLDER_NAME, _bk.driveFolderId, _tok);
+                  const _imgRoot = _trFid ? await findDriveSubfolderCaseInsensitive('Hình', _trFid, _tok) : null;
+                  if (_imgRoot) {
+                    const _sub = await findDriveSubfolderCaseInsensitive(item.title, _imgRoot, _tok);
+                    if (_sub) await _permanentlyDeleteDriveId(_sub, _tok);
+                  }
+                }
+              } catch (_) {}
+            }
+          }
+          return true;
+        }
+
+        async function _pushSectionAfterTrashPurge(scope, purgedItems) {
+          try {
+            if (scope === 'books' && typeof pushLibraryDataToDrive === 'function') await pushLibraryDataToDrive();
+            else if (scope === 'theory' && typeof pushTheoryToDrive === 'function') await pushTheoryToDrive();
+            else if (scope === 'surgeries' && typeof pushSurgeriesToDrive === 'function') await pushSurgeriesToDrive();
+            else if (scope === 'notes' && typeof pushNotesToDrive === 'function') await pushNotesToDrive();
+            else if (scope === 'scales' && typeof pushScalesToDrive === 'function') await pushScalesToDrive();
+            else if (scope === 'translations' && Array.isArray(purgedItems) && typeof pushBookTranslationsToDrive === 'function') {
+              const seen = new Set();
+              for (const it of purgedItems) {
+                if (!it || !it.bookId || seen.has(it.bookId)) continue;
+                seen.add(it.bookId);
+                const _bk = (state && state.data && Array.isArray(state.data.books)) ? state.data.books.find(b => b.id === it.bookId) : null;
+                if (_bk && _bk.driveFolderId) await pushBookTranslationsToDrive(_bk);
+              }
+            }
+          } catch (_) {}
+        }
+
         const purgeBtn = e.target.closest('[data-trash-purge]');
         if (purgeBtn) {
           const idx = Number(purgeBtn.dataset.trashPurge);
-          const list = getTrashArray(currentTrashScope);
+          const scope = currentTrashScope;
+          const list = getTrashArray(scope);
           const targetItem = list[idx];
           if (!targetItem) return;
           const label = targetItem.title || targetItem.patientName || targetItem.name || 'mục này';
-          openConfirm('Xóa vĩnh viễn?', `Bạn có chắc chắn muốn xóa vĩnh viễn "${label}"? Hành động này không thể hoàn tác.`, async () => {
+          openConfirm('Xóa vĩnh viễn?', `Bạn có chắc chắn muốn xóa vĩnh viễn "${label}" (cả trên Google Drive)? Hành động này không thể hoàn tác.`, async () => {
             const [item] = list.splice(idx, 1);
             saveTrashData();
             updateTrashBadges();
             renderTrashModalBody();
-            if (currentTrashScope === 'books' && item && (item.driveFolderId || item.driveFileId)) {
-              await trashDriveFile(item.driveFolderId || item.driveFileId, item);
-            } else {
-              if (currentTrashScope === 'books' && item) {
-                await deleteBookLocalCache(item);
-                const _tok = getValidStoredToken();
-                const _cfg = loadDriveConfig();
-                if (_tok && _cfg && (item.driveFolderId || item.driveFileId)) {
-                  await trashDriveCoverForFile(item.driveFolderId || item.driveFileId, _tok, _cfg, item);
-                }
-              }
-              showToast('Đã xóa vĩnh viễn');
-            }
+            const syncedDrive = await _purgeTrashItemOnDrive(scope, item);
+            await _pushSectionAfterTrashPurge(scope, [item]);
+            showToast(syncedDrive ? 'Đã xóa vĩnh viễn (cả trên Drive)' : 'Đã xóa vĩnh viễn trên web');
           });
         }
       });
 
       document.getElementById('emptyTrashBtn').addEventListener('click', () => {
-        const list = getTrashArray(currentTrashScope);
+        const scope = currentTrashScope;
+        const list = getTrashArray(scope);
         if (list.length === 0) return;
-        openConfirm('Xóa hết thùng rác?', `Bạn có chắc chắn muốn xóa vĩnh viễn toàn bộ ${list.length} mục trong mục Thùng rác này? Hành động này không thể hoàn tác.`, async () => {
-          if (currentTrashScope === 'books') {
-            const trashItems = list.slice();
-            booksTrash = [];
-            for (const tb of trashItems) {
-              const did = tb.driveFolderId || tb.driveFileId;
-              if (did) await trashDriveFile(did, tb);
-              else {
-                await deleteBookLocalCache(tb);
-                const _tok = getValidStoredToken();
-                const _cfg = loadDriveConfig();
-                if (_tok && _cfg && tb && (tb.driveFolderId || tb.driveFileId)) {
-                  await trashDriveCoverForFile(tb.driveFolderId || tb.driveFileId, _tok, _cfg, tb);
-                }
-              }
-            }
-          } else if (currentTrashScope === 'theory') theoryTrash = [];
-          else if (currentTrashScope === 'translations') translationsTrash = [];
-          else if (currentTrashScope === 'surgeries') surgeriesTrash = [];
-          else if (currentTrashScope === 'scales') scalesTrash = [];
+        openConfirm('Xóa hết thùng rác?', `Bạn có chắc chắn muốn xóa vĩnh viễn toàn bộ ${list.length} mục (cả trên Google Drive)? Hành động này không thể hoàn tác.`, async () => {
+          const trashItems = list.slice();
+          if (scope === 'books') booksTrash = [];
+          else if (scope === 'theory') theoryTrash = [];
+          else if (scope === 'translations') translationsTrash = [];
+          else if (scope === 'surgeries') surgeriesTrash = [];
+          else if (scope === 'scales') scalesTrash = [];
           else notesTrash = [];
           saveTrashData();
           updateTrashBadges();
           renderTrashModalBody();
-          showToast('Đã xóa hết thùng rác');
+
+          const _tok = (typeof getValidStoredToken === 'function') ? getValidStoredToken() : null;
+          const _cfg = (typeof loadDriveConfig === 'function') ? loadDriveConfig() : null;
+          for (const item of trashItems) {
+            if (!item) continue;
+            if (scope === 'books') {
+              await deleteBookLocalCache(item);
+              if (_tok) {
+                if (item.driveFolderId || item.driveFileId) {
+                  await trashDriveCoverForFile(item.driveFolderId || item.driveFileId, _tok, _cfg, item);
+                }
+                const _delFile = async (fid) => {
+                  try {
+                    const r = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fid)}`, { method: 'DELETE', headers: { Authorization: `Bearer ${_tok}` } });
+                    if (!r.ok && r.status !== 404) {
+                      await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fid)}`, {
+                        method: 'PATCH',
+                        headers: { Authorization: `Bearer ${_tok}`, 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ trashed: true })
+                      });
+                    }
+                  } catch (_) {}
+                };
+                if (item.driveFileId && item.driveFileId !== item.driveFolderId) await _delFile(item.driveFileId);
+                if (item.driveFolderId) await _delFile(item.driveFolderId);
+              }
+            } else if (_tok) {
+              const _delFile = async (fid) => {
+                try {
+                  const r = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fid)}`, { method: 'DELETE', headers: { Authorization: `Bearer ${_tok}` } });
+                  if (!r.ok && r.status !== 404) {
+                    await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fid)}`, {
+                      method: 'PATCH',
+                      headers: { Authorization: `Bearer ${_tok}`, 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ trashed: true })
+                    });
+                  }
+                } catch (_) {}
+              };
+              const _docId = item.sourceDocId || item.driveFileId || '';
+              if (_docId) await _delFile(_docId);
+              if (scope === 'translations') {
+                if (item.imageFolderId) {
+                  await _delFile(item.imageFolderId);
+                } else if (item.bookId && item.title) {
+                  try {
+                    const _bk = (state && state.data && Array.isArray(state.data.books)) ? state.data.books.find(b => b.id === item.bookId) : null;
+                    if (_bk && _bk.driveFolderId) {
+                      const _trFid = await findDriveSubfolderCaseInsensitive(TRANSLATE_FOLDER_NAME, _bk.driveFolderId, _tok);
+                      const _imgRoot = _trFid ? await findDriveSubfolderCaseInsensitive('Hình', _trFid, _tok) : null;
+                      if (_imgRoot) {
+                        const _sub = await findDriveSubfolderCaseInsensitive(item.title, _imgRoot, _tok);
+                        if (_sub) await _delFile(_sub);
+                      }
+                    }
+                  } catch (_) {}
+                }
+              }
+            }
+          }
+          try {
+            if (scope === 'books' && typeof pushLibraryDataToDrive === 'function') await pushLibraryDataToDrive();
+            else if (scope === 'theory' && typeof pushTheoryToDrive === 'function') await pushTheoryToDrive();
+            else if (scope === 'surgeries' && typeof pushSurgeriesToDrive === 'function') await pushSurgeriesToDrive();
+            else if (scope === 'notes' && typeof pushNotesToDrive === 'function') await pushNotesToDrive();
+            else if (scope === 'scales' && typeof pushScalesToDrive === 'function') await pushScalesToDrive();
+            else if (scope === 'translations' && typeof pushBookTranslationsToDrive === 'function') {
+              const seen = new Set();
+              for (const it of trashItems) {
+                if (!it || !it.bookId || seen.has(it.bookId)) continue;
+                seen.add(it.bookId);
+                const _bk = (state && state.data && Array.isArray(state.data.books)) ? state.data.books.find(b => b.id === it.bookId) : null;
+                if (_bk && _bk.driveFolderId) await pushBookTranslationsToDrive(_bk);
+              }
+            }
+          } catch (_) {}
+          showToast(_tok ? 'Đã xóa hết thùng rác (cả trên Drive)' : 'Đã xóa hết thùng rác trên web');
         });
       });
 
@@ -16004,6 +16310,42 @@
             const hay = `${b.title} ${b.author || ''} ${b.genre || ''} ${b.notes || ''}`;
             if (!q || matchViSearch(hay, q)) {
               results.push({ type: 'books', badge: 'Sách', title: b.title, sub: `${b.author || 'Chưa rõ tác giả'} • ${b.genre || 'Sách'}`, id: b.id });
+            }
+            if (q && b.tocPageMap && Array.isArray(b.tocPageMap.entries)) {
+              let tocHits = 0;
+              for (const e of b.tocPageMap.entries) {
+                if (!e || tocHits >= 8) break;
+                const tEn = String(e.title || '').trim();
+                const tVi = String(e.titleVi || '').trim();
+                if (!tEn && !tVi) continue;
+                if (matchViSearch(`${tEn} ${tVi}`, q)) {
+                  const pLabel = (e.page !== undefined && e.page !== null && String(e.page).trim() !== '') ? ` • tr. ${e.page}` : '';
+                  const mainTitle = tVi || tEn;
+                  const subText = (tVi && tEn && tVi !== tEn) ? `${tEn}${pLabel}` : `${b.title}${pLabel}`;
+                  results.push({
+                    type: 'toc',
+                    badge: `Mục lục • ${b.title}`,
+                    title: mainTitle,
+                    sub: subText,
+                    id: `${b.id}||${e.pdfPage || e.page || 1}`
+                  });
+                  tocHits++;
+                }
+              }
+            }
+            if (q && window._bookTranslationsCache && window._bookTranslationsCache[b.id] && Array.isArray(window._bookTranslationsCache[b.id].items)) {
+              for (const tr of window._bookTranslationsCache[b.id].items) {
+                if (!tr) continue;
+                if (matchViSearch(`${tr.title || ''} ${tr.summary || ''}`, q)) {
+                  results.push({
+                    type: 'book_translation',
+                    badge: `Bài dịch • ${b.title}`,
+                    title: tr.title || 'Bài dịch',
+                    sub: tr.summary || b.title,
+                    id: `${b.id}||${tr.id}`
+                  });
+                }
+              }
             }
           });
         }
@@ -16082,6 +16424,37 @@
         if (type === 'books') {
           switchTab('library');
           openDetailModal(id);
+        } else if (type === 'toc') {
+          const [bookId, rawPage] = String(id || '').split('||');
+          const b = state.data.books.find(x => x.id === bookId);
+          if (b) {
+            const pNum = Math.max(1, Math.floor(Number(rawPage) || 1));
+            const resolved = (typeof window._resolvePrintedPageTarget === 'function')
+              ? window._resolvePrintedPageTarget(b, pNum)
+              : null;
+            const hasCh = !!(b.isMultiPart && Array.isArray(b.chapters) && b.chapters.length > 0);
+            const targetCh = (resolved && resolved.chapterIdx !== null && resolved.chapterIdx !== undefined)
+              ? resolved.chapterIdx
+              : (hasCh ? (b.lastChapterIdx || 0) : undefined);
+            const targetPdfP = resolved ? Math.max(1, resolved.pdfPage) : pNum;
+            b.currentPage = targetPdfP;
+            if (hasCh && targetCh !== undefined) {
+              b.lastChapterIdx = targetCh;
+              if (b.chapters[targetCh]) b.chapters[targetCh].currentPage = targetPdfP;
+            }
+            saveData();
+            switchTab('library');
+            openReaderModal(b.id, targetCh);
+            setTimeout(() => {
+              if (typeof window._readerJumpTo === 'function') window._readerJumpTo(targetPdfP);
+              else if (typeof readerGoToPage === 'function') readerGoToPage(targetPdfP);
+            }, 300);
+          }
+        } else if (type === 'book_translation') {
+          const [bookId, itemId] = String(id || '').split('||');
+          if (bookId && itemId && typeof window._openBookTranslationDetail === 'function') {
+            window._openBookTranslationDetail(bookId, itemId);
+          }
         } else if (type === 'scales') {
           scaleDomainFilter = 'all';
           activeScale = id;
@@ -16995,7 +17368,7 @@
           }
           return;
         }
-        const item = theoryList.find(t => t.id === activeTheoryDetailId);
+        const item = ((typeof window._findActiveTheoryItem === 'function') ? window._findActiveTheoryItem(activeTheoryDetailId) : theoryList.find(t => t.id === activeTheoryDetailId));
         if (!item) return;
         openConfirm('Chuyển vào thùng rác?', `Bạn có chắc chắn muốn chuyển bài "${item.title}" vào Thùng rác?`, () => {
           theoryList = theoryList.filter(t => t.id !== item.id);
@@ -17559,7 +17932,7 @@
             cur.el.style.transform = 'translateX(0px)';
             setTimeout(() => { cur.el.style.transition = ''; cur.el.style.transform = ''; }, 240);
             if (cur.armed && activeTheoryDetailId) {
-              const item = theoryList.find(t => t.id === activeTheoryDetailId);
+              const item = ((typeof window._findActiveTheoryItem === 'function') ? window._findActiveTheoryItem(activeTheoryDetailId) : theoryList.find(t => t.id === activeTheoryDetailId));
               const blks = item ? getTheoryBlocks(item) : [];
               const blk = blks[cur.idx];
               if (blk) {
@@ -20909,7 +21282,7 @@
           }
           const thDetailEl = document.getElementById('theoryDetailModal');
           if (thDetailEl && !thDetailEl.classList.contains('hidden') && typeof activeTheoryDetailId !== 'undefined' && activeTheoryDetailId) {
-            const thItem = theoryList.find(t => t.id === activeTheoryDetailId);
+            const thItem = ((typeof window._findActiveTheoryItem === 'function') ? window._findActiveTheoryItem(activeTheoryDetailId) : theoryList.find(t => t.id === activeTheoryDetailId));
             if (thItem) {
               const thBlocks = getTheoryBlocks(thItem);
               const thLines = thBlocks.map((bk, idx) => {
@@ -21179,7 +21552,7 @@
           const rawTgt = action.targetId ? String(action.targetId).trim() : '';
           let tgtItem = rawTgt ? theoryList.find(t => t.id === rawTgt) : null;
           if (!tgtItem && typeof activeTheoryDetailId !== 'undefined' && activeTheoryDetailId) {
-            tgtItem = theoryList.find(t => t.id === activeTheoryDetailId);
+            tgtItem = ((typeof window._findActiveTheoryItem === 'function') ? window._findActiveTheoryItem(activeTheoryDetailId) : theoryList.find(t => t.id === activeTheoryDetailId));
           }
           const tgtBlocks = tgtItem ? getTheoryBlocks(tgtItem) : [];
           const _blkTxt = (bk) => !bk ? '' : (bk.type === 'divider' ? 'Đường phân cách' : bk.type === 'table' ? (bk.rows || []).map(r => (r || []).join(' | ')).join(' / ') : String(bk.text || bk.html || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
@@ -21278,7 +21651,7 @@
         } else if (a.type === 'theory_edit') {
           const rawTgt = a.targetId ? String(a.targetId).trim() : '';
           let tgtItem = rawTgt ? theoryList.find(t => t.id === rawTgt) : null;
-          if (!tgtItem && typeof activeTheoryDetailId !== 'undefined' && activeTheoryDetailId) tgtItem = theoryList.find(t => t.id === activeTheoryDetailId);
+          if (!tgtItem && typeof activeTheoryDetailId !== 'undefined' && activeTheoryDetailId) tgtItem = ((typeof window._findActiveTheoryItem === 'function') ? window._findActiveTheoryItem(activeTheoryDetailId) : theoryList.find(t => t.id === activeTheoryDetailId));
           const tgtBlocks = tgtItem ? getTheoryBlocks(tgtItem) : [];
           if (a.summary) html += `<div class="text-xs opacity-75 whitespace-pre-line">${escapeHtml(String(a.summary))}</div>`;
           if (a.title) html += `<div class="p-3 rounded-xl border border-amber-300/60 bg-amber-50/70 text-amber-950"><div class="text-[10px] font-bold uppercase mb-1">SỬA TIÊU ĐỀ</div><div class="whitespace-pre-wrap">${escapeHtml(String(a.title))}</div></div>`;
@@ -21737,7 +22110,7 @@
           const rawTargetId = actionObj.targetId ? String(actionObj.targetId).trim() : '';
           let item = rawTargetId ? theoryList.find(t => t.id === rawTargetId) : null;
           if (!item && typeof activeTheoryDetailId !== 'undefined' && activeTheoryDetailId) {
-            item = theoryList.find(t => t.id === activeTheoryDetailId);
+            item = ((typeof window._findActiveTheoryItem === 'function') ? window._findActiveTheoryItem(activeTheoryDetailId) : theoryList.find(t => t.id === activeTheoryDetailId));
           }
           if (!item && rawTargetId) {
             const _norm = rawTargetId.toLowerCase();
@@ -21826,7 +22199,7 @@
           const rawTargetId = actionObj.targetId ? String(actionObj.targetId).trim() : '';
           let item = rawTargetId ? theoryList.find(t => t.id === rawTargetId) : null;
           if (!item && typeof activeTheoryDetailId !== 'undefined' && activeTheoryDetailId) {
-            item = theoryList.find(t => t.id === activeTheoryDetailId);
+            item = ((typeof window._findActiveTheoryItem === 'function') ? window._findActiveTheoryItem(activeTheoryDetailId) : theoryList.find(t => t.id === activeTheoryDetailId));
           }
           if (!item && rawTargetId) {
             const _norm = rawTargetId.toLowerCase();
@@ -26564,7 +26937,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         const body = document.getElementById('theoryDetailBody');
         if (body && body.querySelector('.th-cm-brine, [data-cm-author="brine"]')) return true;
         if (!activeTheoryDetailId) return false;
-        const it = theoryList.find(t => t.id === activeTheoryDetailId);
+        const it = ((typeof window._findActiveTheoryItem === 'function') ? window._findActiveTheoryItem(activeTheoryDetailId) : theoryList.find(t => t.id === activeTheoryDetailId));
         if (!it) return false;
         return JSON.stringify(getTheoryBlocks(it)).includes('th-cm-brine');
       }
@@ -26911,7 +27284,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
       }
 
       function saveTheoryCmUndoSnapshot() {
-        const item = theoryList.find(t => t.id === activeTheoryDetailId);
+        const item = ((typeof window._findActiveTheoryItem === 'function') ? window._findActiveTheoryItem(activeTheoryDetailId) : theoryList.find(t => t.id === activeTheoryDetailId));
         if (!item) return;
         theoryCmUndoStack.push(JSON.stringify(getTheoryBlocks(item)));
         if (theoryCmUndoStack.length > 30) theoryCmUndoStack.shift();
@@ -26922,7 +27295,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
       // Persist either a regular block ([data-th-bidx]) OR a table cell ([data-th-tcell="bIdx:rIdx:cIdx"])
       function persistBlockHtmlFromEl(el) {
         if (!el || !activeTheoryDetailId) return;
-        const item = theoryList.find(t => t.id === activeTheoryDetailId);
+        const item = ((typeof window._findActiveTheoryItem === 'function') ? window._findActiveTheoryItem(activeTheoryDetailId) : theoryList.find(t => t.id === activeTheoryDetailId));
         if (!item) return;
         const blocks = getTheoryBlocks(item);
         const tSumEl = el.closest?.('[data-th-togglesum]');
@@ -26932,7 +27305,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
           blocks[bIdx].titleHtml = sanitizeTheoryInlineHtml(tSumEl.innerHTML);
           blocks[bIdx].title = tSumEl.innerText || blocks[bIdx].title || '';
           item.blocks = blocks;
-          saveTheoryList();
+          window._saveActiveTheoryOrTranslation();
           return;
         }
         const tBodyEl = el.closest?.('[data-th-togglebody]');
@@ -26942,7 +27315,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
           blocks[bIdx].html = sanitizeTheoryInlineHtml(tBodyEl.innerHTML);
           blocks[bIdx].text = tBodyEl.innerText || blocks[bIdx].text || '';
           item.blocks = blocks;
-          saveTheoryList();
+          window._saveActiveTheoryOrTranslation();
           return;
         }
         const tCellEl = el.closest?.('[data-th-tcell]');
@@ -26958,7 +27331,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
             delete blocks[bIdx].cellHtml[key];
           }
           item.blocks = blocks;
-          saveTheoryList();
+          window._saveActiveTheoryOrTranslation();
           return;
         }
         const bEl = el.closest?.('[data-th-bidx]');
@@ -26971,7 +27344,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         blocks[bIdx].html = cleanHtml;
         blocks[bIdx].text = clone.innerText || '';
         item.blocks = blocks;
-        saveTheoryList();
+        window._saveActiveTheoryOrTranslation();
       }
 
       function stripCommentClassesInRoot(root, stripRe) {
@@ -27212,7 +27585,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
       });
       function clearTheoryCommentsByAuthor(scope) {
         if (!activeTheoryDetailId) return;
-        const item = theoryList.find(t => t.id === activeTheoryDetailId);
+        const item = ((typeof window._findActiveTheoryItem === 'function') ? window._findActiveTheoryItem(activeTheoryDetailId) : theoryList.find(t => t.id === activeTheoryDetailId));
         if (!item) return;
         const stripCommentsFromHtml = (htmlStr) => {
           if (!htmlStr || !htmlStr.includes('th-cm-')) return { html: htmlStr, changed: false };
@@ -27267,7 +27640,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         saveTheoryCmUndoSnapshot();
         item.blocks = blocks;
         item.lastActiveAt = Date.now();
-        saveTheoryList();
+        window._saveActiveTheoryOrTranslation();
         document.getElementById('theoryDetailBody').innerHTML = renderTheoryBlocksHtml(getTheoryBlocks(item), item.id);
         syncTheoryCommentsVisibilityUI();
         syncTheoryCmToolUI();
@@ -27292,13 +27665,13 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
       });
       document.getElementById('theoryCmUndoBtn')?.addEventListener('click', () => {
         if (theoryCmUndoStack.length === 0 || !activeTheoryDetailId) return;
-        const item = theoryList.find(t => t.id === activeTheoryDetailId);
+        const item = ((typeof window._findActiveTheoryItem === 'function') ? window._findActiveTheoryItem(activeTheoryDetailId) : theoryList.find(t => t.id === activeTheoryDetailId));
         if (!item) return;
         theoryCmRedoStack.push(JSON.stringify(getTheoryBlocks(item)));
         const prev = theoryCmUndoStack.pop();
         try {
           item.blocks = JSON.parse(prev);
-          saveTheoryList();
+          window._saveActiveTheoryOrTranslation();
           document.getElementById('theoryDetailBody').innerHTML = renderTheoryBlocksHtml(getTheoryBlocks(item), item.id);
           _cmSavedRange = null;
           hideCmFloatBar();
@@ -27307,13 +27680,13 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
       });
       document.getElementById('theoryCmRedoBtn')?.addEventListener('click', () => {
         if (theoryCmRedoStack.length === 0 || !activeTheoryDetailId) return;
-        const item = theoryList.find(t => t.id === activeTheoryDetailId);
+        const item = ((typeof window._findActiveTheoryItem === 'function') ? window._findActiveTheoryItem(activeTheoryDetailId) : theoryList.find(t => t.id === activeTheoryDetailId));
         if (!item) return;
         theoryCmUndoStack.push(JSON.stringify(getTheoryBlocks(item)));
         const next = theoryCmRedoStack.pop();
         try {
           item.blocks = JSON.parse(next);
-          saveTheoryList();
+          window._saveActiveTheoryOrTranslation();
           document.getElementById('theoryDetailBody').innerHTML = renderTheoryBlocksHtml(getTheoryBlocks(item), item.id);
           _cmSavedRange = null;
           hideCmFloatBar();
@@ -27398,10 +27771,21 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
       });
 
       // Bookmark Ribbon + Floating TOC Drawer inside #theoryDetailModal
+      window._findActiveTheoryItem = function(id) {
+        if (!id) return null;
+        let it = (typeof theoryList !== 'undefined' && Array.isArray(theoryList)) ? theoryList.find(t => t.id === id) : null;
+        if (!it && typeof window._findBookTranslationById === 'function') {
+          const found = window._findBookTranslationById(id, window._activeBookTranslationCtx && window._activeBookTranslationCtx.bookId);
+          if (found && found.item) it = found.item;
+        }
+        return it || null;
+      };
       function renderTheoryTocDrawer() {
         const listEl = document.getElementById('theoryTocDrawerList');
         if (!listEl || !activeTheoryDetailId) return;
-        const item = theoryList.find(t => t.id === activeTheoryDetailId);
+        const item = (typeof window._findActiveTheoryItem === 'function')
+          ? window._findActiveTheoryItem(activeTheoryDetailId)
+          : ((typeof window._findActiveTheoryItem === 'function') ? window._findActiveTheoryItem(activeTheoryDetailId) : theoryList.find(t => t.id === activeTheoryDetailId));
         if (!item) return;
         const blocks = getTheoryBlocks(item);
         const hNums = computeTheoryHeadingNumbers(blocks);
@@ -29338,8 +29722,10 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
             <span class="dev-only col-book-grip text-[#8A8D84] cursor-grab active:cursor-grabbing shrink-0 inline-flex items-center p-1 -ml-1 rounded-lg hover:bg-black/5" style="touch-action: none;" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="w-4 h-4"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg>
             </span>
-            <div class="w-9 h-[52px] rounded-md shrink-0 overflow-hidden shadow-sm flex items-center justify-center text-[9px] font-bold px-1 text-center leading-tight" style="background-color:${esc(b.color || '#8C3B2B')}; color:#fff;">
-              ${covSrc ? `<img src="${esc(covSrc)}" alt="" class="w-full h-full object-cover">` : esc((b.title || '').slice(0, 14))}
+            <div class="w-11 shrink-0">
+              ${typeof br.renderCover === 'function'
+                ? br.renderCover(b, 'aspect-[2/3]')
+                : `<div class="w-full aspect-[2/3] rounded-md overflow-hidden shadow-sm flex items-center justify-center text-[9px] font-bold px-1 text-center leading-tight" style="background-color:${esc(b.color || '#8C3B2B')}; color:#fff;">${covSrc ? `<img src="${esc(covSrc)}" alt="" class="w-full h-full object-cover">` : esc((b.title || '').slice(0, 14))}</div>`}
             </div>
             <div class="min-w-0 flex-1">
               <div class="text-sm font-semibold text-[#2C3128] truncate">${esc(b.title)}</div>
@@ -29847,6 +30233,9 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
           let hydrated = 0;
           for (const b of books) {
             if (!b || !b.id) continue;
+            if (typeof window._loadBookTranslationsLocal === 'function') {
+              try { await window._loadBookTranslationsLocal(b.id); } catch (_) {}
+            }
             const buf = await br.getBookBinary('toc_map_' + b.id);
             if (!buf) continue;
             const txt = new TextDecoder('utf-8').decode(new Uint8Array(buf));
