@@ -3332,7 +3332,7 @@
   <!-- BOOK DETAIL MODAL -->
   <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-[28px] max-w-3xl w-full max-h-[90dvh] overflow-y-auto custom-scroll shadow-2xl border border-[#2C3128]/10" style="overscroll-behavior: contain; -webkit-overflow-scrolling: touch;">
-      <div id="detailModalContent" class="p-5 sm:p-7">
+      <div id="detailModalContent" class="p-0 overflow-hidden">
         <!-- Populated by JS -->
       </div>
     </div>
@@ -4272,11 +4272,10 @@
             </button>
           </div>
         </div>
-        <h2 id="theoryDetailTitle" class="w-full"></h2>
-
       </div>
       <div class="relative z-30 flex-1 min-h-0 flex flex-col overflow-hidden">
         <div class="px-5 sm:px-7 py-4 overflow-y-auto flex-1 space-y-3" id="theoryDetailScrollArea" style="background-color: var(--app-surface, #FFFFFF) !important;">
+        <h2 id="theoryDetailTitle" class="w-full"></h2>
         <p id="theoryDetailSummary" class="w-full whitespace-pre-line"></p>
         <div id="theoryDetailBody" class="theory-article-body"></div>
       </div>
@@ -5776,7 +5775,7 @@
         const resumeLabel = ((Number(book.currentPage) || 0) > 0 || (Number(book.lastChapterIdx) || 0) > 0) ? 'Đọc tiếp' : 'Đọc sách';
 
         content.innerHTML = `
-          <div class="grid grid-cols-[112px_1fr] sm:grid-cols-[175px_1fr] gap-4 sm:gap-6 items-stretch">
+          <div class="p-5 sm:p-7 grid grid-cols-[112px_1fr] sm:grid-cols-[175px_1fr] gap-4 sm:gap-6 items-stretch">
             <div class="w-full detail-book-cover self-start">
               ${renderCover(book, 'aspect-[2/3]')}
             </div>
@@ -5821,9 +5820,9 @@
           </div>
 
           ${hasChapters ? `
-            <div class="mt-6 pt-5 border-t border-sand space-y-3">
+            <div class="p-5 sm:p-7 space-y-3" style="background-color: var(--app-c3, #614B3F); color: var(--app-c3-on, #FFFFFF);">
               <div class="flex items-center justify-between gap-2">
-                <h4 class="text-base sm:text-lg font-bold text-ink tracking-tight">${(typeof window._countActualChapters === 'function') ? window._countActualChapters(book.chapters) : (Array.isArray(book.chapters) ? book.chapters.length : 0)} chương</h4>
+                <h4 class="text-base sm:text-lg font-bold tracking-tight" style="color: var(--app-c3-on, #FFFFFF);">${(typeof window._countActualChapters === 'function') ? window._countActualChapters(book.chapters) : (Array.isArray(book.chapters) ? book.chapters.length : 0)} chương</h4>
                 <div class="flex items-center gap-1.5 shrink-0">
                   ${(() => {
                     const _hasTocList = (chMode === 'list') && book.tocPageMap && Array.isArray(book.tocPageMap.entries) && book.tocPageMap.entries.length > 0;
@@ -5878,14 +5877,14 @@
                     `).join('')}
                   </div>`;
                 }
-                return `<div class="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                return `<div class="grid grid-cols-3 sm:grid-cols-4 gap-3 items-start">
                   ${_sortedChapters.map(({ ch, idx }) => {
                     const chCard = { ...book, title: ch.title || ('Chương ' + (idx + 1)), coverImg: ch.coverImg || book.coverImg || '' };
                     return `
-                      <button type="button" data-open-ch-idx="${idx}" class="text-left">
+                      <button type="button" data-open-ch-idx="${idx}" class="flex flex-col items-stretch justify-start self-start text-left w-full">
                         ${renderCover(chCard, 'aspect-[2/3]', true)}
-                        <div class="mt-1 text-[11px] font-medium text-ink truncate">${escapeHtml(ch.title || ('Chương ' + (idx + 1)))}</div>
-                        ${ch.startPage ? `<div class="text-[10px] text-muted tabular-nums">tr.${ch.startPage}${ch.endPage ? '–' + ch.endPage : ''}</div>` : ''}
+                        <div class="mt-1.5 text-[11px] font-medium leading-tight truncate" style="color: var(--app-c3-on, #FFFFFF);">${escapeHtml(ch.title || ('Chương ' + (idx + 1)))}</div>
+                        <div class="text-[10px] leading-tight tabular-nums min-h-[14px]" style="color: var(--app-c3-on, #FFFFFF); opacity: 0.72;">${ch.startPage ? `tr.${ch.startPage}${ch.endPage ? '–' + ch.endPage : ''}` : '&nbsp;'}</div>
                       </button>
                     `;
                   }).join('')}
@@ -9161,8 +9160,8 @@
               renderLibrary();
               const cov = getBookCover(book);
               if (cov && cov.startsWith('data:image/')) {
-                const coversFolderId = await ensureDriveSubfolder(COVERS_FOLDER_NAME, folderId, token);
-                uploadBookCoverToDrive(book, cov, token, coversFolderId);
+                const _dedicatedCovId = await resolveBookCoversFolderId(book, token, cfg, true);
+                if (_dedicatedCovId) uploadBookCoverToDrive(book, cov, token, _dedicatedCovId);
               }
               showToast(`Đã tải "${book.title}" lên thư mục "${LIBRARY_FOLDER_NAME}/${targetCol}" trên Drive!`);
             }
@@ -9704,7 +9703,7 @@
             try { saveDriveConfig(cfg); } catch (_) {}
           }
           const scalesFolderId = await ensureDriveSubfolder(SCALES_FOLDER_NAME, cfg.folderId, token);
-          const coversFolderId = await ensureDriveSubfolder(COVERS_FOLDER_NAME, libraryFolderId || cfg.folderId, token);
+          const coversFolderId = await findDriveSubfolderCaseInsensitive(COVERS_FOLDER_NAME, libraryFolderId || cfg.folderId, token);
 
           const supportedMime = (f) => {
             const name = (f.name || '').toLowerCase();
@@ -9874,8 +9873,9 @@
                 const rMeta = _remoteLibMeta && _remoteLibMeta.booksMeta ? _remoteLibMeta.booksMeta[df.id] : null;
                 const remoteMetaTs = _syncTsToMs((rMeta && rMeta.updatedAt) || 0);
                 const driveTs = df.modifiedTime ? (Date.parse(df.modifiedTime) || 0) : 0;
-                if (localTs > Math.max(remoteMetaTs, driveTs) && localCol) {
-                  // Local mới hơn -> di chuyển file trên Drive vào collection mới
+                const _metaMatchesLocalCol = !!(rMeta && String(rMeta.collection || '').trim() === localCol);
+                if (localCol && (localTs > Math.max(remoteMetaTs, driveTs) || (_metaMatchesLocalCol && localTs >= remoteMetaTs))) {
+                  // Local (hoặc library_data.json) xác nhận kệ mới -> di chuyển file trên Drive vào collection mới
                   const targetPid = await _ensureTargetColFolderId(localCol);
                   const oldPid = (Array.isArray(df.parents) && df.parents[0]) || df.parentId || libraryFolderId;
                   if (targetPid && oldPid && targetPid !== oldPid) {
@@ -9954,8 +9954,9 @@
               const localCol = String(existing.collection || '').trim();
               const driveCol = String(mb.collectionName || '').trim();
               if (localCol !== driveCol) {
-                if (localTs > Math.max(remoteMetaTs, driveTs) && localCol) {
-                  // Local mới hơn -> di chuyển thư mục sách trên Drive vào collection mới
+                const _metaMatchesLocalCol = !!(rMeta && String(rMeta.collection || '').trim() === localCol);
+                if (localCol && (localTs > Math.max(remoteMetaTs, driveTs) || (_metaMatchesLocalCol && localTs >= remoteMetaTs))) {
+                  // Local (hoặc library_data.json) xác nhận kệ mới -> di chuyển thư mục sách trên Drive vào collection mới
                   const targetPid = await _ensureTargetColFolderId(localCol);
                   const oldPid = mb.parentId || libraryFolderId;
                   if (targetPid && oldPid && targetPid !== oldPid) {
@@ -10410,7 +10411,7 @@
                 }
                 const hasMissing = Array.isArray(state.data.books) && state.data.books.some(b => (b.driveFolderId || b.driveFileId) && !getBookCover(b));
                 if (!hasMissing || !libFolderId) return;
-                const coversFolderId = await ensureDriveSubfolder(COVERS_FOLDER_NAME, libFolderId, token);
+                const coversFolderId = await findDriveSubfolderCaseInsensitive(COVERS_FOLDER_NAME, libFolderId, token);
                 if (coversFolderId) hydrateDriveBookCovers(token, coversFolderId);
               } catch (_) {}
             }).catch(err => console.warn('restoreCachedBookCovers startup error:', err));
