@@ -1426,10 +1426,10 @@
     }
     @media (min-width: 768px) {
       .th-filter-grid {
-        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-columns: minmax(0, 1fr) auto auto;
         grid-template-areas:
-          "search domain"
-          "cat add";
+          "search domain domain"
+          "cat cat add";
       }
     }
     .th-fg-search { grid-area: search; min-width: 0; }
@@ -8447,7 +8447,7 @@
         const activeCh = isMulti ? book.chapters[Math.max(0, Math.min(book.chapters.length - 1, readerState.chapterIdx || 0))] : null;
         document.getElementById('readerBookTitle').textContent = book.title;
         document.getElementById('readerBookAuthor').textContent = activeCh
-          ? `Chương ${(readerState.chapterIdx || 0) + 1}/${book.chapters.length}: ${activeCh.title}`
+          ? activeCh.title
           : book.author;
 
         const isPdf = book.fileType === 'pdf';
@@ -8503,9 +8503,8 @@
             readerState.chunkIndex = Math.max(0, Math.min(chunks.length - 1, readerState.chunkIndex));
           }
           document.getElementById('readerContentBody').innerHTML = chunks[readerState.chunkIndex];
+          document.getElementById('readerScrollArea').scrollTop = 0;
         }
-
-        document.getElementById('readerScrollArea').scrollTop = 0;
 
         const total = book.totalPages || 1;
         const cur = book.currentPage || 1;
