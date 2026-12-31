@@ -538,7 +538,7 @@
     #readerModal.reader-dark #readerToolsMenu #pdfZoomLabel { color: #F5F2EC !important; }
     #readerContentsDrawer .border-black\/10, #readerContentsDrawer .border-black\/8 { border-color: color-mix(in srgb, currentColor 14%, transparent) !important; }
     #readerContentsDrawer .toc-row-l1, #readerContentsDrawer .toc-row-l2, #readerContentsDrawer .toc-row-l3 { background-color: transparent !important; border: none !important; }
-    #readerContentsDrawer .toc-row-cur { background-color: color-mix(in srgb, currentColor 10%, transparent) !important; }
+    #readerContentsDrawer .toc-row-cur, #readerContentsDrawer .toc-row-cur * { background-color: transparent !important; color: inherit !important; }
     #readerContentsDrawer .toc-row-l1:hover, #readerContentsDrawer .toc-row-l2:hover, #readerContentsDrawer .toc-row-l3:hover { background-color: color-mix(in srgb, currentColor 8%, transparent) !important; }
     #readerContentsDrawer .toc-txt-l1, #readerContentsDrawer .toc-txt-l2, #readerContentsDrawer .toc-txt-l3 { color: inherit !important; }
     #readerContentsDrawer .toc-chevron { color: inherit !important; opacity: 0.78; }
@@ -5817,36 +5817,43 @@
                   </div>
                 </div>
               </div>
-              ${chMode === 'list' ? (() => {
-                const _toc = (book.tocPageMap && Array.isArray(book.tocPageMap.entries)) ? book.tocPageMap.entries : [];
-                const _ranges = (book.tocPageMap && Array.isArray(book.tocPageMap.chapterRanges)) ? book.tocPageMap.chapterRanges : [];
-                if (_toc.length > 0) {
-                  const _matched = new Set(_ranges.map(r => Number(r.chapterIdx)));
-                  const _isNonContent = (ch) => {
-                    const raw = String((ch && (ch.title || ch.fileName)) || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/\.pdf$/i, '').replace(/^[\d\s._\-–—]+/, '').trim().toLowerCase();
-                    return /^(bia|bia sach|trang bia|cover|front\s*cover|muc luc|table of contents|contents|toc)(\b|\s|$)/.test(raw);
-                  };
-                  const _tocHtml = (typeof window._buildTocAccordionHtml === 'function')
-                    ? window._buildTocAccordionHtml(book, 'detail', -1)
-                    : '';
-                  const _extra = book.chapters.map((ch, idx) => ({ ch, idx })).filter(({ ch, idx }) => !_matched.has(idx) && !_isNonContent(ch));
-                  const _extraHtml = _extra.length ? `
-                    <div class="px-2 pt-3 pb-1 mt-1 border-t border-sand text-[10px] font-bold uppercase tracking-wider text-muted">Chương khác (${_extra.length})</div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                      ${_extra.map(({ ch, idx }) => `<button type="button" data-open-ch-idx="${idx}" class="text-left px-3 py-2 rounded-xl bg-paper border border-sand hover:bg-sand/40 text-xs font-medium text-ink truncate">${escapeHtml(ch.title || ('Chương ' + (idx + 1)))}</button>`).join('')}
-                    </div>` : '';
-                  return `<div class="space-y-1 max-h-[55vh] overflow-y-auto pr-0.5">${_tocHtml}${_extraHtml}</div>`;
+              ${(() => {
+                const _bucketFn = (typeof window._getChapterSortBucket === 'function') ? window._getChapterSortBucket : (() => 2);
+                const _cmpFn = (typeof window._sortChaptersCompare === 'function') ? window._sortChaptersCompare : (() => 0);
+                const _sortedChapters = book.chapters.map((ch, idx) => ({ ch, idx })).sort((a, b) => _cmpFn(a.ch, b.ch));
+                if (chMode === 'list') {
+                  const _toc = (book.tocPageMap && Array.isArray(book.tocPageMap.entries)) ? book.tocPageMap.entries : [];
+                  const _ranges = (book.tocPageMap && Array.isArray(book.tocPageMap.chapterRanges)) ? book.tocPageMap.chapterRanges : [];
+                  if (_toc.length > 0) {
+                    const _matched = new Set(_ranges.map(r => Number(r.chapterIdx)));
+                    const _pinnedTop = _sortedChapters.filter(({ ch }) => { const b = _bucketFn(ch); return b === 0 || b === 1; });
+                    const _pinnedSet = new Set(_pinnedTop.map(x => x.idx));
+                    const _pinnedHtml = '';
+                    const _tocHtml = (typeof window._buildTocAccordionHtml === 'function')
+                      ? window._buildTocAccordionHtml(book, 'detail', -1)
+                      : '';
+                    const _extra = _sortedChapters.filter(({ idx }) => !_matched.has(idx) && !_pinnedSet.has(idx));
+                    const _extraHtml = _extra.length ? `
+                      <div class="px-2 pt-3 pb-1 mt-1 border-t border-sand text-[10px] font-bold uppercase tracking-wider text-muted">Phần còn lại (${_extra.length})</div>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                        ${_extra.map(({ ch, idx }) => `<button type="button" data-open-ch-idx="${idx}" class="text-left px-3 py-2 rounded-xl bg-paper border border-sand hover:bg-sand/40 text-xs font-medium text-ink truncate">${escapeHtml(ch.title || ('Chương ' + (idx + 1)))}</button>`).join('')}
+                      </div>` : '';
+                    const _langBtnHtml = (typeof window._bookHasTocVi === 'function' && window._bookHasTocVi(book)) ? (() => {
+                      const _lg = window._getTocLang(book.id);
+                      return `<div class="flex items-center justify-end px-1 mb-1"><button type="button" id="detailTocLangToggleBtn" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full transition-colors" style="background-color: var(--app-soft, #F3F2EE); color: var(--app-text, #2C3128);">${_lg === 'vi' ? 'VI' : 'Gốc'}</button></div>`;
+                    })() : '';
+                    return `${_langBtnHtml}<div class="space-y-1 max-h-[55vh] overflow-y-auto pr-0.5">${_pinnedHtml}${_tocHtml}${_extraHtml}</div>`;
+                  }
+                  return `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    ${_sortedChapters.map(({ ch, idx }) => `
+                      <button type="button" data-open-ch-idx="${idx}" class="text-left px-3 py-2 rounded-xl bg-paper border border-sand hover:bg-sand/40 text-xs font-medium text-ink truncate">
+                        ${escapeHtml(ch.title || ('Chương ' + (idx + 1)))}
+                      </button>
+                    `).join('')}
+                  </div>`;
                 }
-                return `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                  ${book.chapters.map((ch, idx) => `
-                    <button type="button" data-open-ch-idx="${idx}" class="text-left px-3 py-2 rounded-xl bg-paper border border-sand hover:bg-sand/40 text-xs font-medium text-ink truncate">
-                      ${escapeHtml(ch.title || ('Chương ' + (idx + 1)))}
-                    </button>
-                  `).join('')}
-                </div>`;
-              })() : `
-                <div class="grid grid-cols-3 sm:grid-cols-4 gap-3">
-                  ${book.chapters.map((ch, idx) => {
+                return `<div class="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                  ${_sortedChapters.map(({ ch, idx }) => {
                     const chCard = { ...book, title: ch.title || ('Chương ' + (idx + 1)), coverImg: ch.coverImg || book.coverImg || '' };
                     return `
                       <button type="button" data-open-ch-idx="${idx}" class="text-left">
@@ -5856,8 +5863,8 @@
                       </button>
                     `;
                   }).join('')}
-                </div>
-              `}
+                </div>`;
+              })()}
             </div>
           ` : ''}
         `;
@@ -5920,6 +5927,11 @@
         document.getElementById('detailChModeGridBtn')?.addEventListener('click', () => {
           window._detailChapterViewMode = 'grid';
           openDetailModal(book.id);
+        });
+        content.querySelector('#detailTocLangToggleBtn')?.addEventListener('click', () => {
+          const cur = (typeof window._getTocLang === 'function') ? window._getTocLang(book.id) : 'orig';
+          if (typeof window._setTocLang === 'function') window._setTocLang(book.id, cur === 'vi' ? 'orig' : 'vi');
+          if (typeof openBookDetailModal === 'function') openBookDetailModal(book.id);
         });
         if (typeof window._bindTocAccordionToggles === 'function') window._bindTocAccordionToggles(content, book && book.id);
         content.querySelectorAll('[data-detail-toc-page]').forEach(btn => {
@@ -26967,6 +26979,29 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         exitBtn.classList.toggle('hidden', !(readerOpen && isFs));
       }
 
+      // Persist TOC display language ('orig' | 'vi') per book in localStorage
+      window._getTocLang = function(bookId) {
+        if (!bookId) return 'orig';
+        try {
+          const raw = localStorage.getItem('neuro_toc_lang_v1');
+          const map = raw ? JSON.parse(raw) : {};
+          return (map && map[String(bookId)] === 'vi') ? 'vi' : 'orig';
+        } catch (e) { return 'orig'; }
+      };
+      window._setTocLang = function(bookId, lang) {
+        if (!bookId) return;
+        try {
+          const raw = localStorage.getItem('neuro_toc_lang_v1');
+          const map = (raw && typeof JSON.parse(raw) === 'object') ? JSON.parse(raw) : {};
+          map[String(bookId)] = lang === 'vi' ? 'vi' : 'orig';
+          localStorage.setItem('neuro_toc_lang_v1', JSON.stringify(map));
+        } catch (e) {}
+      };
+      window._bookHasTocVi = function(book) {
+        const list = (book && book.tocPageMap && Array.isArray(book.tocPageMap.entries)) ? book.tocPageMap.entries : [];
+        return list.some(e => e && typeof e.titleVi === 'string' && e.titleVi.trim().length > 0);
+      };
+
       // Persist expanded TOC accordion nodes per book in localStorage (collapsed by default)
       window._getTocExpandedSet = function(bookId) {
         if (!bookId) return new Set();
@@ -27021,6 +27056,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         const attrPrefix = mode === 'detail' ? 'data-detail-toc' : 'data-toc';
         const isDetail = mode === 'detail';
         const expandedSet = (typeof window._getTocExpandedSet === 'function') ? window._getTocExpandedSet(book && book.id) : new Set();
+        const tocLang = (typeof window._getTocLang === 'function') ? window._getTocLang(book && book.id) : 'orig';
 
         const renderNode = (node) => {
           const lvl = node._lvl;
@@ -27035,9 +27071,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
           const isCur = !isDetail && chIdx !== '' && Number(chIdx) === curChIdx && lvl === 1;
 
           const rowPad = lvl === 1 ? 'pl-1.5 pr-1.5 py-2' : (lvl === 2 ? 'pl-4 pr-1.5 py-1.5' : 'pl-8 pr-2 py-1.5');
-          const rowBg = isCur
-            ? `toc-row-l${lvl} toc-row-cur bg-[#F3F2EE]`
-            : `toc-row-l${lvl} hover:bg-black/5`;
+          const rowBg = `toc-row-l${lvl} hover:bg-black/5`;
           const txtCls = lvl === 1
             ? 'toc-txt-l1 font-bold text-[13.5px]'
             : (lvl === 2 ? 'toc-txt-l2 font-semibold text-[12.5px]' : 'toc-txt-l3 font-normal text-[11.5px]');
@@ -27051,13 +27085,14 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
               </button>`
             : '<span class="w-6 h-6 shrink-0"></span>';
 
+          const displayTitle = (tocLang === 'vi' && node.titleVi) ? node.titleVi : node.title;
           const mainBtn = pageNum
             ? `<button type="button" ${pageAttr} class="flex-1 min-w-0 text-left flex items-start justify-between gap-2 py-0.5">
-                <span class="${txtCls} leading-snug line-clamp-2 flex-1">${esc(node.title)}</span>
+                <span class="${txtCls} leading-snug line-clamp-2 flex-1">${esc(displayTitle)}</span>
                 <span class="toc-page-badge px-1.5 py-0.5 rounded-md bg-black/5 text-[10px] font-bold text-[#555] tabular-nums shrink-0">${pageNum}</span>
               </button>`
             : `<button type="button" ${hasKids ? `data-toc-toggle="${node._id}"` : ''} class="flex-1 min-w-0 text-left py-0.5">
-                <span class="${txtCls} leading-snug">${esc(node.title)}</span>
+                <span class="${txtCls} leading-snug">${esc(displayTitle)}</span>
               </button>`;
 
           const kidsHtml = hasKids
@@ -27138,31 +27173,44 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         const actionBarHtml = (tocEntries.length === 0 && chapters.length > 0)
           ? `<button type="button" id="readerDrawerParseTocBtn" class="w-full mb-2 px-3 py-2 rounded-xl border border-dashed border-black/15 hover:bg-[#F3F2EE] text-[11px] font-semibold text-[#2C3128] text-center transition-colors">Tải mucluc.json từ Drive</button>`
           : (tocEntries.length > 0 && chapters.length > 0
-              ? `<div class="flex items-center justify-between px-1 mb-1.5">
-                  <span class="text-[10px] font-semibold uppercase tracking-wider text-[#8A8D84]">Mục lục (${tocEntries.length})</span>
-                  <button type="button" id="readerDrawerParseTocBtn" class="text-[10px] font-semibold text-[#555] hover:text-[#2C3128] px-1.5 py-0.5 rounded-lg hover:bg-black/5 transition-colors">Đọc lại</button>
+              ? `<div class="flex items-center justify-between px-1 mb-1.5 gap-2">
+                  <span class="text-[10px] font-semibold uppercase tracking-wider opacity-60">Mục lục (${tocEntries.length})</span>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${(typeof window._bookHasTocVi === 'function' && window._bookHasTocVi(book)) ? (() => {
+                      const _lg = window._getTocLang(book.id);
+                      return `<button type="button" data-toc-lang-toggle="reader" class="text-[10px] font-bold px-2 py-0.5 rounded-full border transition-colors" style="border-color: color-mix(in srgb, currentColor 25%, transparent); color: inherit;">${_lg === 'vi' ? 'VI' : 'Gốc'}</button>`;
+                    })() : ''}
+                    <button type="button" id="readerDrawerParseTocBtn" class="text-[10px] font-semibold opacity-75 hover:opacity-100 px-1.5 py-0.5 rounded-lg transition-colors">Đọc lại</button>
+                  </div>
                 </div>`
               : '');
 
         let bodyHtml = '';
         if (tocEntries.length > 0) {
           const matchedChSet = new Set(chRanges.map(r => Number(r.chapterIdx)));
-          bodyHtml = (typeof window._buildTocAccordionHtml === 'function')
+          const _bucketFn = (typeof window._getChapterSortBucket === 'function') ? window._getChapterSortBucket : (c => isNonContentTitle(c) ? 0 : 2);
+          const _cmpFn = (typeof window._sortChaptersCompare === 'function') ? window._sortChaptersCompare : (() => 0);
+          const pinnedTop = chapters
+            .map((ch, idx) => ({ ch, idx, b: _bucketFn(ch) }))
+            .filter(item => item.b === 0 || item.b === 1)
+            .sort((a, b) => a.b - b.b || _cmpFn(a.ch, b.ch));
+          const pinnedTopIdxSet = new Set(pinnedTop.map(item => item.idx));
+          const pinnedTopHtml = '';
+
+          bodyHtml = pinnedTopHtml + ((typeof window._buildTocAccordionHtml === 'function')
             ? window._buildTocAccordionHtml(book, 'reader', curChIdx)
-            : '';
+            : '');
 
           const unmatchedChapters = chapters
             .map((ch, idx) => ({ ch, idx }))
-            .filter(({ ch, idx }) => !matchedChSet.has(idx) && !isNonContentTitle(ch));
+            .filter(({ ch, idx }) => !matchedChSet.has(idx) && !pinnedTopIdxSet.has(idx) && !isNonContentTitle(ch))
+            .sort((a, b) => _cmpFn(a.ch, b.ch));
           if (unmatchedChapters.length > 0) {
-            bodyHtml += `<div class="px-2 pt-3 pb-1 mt-1 border-t border-black/8 text-[10px] font-bold uppercase tracking-wider text-[#8A8D84]">Chương khác (${unmatchedChapters.length})</div>`;
-            bodyHtml += unmatchedChapters.map(({ ch, idx }) => {
-              const isCur = curChIdx === idx;
-              return `
-              <button type="button" data-toc-ch="${idx}" class="toc-unmatched-ch w-full text-left px-2.5 py-2 rounded-xl hover:bg-[#F3F2EE] flex items-center justify-between gap-2 transition-colors ${isCur ? 'toc-row-cur bg-[#F3F2EE] font-semibold' : 'font-medium text-[12px] text-[#3F443A]'}">
+            bodyHtml += `<div class="px-2 pt-3 pb-1 mt-1 border-t border-black/8 text-[10px] font-bold uppercase tracking-wider opacity-60">Phần còn lại (${unmatchedChapters.length})</div>`;
+            bodyHtml += unmatchedChapters.map(({ ch, idx }) => `
+              <button type="button" data-toc-ch="${idx}" class="toc-unmatched-ch w-full text-left px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 transition-colors font-medium text-[12px]">
                 <span class="truncate flex-1">${esc(ch.title || ('Chương ' + (idx + 1)))}</span>
-              </button>`;
-            }).join('');
+              </button>`).join('');
           }
         } else {
           bodyHtml = chapters.map((ch, idx) => ({ ch, idx })).sort((a, b) => (typeof window._sortChaptersCompare === 'function' ? window._sortChaptersCompare(a.ch, b.ch) : 0)).map(({ ch, idx }) => {
@@ -27177,6 +27225,12 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         }
 
         list.innerHTML = actionBarHtml + bodyHtml;
+
+        list.querySelector('[data-toc-lang-toggle="reader"]')?.addEventListener('click', () => {
+          const cur = (typeof window._getTocLang === 'function') ? window._getTocLang(book.id) : 'orig';
+          if (typeof window._setTocLang === 'function') window._setTocLang(book.id, cur === 'vi' ? 'orig' : 'vi');
+          renderContentsDrawer();
+        });
 
         list.querySelector('#readerDrawerParseTocBtn')?.addEventListener('click', async () => {
           const btn = list.querySelector('#readerDrawerParseTocBtn');
@@ -28632,6 +28686,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
             const chIdx = it.file ? findChIdxByFile(it.file) : (Number.isFinite(Number(it.chapterIdx)) ? Number(it.chapterIdx) : null);
             entries.push({
               title,
+              titleVi: it.titleVi ? String(it.titleVi).trim() : '',
               page: hasPage ? Math.floor(pageNum) : 0,
               pdfPage: (Number.isFinite(Number(it.pdfPage)) && Number(it.pdfPage) >= 1) ? Math.floor(Number(it.pdfPage)) : null,
               level,
