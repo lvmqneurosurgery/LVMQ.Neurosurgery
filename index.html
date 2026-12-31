@@ -5807,6 +5807,18 @@
               <div class="flex items-center justify-between gap-2">
                 <h4 class="text-base sm:text-lg font-bold text-ink tracking-tight">${(typeof window._countActualChapters === 'function') ? window._countActualChapters(book.chapters) : (Array.isArray(book.chapters) ? book.chapters.length : 0)} chương</h4>
                 <div class="flex items-center gap-1.5 shrink-0">
+                  ${(() => {
+                    const _hasTocList = (chMode === 'list') && book.tocPageMap && Array.isArray(book.tocPageMap.entries) && book.tocPageMap.entries.length > 0;
+                    if (!_hasTocList) return '';
+                    const _isVi = (typeof window._getTocLang === 'function') && window._getTocLang(book.id) === 'vi';
+                    return `<button type="button" id="detailTocLangToggleBtn" role="switch" aria-checked="${_isVi ? 'true' : 'false'}" title="Chuyển mục lục EN / VI" aria-label="Chuyển mục lục EN / VI" class="relative inline-flex items-center h-[28px] w-[62px] shrink-0 rounded-full p-0.5 cursor-pointer transition-colors" style="background-color: var(--app-soft, #F3F2EE);">
+                      <span class="pointer-events-none absolute top-[2px] left-[2px] h-[24px] w-[29px] rounded-full shadow-sm transition-transform duration-200 ${_isVi ? 'translate-x-[29px]' : 'translate-x-0'}" style="background-color: var(--app-c1, #2872A6);"></span>
+                      <span class="relative z-10 grid grid-cols-2 w-full text-[10px] font-bold leading-none text-center tracking-wide">
+                        <span style="color: ${_isVi ? 'var(--app-muted, #8A8D84)' : 'var(--app-c1-on, #FFFFFF)'};">EN</span>
+                        <span style="color: ${_isVi ? 'var(--app-c1-on, #FFFFFF)' : 'var(--app-muted, #8A8D84)'};">VI</span>
+                      </span>
+                    </button>`;
+                  })()}
                   <div class="inline-flex items-center gap-0.5 p-0.5 rounded-full" style="background-color: var(--app-soft, #F3F2EE);">
                   <button type="button" id="detailChModeGridBtn" title="Bìa chương" aria-label="Bìa chương" class="w-7 h-7 rounded-full inline-flex items-center justify-center transition-colors shrink-0" style="${chMode === 'grid' ? 'background-color: var(--app-surface, #FFFFFF); color: var(--app-text, #2C3128); box-shadow: 0 1px 3px rgba(0,0,0,0.12);' : 'color: var(--app-muted, #8A8D84);'}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg>
@@ -5838,19 +5850,7 @@
                       <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                         ${_extra.map(({ ch, idx }) => `<button type="button" data-open-ch-idx="${idx}" class="text-left px-3 py-2 rounded-xl bg-paper border border-sand hover:bg-sand/40 text-xs font-medium text-ink truncate">${escapeHtml(ch.title || ('Chương ' + (idx + 1)))}</button>`).join('')}
                       </div>` : '';
-                    const _langBtnHtml = (() => {
-                      const _isVi = (typeof window._getTocLang === 'function') && window._getTocLang(book.id) === 'vi';
-                      return `<div class="flex items-center justify-end px-1 mb-1.5">
-                        <button type="button" id="detailTocLangToggleBtn" role="switch" aria-checked="${_isVi ? 'true' : 'false'}" title="Chuyển mục lục EN / VI" aria-label="Chuyển mục lục EN / VI" class="relative inline-flex items-center h-[24px] w-[60px] shrink-0 rounded-full p-0.5 cursor-pointer transition-colors" style="background-color: var(--app-soft, #F3F2EE);">
-                          <span class="pointer-events-none absolute top-[2px] left-[2px] h-[20px] w-[28px] rounded-full shadow-sm transition-transform duration-200 ${_isVi ? 'translate-x-[28px]' : 'translate-x-0'}" style="background-color: var(--app-c1, #2872A6);"></span>
-                          <span class="relative z-10 grid grid-cols-2 w-full text-[10px] font-bold leading-none text-center tracking-wide">
-                            <span style="color: ${_isVi ? 'var(--app-muted, #8A8D84)' : 'var(--app-c1-on, #FFFFFF)'};">EN</span>
-                            <span style="color: ${_isVi ? 'var(--app-c1-on, #FFFFFF)' : 'var(--app-muted, #8A8D84)'};">VI</span>
-                          </span>
-                        </button>
-                      </div>`;
-                    })();
-                    return `${_langBtnHtml}<div class="space-y-1 max-h-[55vh] overflow-y-auto pr-0.5">${_pinnedHtml}${_tocHtml}${_extraHtml}</div>`;
+                    return `<div class="space-y-1 max-h-[55vh] overflow-y-auto pr-0.5">${_pinnedHtml}${_tocHtml}${_extraHtml}</div>`;
                   }
                   return `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                     ${_sortedChapters.map(({ ch, idx }) => `
@@ -5936,7 +5936,8 @@
           window._detailChapterViewMode = 'grid';
           openDetailModal(book.id);
         });
-        content.querySelector('#detailTocLangToggleBtn')?.addEventListener('click', () => {
+        content.querySelector('#detailTocLangToggleBtn')?.addEventListener('click', (e) => {
+          e.stopPropagation();
           const cur = (typeof window._getTocLang === 'function') ? window._getTocLang(book.id) : 'orig';
           const next = cur === 'vi' ? 'orig' : 'vi';
           if (next === 'vi' && typeof window._bookHasTocVi === 'function' && !window._bookHasTocVi(book)) {
@@ -5944,7 +5945,7 @@
             return;
           }
           if (typeof window._setTocLang === 'function') window._setTocLang(book.id, next);
-          if (typeof openBookDetailModal === 'function') openBookDetailModal(book.id);
+          openDetailModal(book.id);
         });
         if (typeof window._bindTocAccordionToggles === 'function') window._bindTocAccordionToggles(content, book && book.id);
         content.querySelectorAll('[data-detail-toc-page]').forEach(btn => {
@@ -7862,7 +7863,7 @@
         }
       }
 
-      window._getReaderBridge = () => ({ state, readerState, saveData, applyReaderAppearance, exitImmersiveFullscreen, renderPdfPage, renderLibrary, renderCover, getBookBinary, saveBookBinary, fetchDriveFileBinary });
+      window._getReaderBridge = () => ({ state, readerState, saveData, applyReaderAppearance, exitImmersiveFullscreen, renderPdfPage, renderLibrary, renderCover, getBookBinary, saveBookBinary, fetchDriveFileBinary, getValidStoredToken, requestDriveToken });
 
       document.getElementById('readerFullscreenBtn').addEventListener('click', async () => {
         const modal = document.getElementById('readerModal');
@@ -27245,7 +27246,8 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
 
         list.innerHTML = actionBarHtml + bodyHtml;
 
-        list.querySelector('[data-toc-lang-toggle="reader"]')?.addEventListener('click', () => {
+        list.querySelector('[data-toc-lang-toggle="reader"]')?.addEventListener('click', (e) => {
+          e.stopPropagation();
           const cur = (typeof window._getTocLang === 'function') ? window._getTocLang(book.id) : 'orig';
           const next = cur === 'vi' ? 'orig' : 'vi';
           if (next === 'vi' && typeof window._bookHasTocVi === 'function' && !window._bookHasTocVi(book)) {
@@ -27256,13 +27258,18 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
           renderContentsDrawer();
         });
 
-        list.querySelector('#readerDrawerParseTocBtn')?.addEventListener('click', async () => {
+        list.querySelector('#readerDrawerParseTocBtn')?.addEventListener('click', async (e) => {
+          e.stopPropagation();
           const btn = list.querySelector('#readerDrawerParseTocBtn');
-          if (btn) btn.textContent = 'Đang đọc...';
-          if (typeof window._parseBookTocFromPdf === 'function') {
-            const ok = await window._parseBookTocFromPdf(book.id);
-            if (ok) renderContentsDrawer();
-            else if (btn) btn.textContent = tocEntries.length > 0 ? 'Đọc lại' : 'Tải mucluc.json từ Drive';
+          if (btn) { btn.textContent = 'Đang đọc...'; btn.disabled = true; }
+          if (typeof window._loadBookTocJson === 'function') {
+            const ok = await window._loadBookTocJson(book.id, false, true);
+            if (ok) {
+              renderContentsDrawer();
+            } else if (btn) {
+              btn.textContent = tocEntries.length > 0 ? 'Đọc lại' : 'Tải mucluc.json từ Drive';
+              btn.disabled = false;
+            }
           }
         });
 
@@ -28663,19 +28670,51 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
 
       // Parse Mục lục.pdf (or TOC chapter) into book.tocPageMap = { entries, chapterRanges, updatedAt }
       // Load clean mucluc.json directly from the book's Google Drive folder (replaces fragile PDF auto-parser)
-      window._loadBookTocJson = async function(bookId, silent) {
+      window._loadBookTocJson = async function(bookId, silent, forceRefresh = false) {
         const br = getBridge();
         if (!br || !br.state || !br.state.data) return false;
         const book = (br.state.data.books || []).find(b => b.id === bookId);
         if (!book || !Array.isArray(book.chapters) || book.chapters.length === 0) return false;
-        const fileId = book.tocJsonDriveId;
-        if (!fileId) {
-          if (!silent && typeof showToast === 'function') showToast('Chưa thấy file mucluc.json trong thư mục sách trên Drive');
-          return false;
+        let fileId = book.tocJsonDriveId;
+        let tok = (typeof br.getValidStoredToken === 'function') ? br.getValidStoredToken() : '';
+        if (!tok && forceRefresh && typeof br.requestDriveToken === 'function') {
+          try {
+            const cid = (br.state.settings && br.state.settings.googleClientId) || '';
+            if (cid) tok = await br.requestDriveToken(cid, true);
+          } catch (_) {}
         }
         try {
+          if ((forceRefresh || !fileId) && tok && book.driveFolderId) {
+            const q = encodeURIComponent(`'${book.driveFolderId}' in parents and trashed=false`);
+            const listRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&pageSize=100&fields=files(id,name,mimeType,modifiedTime)`, {
+              headers: { Authorization: 'Bearer ' + tok },
+              cache: 'no-store'
+            });
+            if (listRes.ok) {
+              const listData = await listRes.json();
+              const candidates = (listData.files || []).filter(f => f && f.name && /^(mucluc|muc_luc|muc-luc|toc)\.json$/i.test(String(f.name).trim()));
+              if (candidates.length > 0) {
+                candidates.sort((a, b) => String(b.modifiedTime || '').localeCompare(String(a.modifiedTime || '')));
+                fileId = candidates[0].id;
+                book.tocJsonDriveId = fileId;
+              }
+            }
+          }
+          if (!fileId) {
+            if (!silent && typeof showToast === 'function') showToast('Chưa thấy file mucluc.json trong thư mục sách trên Drive');
+            return false;
+          }
           let rawText = '';
-          if (typeof br.fetchDriveFileBinary === 'function') {
+          if (forceRefresh && tok) {
+            const mediaRes = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
+              headers: { Authorization: 'Bearer ' + tok },
+              cache: 'no-store'
+            });
+            if (mediaRes.ok) {
+              rawText = await mediaRes.text();
+            }
+          }
+          if (!rawText && typeof br.fetchDriveFileBinary === 'function') {
             const bin = await br.fetchDriveFileBinary(fileId, 'mucluc.json');
             if (bin) {
               const u8 = (bin instanceof Uint8Array) ? bin : new Uint8Array(bin);
@@ -28683,7 +28722,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
             }
           }
           if (!rawText) {
-            if (!silent && typeof showToast === 'function') showToast('Không tải được file mucluc.json (hãy bấm Đồng bộ Drive)');
+            if (!silent && typeof showToast === 'function') showToast('Không tải được file mucluc.json (hãy kiểm tra kết nối Drive)');
             return false;
           }
           const parsed = JSON.parse(rawText);
