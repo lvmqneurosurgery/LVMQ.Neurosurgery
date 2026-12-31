@@ -3801,6 +3801,12 @@
             Đăng xuất
           </button>
         </div>
+        <div class="mt-2.5 flex justify-end">
+          <button id="accountClearCacheBtn" type="button" class="px-3 py-1.5 rounded-full border border-black/10 hover:bg-black/5 text-[11px] font-medium text-muted hover:text-ink inline-flex items-center gap-1.5 transition-colors">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
+            <span>Xóa bộ nhớ tạm</span>
+          </button>
+        </div>
       </div>
 
       <!-- Gemini AI Linking Section -->
@@ -5160,8 +5166,20 @@
           try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
           } catch (quotaErr) {
-            const slimBooks = state.data.books.map(b => (b.coverImg && b.coverImg.startsWith('data:')) ? { ...b, coverImg: '' } : b);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state.data, books: slimBooks }));
+            try {
+              const slimBooks = state.data.books.map(b => (b.coverImg && b.coverImg.startsWith('data:')) ? { ...b, coverImg: '' } : b);
+              localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state.data, books: slimBooks }));
+            } catch (quotaErr2) {
+              // If still over 5MB quota, strip heavy tocPageMap from localStorage copy (full copy lives in IndexedDB)
+              const ultraSlimBooks = state.data.books.map(b => {
+                const nb = (b.coverImg && b.coverImg.startsWith('data:')) ? { ...b, coverImg: '' } : { ...b };
+                if (nb.tocPageMap && Array.isArray(nb.tocPageMap.entries) && nb.tocPageMap.entries.length > 0) {
+                  delete nb.tocPageMap;
+                }
+                return nb;
+              });
+              localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state.data, books: ultraSlimBooks }));
+            }
           }
         } catch (e) {}
         if (!skipDrivePush && typeof scheduleDriveMetaPush === 'function') {
@@ -7863,7 +7881,7 @@
         }
       }
 
-      window._getReaderBridge = () => ({ state, readerState, saveData, applyReaderAppearance, exitImmersiveFullscreen, renderPdfPage, renderLibrary, renderCover, getBookBinary, saveBookBinary, fetchDriveFileBinary, getValidStoredToken, requestDriveToken });
+      window._getReaderBridge = () => ({ state, readerState, saveData, applyReaderAppearance, exitImmersiveFullscreen, renderPdfPage, renderLibrary, renderCover, getBookBinary, saveBookBinary, fetchDriveFileBinary, getValidStoredToken, requestDriveToken, pushLibraryDataToDrive });
 
       document.getElementById('readerFullscreenBtn').addEventListener('click', async () => {
         const modal = document.getElementById('readerModal');
@@ -9397,6 +9415,8 @@
             readerComments: Array.isArray(b.readerComments) ? b.readerComments : [],
             coverUpdatedAt: _syncTsToMs(b.coverUpdatedAt || 0),
             tocPageMap: b.tocPageMap || null,
+            tocJsonDriveId: b.tocJsonDriveId || null,
+            tocJsonModifiedTime: b.tocJsonModifiedTime || '',
             updatedAt: _syncTsToMs(b.updatedAt || b.addedAt || 0)
           };
           if (typeof b.coverImg === 'string' && b.coverImg) {
@@ -9425,6 +9445,18 @@
           const rawLayout = localStorage.getItem('neuro_reader_layout_v1');
           if (rawLayout) readerLayout = JSON.parse(rawLayout);
         } catch (e) {}
+        let uiPrefs = null;
+        try {
+          const _rawTheme = localStorage.getItem('neuro_theme_sets_5c_v8');
+          const _rawTocLang = localStorage.getItem('neuro_toc_lang_v1');
+          uiPrefs = {
+            themeSets: _rawTheme ? JSON.parse(_rawTheme) : null,
+            readerFont: localStorage.getItem('neuro_reader_font_v1') || '',
+            readerLh: localStorage.getItem('neuro_reader_lh_v1') || '',
+            tocLang: _rawTocLang ? JSON.parse(_rawTocLang) : null,
+            updatedAt: Number(localStorage.getItem('neuro_prefs_updated_v1')) || 0
+          };
+        } catch (e) {}
         return {
           goal: state.data.goal || 12,
           collectionOrder: Array.isArray(state.data.collectionOrder) ? state.data.collectionOrder : [],
@@ -9432,6 +9464,7 @@
           orderUpdatedAt: _syncTsToMs(state.data.orderUpdatedAt || 0),
           deletedBooks: (state.data.deletedBooks && typeof state.data.deletedBooks === 'object') ? state.data.deletedBooks : {},
           readerLayout,
+          uiPrefs,
           updatedAt: Date.now(),
           booksMeta
         };
@@ -9525,6 +9558,21 @@
               }
             } catch (e) {}
           }
+          // Đồng bộ bộ màu / font đọc / giãn dòng / ngôn ngữ mục lục EN-VI
+          if (remote.uiPrefs && typeof remote.uiPrefs === 'object') {
+            try {
+              const remotePrefsTs = _syncTsToMs(remote.uiPrefs.updatedAt || remote.updatedAt || 0);
+              const localPrefsTs = _syncTsToMs(localStorage.getItem('neuro_prefs_updated_v1') || 0);
+              const hasAnyLocal = !!(localStorage.getItem('neuro_theme_sets_5c_v8') || localStorage.getItem('neuro_reader_font_v1') || localStorage.getItem('neuro_toc_lang_v1'));
+              if (!hasAnyLocal || remotePrefsTs > localPrefsTs) {
+                if (remote.uiPrefs.themeSets) localStorage.setItem('neuro_theme_sets_5c_v8', JSON.stringify(remote.uiPrefs.themeSets));
+                if (typeof remote.uiPrefs.readerFont === 'string' && remote.uiPrefs.readerFont) localStorage.setItem('neuro_reader_font_v1', remote.uiPrefs.readerFont);
+                if (typeof remote.uiPrefs.readerLh === 'string' && remote.uiPrefs.readerLh) localStorage.setItem('neuro_reader_lh_v1', remote.uiPrefs.readerLh);
+                if (remote.uiPrefs.tocLang && typeof remote.uiPrefs.tocLang === 'object') localStorage.setItem('neuro_toc_lang_v1', JSON.stringify(remote.uiPrefs.tocLang));
+                if (remotePrefsTs) localStorage.setItem('neuro_prefs_updated_v1', String(remotePrefsTs));
+              }
+            } catch (e) {}
+          }
 
           // Gộp danh sách sách đã xóa (deletedBooks tombstone) theo mốc thời gian mới nhất
           if (!state.data.deletedBooks || typeof state.data.deletedBooks !== 'object') state.data.deletedBooks = {};
@@ -9566,8 +9614,21 @@
               changed = true;
             }
 
+            const localTocTs = _syncTsToMs((b.tocPageMap && b.tocPageMap.updatedAt) || 0);
+            const remoteTocTs = _syncTsToMs((rm.tocPageMap && rm.tocPageMap.updatedAt) || 0);
+            if (rm.tocPageMap && typeof rm.tocPageMap === 'object' && Array.isArray(rm.tocPageMap.entries) && rm.tocPageMap.entries.length > 0 && (!b.tocPageMap || remoteTocTs > localTocTs)) {
+              b.tocPageMap = rm.tocPageMap;
+              if (rm.tocJsonDriveId) b.tocJsonDriveId = rm.tocJsonDriveId;
+              if (rm.tocJsonModifiedTime) b.tocJsonModifiedTime = rm.tocJsonModifiedTime;
+              try {
+                if (typeof saveBookBinary === 'function') {
+                  saveBookBinary('toc_map_' + b.id, new TextEncoder().encode(JSON.stringify(rm.tocPageMap)).buffer);
+                }
+              } catch (_) {}
+              changed = true;
+            }
             if (remoteTime > localTime) {
-              if (rm.tocPageMap && typeof rm.tocPageMap === 'object') b.tocPageMap = rm.tocPageMap;
+              if (rm.tocPageMap && typeof rm.tocPageMap === 'object' && remoteTocTs >= localTocTs) b.tocPageMap = rm.tocPageMap;
               if (rm.title) b.title = rm.title;
               if (typeof rm.author === 'string') b.author = rm.author;
               if (rm.genre) b.genre = rm.genre;
@@ -9951,6 +10012,21 @@
           if (libraryFolderId) {
             await pullAndMergeLibraryData(libraryFolderId, token);
           }
+          let syncedTocCount = 0;
+          if ((scope === 'all' || scope === 'books') && typeof window._loadBookTocJson === 'function') {
+            const tocBooks = (state.data.books || []).filter(b => b && b.isMultiPart && (b.tocJsonDriveId || b.driveFolderId));
+            for (const b of tocBooks) {
+              const hasEntries = b.tocPageMap && Array.isArray(b.tocPageMap.entries) && b.tocPageMap.entries.length > 0;
+              const prevMod = (b.tocPageMap && b.tocPageMap.sourceModifiedTime) || '';
+              const modChanged = !!(b.tocJsonModifiedTime && b.tocJsonModifiedTime !== prevMod);
+              const needForce = !silent || !hasEntries || modChanged;
+              if (!needForce) continue;
+              try {
+                const ok = await window._loadBookTocJson(b.id, true, true, true);
+                if (ok) syncedTocCount++;
+              } catch (_) {}
+            }
+          }
           let syncedScalesCount = 0;
           if (scope === 'all' || scope === 'scales') {
             syncedScalesCount = await syncScalesWithGoogleDrive(cfg, token, scalesFolderId);
@@ -9977,14 +10053,18 @@
           renderLibrary();
           if (state.activeTab === 'scales') renderScalesTab();
           renderAccountButton();
-          if (!silent || added > 0 || removedCount > 0) {
+          if (scope === 'all' || scope === 'books') {
+            await hydrateDriveBookCovers(token, coversFolderId, !silent);
+          }
+          renderLibrary();
+          if (!silent || added > 0 || removedCount > 0 || syncedTocCount > 0) {
+            const tocMsg = syncedTocCount > 0 ? `, ${syncedTocCount} mục lục` : '';
             if (scope === 'books') {
-              showToast(`Đồng bộ Tủ sách xong: ${foundDriveFiles.length + foundMultiBooks.length} sách (${added} mới, ${removedCount} đã xóa).`);
+              showToast(`Đồng bộ Tủ sách xong: ${foundDriveFiles.length + foundMultiBooks.length} sách (${added} mới, ${removedCount} đã xóa)${tocMsg} & đã cập nhật bìa.`);
             } else {
-              showToast(`Đồng bộ xong: ${foundDriveFiles.length + foundMultiBooks.length} sách (${added} mới, ${removedCount} đã xóa) & ${syncedScalesCount} thang điểm tùy chỉnh.`);
+              showToast(`Đồng bộ xong: ${foundDriveFiles.length + foundMultiBooks.length} sách (${added} mới, ${removedCount} đã xóa)${tocMsg}, bìa & ${syncedScalesCount} thang điểm tùy chỉnh.`);
             }
           }
-          hydrateDriveBookCovers(token, coversFolderId);
           if ((scope === 'all' || scope === 'theory') && typeof scanAndAutoImportBrineDriveFolder === 'function') {
             scanAndAutoImportBrineDriveFolder(true);
           }
@@ -10096,8 +10176,52 @@
         showToast('Đã đăng xuất');
       });
 
+      document.getElementById('accountClearCacheBtn')?.addEventListener('click', async () => {
+        const ok = window.confirm('Xóa toàn bộ bộ nhớ tạm trên máy này?\n\nSẽ xóa: file PDF sách/chương đã tải, cache ảnh Drive, cache bìa & mục lục tạm.\nKhông ảnh hưởng dữ liệu gốc trên Drive, đăng nhập Google hay tùy chỉnh giao diện.');
+        if (!ok) return;
+        const btn = document.getElementById('accountClearCacheBtn');
+        if (btn) btn.disabled = true;
+        try {
+          const deleteIdb = (name) => new Promise((resolve) => {
+            try {
+              const req = indexedDB.deleteDatabase(name);
+              req.onsuccess = () => resolve(true);
+              req.onerror = () => resolve(false);
+              req.onblocked = () => resolve(false);
+            } catch (_) { resolve(false); }
+          });
+          await Promise.all([
+            deleteIdb('PersonalBookFilesDB'),
+            deleteIdb('neuro_drive_img_cache_v1')
+          ]);
+          if (typeof memoryCoverStore !== 'undefined' && memoryCoverStore && typeof memoryCoverStore.clear === 'function') {
+            memoryCoverStore.clear();
+          }
+          if (typeof caches !== 'undefined' && typeof caches.keys === 'function') {
+            try {
+              const keys = await caches.keys();
+              await Promise.all(keys.map(k => caches.delete(k)));
+            } catch (_) {}
+          }
+          if (typeof state !== 'undefined' && state.data && Array.isArray(state.data.books)) {
+            state.data.books.forEach(b => {
+              if (b && typeof b.coverImg === 'string' && b.coverImg.startsWith('data:')) {
+                b.coverImg = '';
+              }
+            });
+            saveData(true);
+            renderLibrary();
+          }
+          showToast('Đã xóa bộ nhớ tạm (PDF, ảnh & mục lục tạm). Bấm Đồng bộ hoặc mở sách để tải lại.');
+        } catch (err) {
+          showToast('Không thể xóa hết bộ nhớ tạm');
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
+
       let isHydratingCovers = false;
-      async function hydrateDriveBookCovers(token, coversFolderId = null) {
+      async function hydrateDriveBookCovers(token, coversFolderId = null, forceRefresh = false) {
         if (isHydratingCovers || !token) return;
         isHydratingCovers = true;
         try {
@@ -10155,11 +10279,12 @@
             const localCov = getBookCover(b);
             const localCoverTs = _syncTsToMs(b.coverUpdatedAt || 0);
             const remoteModMs = Date.parse(match.modifiedTime || '') || 0;
-            const shouldDownload = !localCov || (remoteModMs > 0 && remoteModMs > localCoverTs + 2000);
+            const shouldDownload = forceRefresh || !localCov || (remoteModMs > 0 && remoteModMs > localCoverTs + 2000);
             if (!shouldDownload) continue;
             try {
               const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(match.id)}?alt=media`, {
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}` },
+                cache: forceRefresh ? 'no-store' : 'default'
               });
               if (res.ok) {
                 const blob = await res.blob();
@@ -27604,7 +27729,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         if (rfBtn) {
           e.stopPropagation();
           window._readerOpts.fontFamilyCss = rfBtn.dataset.rfont;
-          try { localStorage.setItem('neuro_reader_font_v1', rfBtn.dataset.rfont); } catch (err) {}
+          try { localStorage.setItem('neuro_reader_font_v1', rfBtn.dataset.rfont); localStorage.setItem('neuro_prefs_updated_v1', String(Date.now())); } catch (err) {}
           applyReaderTypography();
           document.getElementById('readerFontMenu')?.classList.add('hidden');
           return;
@@ -27620,7 +27745,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         if (rlhBtn) {
           e.stopPropagation();
           window._readerOpts.lineHeight = rlhBtn.dataset.rlh;
-          try { localStorage.setItem('neuro_reader_lh_v1', rlhBtn.dataset.rlh); } catch (err) {}
+          try { localStorage.setItem('neuro_reader_lh_v1', rlhBtn.dataset.rlh); localStorage.setItem('neuro_prefs_updated_v1', String(Date.now())); } catch (err) {}
           applyReaderTypography();
           document.getElementById('readerLineHeightMenu')?.classList.add('hidden');
           return;
@@ -28670,7 +28795,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
 
       // Parse Mục lục.pdf (or TOC chapter) into book.tocPageMap = { entries, chapterRanges, updatedAt }
       // Load clean mucluc.json directly from the book's Google Drive folder (replaces fragile PDF auto-parser)
-      window._loadBookTocJson = async function(bookId, silent, forceRefresh = false) {
+      window._loadBookTocJson = async function(bookId, silent, forceRefresh = false, skipDrivePush = false) {
         const br = getBridge();
         if (!br || !br.state || !br.state.data) return false;
         const book = (br.state.data.books || []).find(b => b.id === bookId);
@@ -28697,6 +28822,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
                 candidates.sort((a, b) => String(b.modifiedTime || '').localeCompare(String(a.modifiedTime || '')));
                 fileId = candidates[0].id;
                 book.tocJsonDriveId = fileId;
+                book.tocJsonModifiedTime = candidates[0].modifiedTime || '';
               }
             }
           }
@@ -28778,8 +28904,18 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
               chapterPageMaps[String(cIdx)] = arr;
             }
           }
-          book.tocPageMap = { entries, chapterRanges, chapterPageMaps, source: 'mucluc.json', updatedAt: Date.now() };
+          book.tocPageMap = { entries, chapterRanges, chapterPageMaps, source: 'mucluc.json', sourceModifiedTime: book.tocJsonModifiedTime || '', updatedAt: Date.now() };
           book.updatedAt = Date.now();
+          // Save full tocPageMap + raw mucluc.json in IndexedDB so localStorage quota can never lose it on reload
+          if (typeof br.saveBookBinary === 'function') {
+            try {
+              const _enc = new TextEncoder();
+              await br.saveBookBinary('toc_map_' + book.id, _enc.encode(JSON.stringify(book.tocPageMap)).buffer);
+              if (fileId && rawText) {
+                await br.saveBookBinary(fileId, _enc.encode(rawText).buffer);
+              }
+            } catch (_) {}
+          }
           // Assign printed page ranges directly onto each chapter object AND refresh local page offset cache
           chapterRanges.forEach(r => {
             const ch = book.chapters[r.chapterIdx];
@@ -28790,8 +28926,14 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
             setStoredOffset(book.id, r.chapterIdx, r.startPage - 1, (ch && ch.totalPages) ? ch.totalPages : Math.max(50, ((r.endPage && r.endPage < 9000) ? (r.endPage - r.startPage + 1) : 50)));
           });
           if (typeof br.saveData === 'function') br.saveData();
-          if (typeof window._schedulePushLibraryData === 'function') window._schedulePushLibraryData(800);
-          if (!silent && typeof showToast === 'function') showToast(`Đã tải ${entries.length} mục từ mucluc.json (${chapterRanges.length} chương)`);
+          if (!skipDrivePush) {
+            if (forceRefresh && typeof br.pushLibraryDataToDrive === 'function') {
+              try { await br.pushLibraryDataToDrive(); } catch (_) {}
+            } else if (typeof window._schedulePushLibraryData === 'function') {
+              window._schedulePushLibraryData(800);
+            }
+          }
+          if (!silent && typeof showToast === 'function') showToast(`Đã tải & lưu ${entries.length} mục từ mucluc.json (${chapterRanges.length} chương)`);
           return true;
         } catch (err) {
           console.warn('mucluc.json parse error:', err);
@@ -28801,6 +28943,33 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
       };
       // Alias for existing buttons
       window._parseBookTocFromPdf = window._loadBookTocJson;
+      // Restore cached tocPageMap from IndexedDB on startup (protects against localStorage 5MB quota drops)
+      (async function hydrateTocMapsFromIdb() {
+        try {
+          const br = getBridge();
+          if (!br || !br.state || !br.state.data || typeof br.getBookBinary !== 'function') return;
+          const books = br.state.data.books || [];
+          let hydrated = 0;
+          for (const b of books) {
+            if (!b || !b.id) continue;
+            const buf = await br.getBookBinary('toc_map_' + b.id);
+            if (!buf) continue;
+            const txt = new TextDecoder('utf-8').decode(new Uint8Array(buf));
+            const saved = JSON.parse(txt);
+            if (!saved || !Array.isArray(saved.entries) || !saved.entries.length) continue;
+            const localTs = (b.tocPageMap && Number(b.tocPageMap.updatedAt)) || 0;
+            const savedTs = Number(saved.updatedAt) || 0;
+            if (!b.tocPageMap || !Array.isArray(b.tocPageMap.entries) || !b.tocPageMap.entries.length || savedTs > localTs) {
+              b.tocPageMap = saved;
+              hydrated++;
+            }
+          }
+          if (hydrated > 0 && typeof renderContentsDrawer === 'function') {
+            const modal = document.getElementById('readerModal');
+            if (modal && !modal.classList.contains('hidden')) renderContentsDrawer();
+          }
+        } catch (_) {}
+      })();
 
       // Sync Page Jump chip label (shows printed page when known)
       function syncPageJumpChip() {
