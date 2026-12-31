@@ -5420,7 +5420,7 @@
           const norm = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/\.pdf$/i, '').replace(/^[\d\s._\-–—]+/, '').trim().toLowerCase();
           return /^(bia|bia sach|trang bia|cover|front\s*cover|muc luc|table of contents|contents|toc)(\b|\s|$)/.test(norm);
         };
-        const countActualChapters = (chs) => Array.isArray(chs) ? chs.filter(ch => !_isNonContentCh(ch)).length : 0;
+        const countActualChapters = (chs) => (typeof window._countActualChapters === 'function') ? window._countActualChapters(chs) : (Array.isArray(chs) ? chs.filter(ch => !_isNonContentCh(ch)).length : 0);
         const cachedSpine = (_coverSrc && window._bookSpinePaletteCache && window._bookSpinePaletteCache[_coverSrc]) ? window._bookSpinePaletteCache[_coverSrc] : null;
         const spineBg = cachedSpine ? cachedSpine.bg : bg;
         const spineFg = cachedSpine ? cachedSpine.fg : autoFg;
@@ -5805,7 +5805,7 @@
           ${hasChapters ? `
             <div class="mt-6 pt-5 border-t border-sand space-y-3">
               <div class="flex items-center justify-between gap-2">
-                <h4 class="text-base sm:text-lg font-bold text-ink tracking-tight">${(() => { const _chs = Array.isArray(book.chapters) ? book.chapters : []; const _cnt = _chs.filter(ch => { const raw = String((ch && (ch.title || ch.fileName)) || '').trim(); if (!raw) return false; const norm = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/\.pdf$/i, '').replace(/^[\d\s._\-–—]+/, '').trim().toLowerCase(); return !/^(bia|bia sach|trang bia|cover|front\s*cover|muc luc|table of contents|contents|toc)(\b|\s|$)/.test(norm); }).length; return _cnt; })()} chương</h4>
+                <h4 class="text-base sm:text-lg font-bold text-ink tracking-tight">${(typeof window._countActualChapters === 'function') ? window._countActualChapters(book.chapters) : (Array.isArray(book.chapters) ? book.chapters.length : 0)} chương</h4>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <div class="inline-flex items-center gap-0.5 p-0.5 rounded-full" style="background-color: var(--app-soft, #F3F2EE);">
                   <button type="button" id="detailChModeGridBtn" title="Bìa chương" aria-label="Bìa chương" class="w-7 h-7 rounded-full inline-flex items-center justify-center transition-colors shrink-0" style="${chMode === 'grid' ? 'background-color: var(--app-surface, #FFFFFF); color: var(--app-text, #2C3128); box-shadow: 0 1px 3px rgba(0,0,0,0.12);' : 'color: var(--app-muted, #8A8D84);'}">
@@ -9213,16 +9213,41 @@
         } catch (e) {}
       };
 
+      function isActualChapterGlobal(ch) {
+        const raw = String((ch && (ch.title || ch.fileName)) || '').trim();
+        if (!raw) return false;
+        const base = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/\.pdf$/i, '').trim().toLowerCase();
+        const stripped = base.replace(/^[\d\s._\-–—]+/, '').trim();
+        const excludedRe = /^(bia|bia sach|trang bia|cover|front\s*cover|back\s*cover|muc\s*luc|table\s*of\s*contents|contents|toc|index|subject\s*index|author\s*index|conclusion|conclusions|conclution|ket\s*luan|appendix|appendices|phu\s*luc|glossary|abbreviations|references|bibliography|tai\s*lieu\s*tham\s*khao|preface|foreword|loi\s*noi\s*dau|contributors|authors|acknowledgments|acknowledgements|errata|dedication|copyright|epilogue|afterword|summary|tom\s*tat)(\b|\s|$)/;
+        if (!stripped || excludedRe.test(stripped) || excludedRe.test(base)) return false;
+        return /^(chapter|part|section|chuong|phan|bai|unit|module|volume|vol|tap)(\b|\s|\d|$)/.test(stripped) || /^\d{1,3}[\s._\-–—:)]+\S/.test(base);
+      }
       function countActualChaptersGlobal(chs) {
         if (!Array.isArray(chs) || chs.length === 0) return 0;
-        return chs.filter(ch => {
-          const raw = String((ch && (ch.title || ch.fileName)) || '').trim();
-          if (!raw) return false;
-          const norm = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/\.pdf$/i, '').replace(/^[\d\s._\-–—]+/, '').trim().toLowerCase();
-          return !/^(bia|bia sach|trang bia|cover|front\s*cover|muc luc|table of contents|contents|toc)(\b|\s|$)/.test(norm);
-        }).length;
+        return chs.filter(isActualChapterGlobal).length;
       }
+      function getChapterSortBucket(ch) {
+        const raw = typeof ch === 'string' ? ch : String((ch && (ch.title || ch.fileName || ch.name)) || '').trim();
+        if (!raw) return 3;
+        const base = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/\.pdf$/i, '').trim().toLowerCase();
+        const stripped = base.replace(/^[\d\s._\-–—]+/, '').trim();
+        if (/^(bia|bia sach|trang bia|cover|front\s*cover)(\b|\s|$)/.test(stripped) || /^(bia|bia sach|trang bia|cover|front\s*cover)(\b|\s|$)/.test(base)) return 0;
+        if (/^(muc\s*luc|table\s*of\s*contents|contents|toc)(\b|\s|$)/.test(stripped) || /^(muc\s*luc|table\s*of\s*contents|contents|toc)(\b|\s|$)/.test(base)) return 1;
+        if (isActualChapterGlobal(typeof ch === 'string' ? { title: ch } : ch)) return 2;
+        return 3;
+      }
+      function sortChaptersCompare(a, b) {
+        const ba = getChapterSortBucket(a);
+        const bb = getChapterSortBucket(b);
+        if (ba !== bb) return ba - bb;
+        const na = typeof a === 'string' ? a : String((a && (a.title || a.fileName || a.name)) || '');
+        const nb = typeof b === 'string' ? b : String((b && (b.title || b.fileName || b.name)) || '');
+        return na.localeCompare(nb, 'vi', { numeric: true, sensitivity: 'base' });
+      }
+      window._isActualChapter = isActualChapterGlobal;
       window._countActualChapters = countActualChaptersGlobal;
+      window._getChapterSortBucket = getChapterSortBucket;
+      window._sortChaptersCompare = sortChaptersCompare;
 
       let _pushLibMetaTimer = null;
       window._schedulePushLibraryData = function(delayMs = 1200) {
@@ -9671,7 +9696,7 @@
                 const chapterItems = await driveApiList(`'${bookFolder.id}' in parents and trashed=false`, token);
                 const pdfChapters = chapterItems
                   .filter(f => f.mimeType !== 'application/vnd.google-apps.folder' && isPdfFile(f))
-                  .sort((a, b) => naturalSortNames(a.name, b.name));
+                  .sort((a, b) => sortChaptersCompare(a.name, b.name));
                 if (pdfChapters.length > 0) {
                   const explicitCover = chapterItems.find(f => f.mimeType !== 'application/vnd.google-apps.folder' && isCoverImageFile(f));
                   const _tocJsonCandidates = chapterItems.filter(f => f.mimeType !== 'application/vnd.google-apps.folder' && /^(mucluc|muc_luc|muc-luc|toc)\.json$/i.test(String(f.name || '').trim())).sort((a, b) => (Date.parse(b.modifiedTime || '') || 0) - (Date.parse(a.modifiedTime || '') || 0)); const explicitTocJson = _tocJsonCandidates[0] || null;
@@ -27014,7 +27039,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
             ? `toc-row-l${lvl} toc-row-cur bg-[#F3F2EE]`
             : `toc-row-l${lvl} hover:bg-black/5`;
           const txtCls = lvl === 1
-            ? 'toc-txt-l1 font-bold text-[13.5px] uppercase tracking-wide'
+            ? 'toc-txt-l1 font-bold text-[13.5px]'
             : (lvl === 2 ? 'toc-txt-l2 font-semibold text-[12.5px]' : 'toc-txt-l3 font-normal text-[11.5px]');
           const pageAttr = pageNum
             ? `${attrPrefix}-page="${pageNum}" ${attrPrefix}-pdf="${pdfPage}" ${attrPrefix}-ch="${chIdx}" ${attrPrefix}-title="${esc(node.title)}"`
@@ -27140,7 +27165,7 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
             }).join('');
           }
         } else {
-          bodyHtml = chapters.map((ch, idx) => {
+          bodyHtml = chapters.map((ch, idx) => ({ ch, idx })).sort((a, b) => (typeof window._sortChaptersCompare === 'function' ? window._sortChaptersCompare(a.ch, b.ch) : 0)).map(({ ch, idx }) => {
             const rng = chRanges.find(r => Number(r.chapterIdx) === idx);
             const isCur = curChIdx === idx;
             return `
