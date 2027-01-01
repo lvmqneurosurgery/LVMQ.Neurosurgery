@@ -3015,10 +3015,10 @@
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="syncBooksTabBtn" data-sync-section="books" type="button" class="tab-sync-btn w-[32px] h-[32px] rounded-full inline-flex items-center justify-center shrink-0 shadow-sm transition-transform active:scale-95" style="background-color: var(--app-c1, #2872A6); color: var(--app-c1-on, #FFFFFF);" title="Đồng bộ Tủ sách" aria-label="Đồng bộ Tủ sách"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 16h5v5"></path></svg></button>
-          <button id="openAddBookTopBtn" type="button" class="h-[32px] px-3 sm:px-3.5 rounded-full text-xs font-semibold inline-flex items-center gap-1 shrink-0 whitespace-nowrap shadow-sm transition-transform active:scale-95" style="background-color: var(--app-c1, #2872A6); color: var(--app-c1-on, #FFFFFF);">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
-          <span class="sm:hidden">Thêm</span>
-          <span class="hidden sm:inline">Thêm sách</span>
+          <button id="openAddBookTopBtn" type="button" title="Chỉ nhập sách mới và bài dịch sách mới từ Google Drive (không chạy sync toàn bộ)" class="h-[32px] px-3 sm:px-3.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap shadow-sm transition-transform active:scale-95" style="background-color: var(--app-c1, #2872A6); color: var(--app-c1-on, #FFFFFF);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3.5 h-3.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span class="sm:hidden">Nhập</span>
+          <span class="hidden sm:inline">Nhập sách</span>
           </button>
         </div>
       </div>
@@ -6044,7 +6044,7 @@
           container.innerHTML = `
             <div class="bg-white rounded-2xl border border-black/10 p-12 text-center">
               <h3 class="font-serif text-xl font-bold text-[#2C3128]">Không tìm thấy cuốn sách nào</h3>
-              <p class="text-sm text-[#8A8D84] mt-1 mb-5">Bấm nút Thêm sách phía trên để thêm sách mới vào kệ.</p>
+              <p class="text-sm text-[#8A8D84] mt-1 mb-5">Bấm nút Nhập sách phía trên để nhập sách mới từ Google Drive.</p>
               <button type="button" id="emptyResetFilterBtn" class="px-4 py-2 rounded-full border border-black/15 text-xs font-medium hover:bg-black/5 transition-colors">Xóa bộ lọc</button>
             </div>
           `;
@@ -8067,12 +8067,12 @@
           let linkLayer = slotEl.querySelector('.pdf-link-layer');
           if (!linkLayer) {
             linkLayer = document.createElement('div');
-            linkLayer.className = 'pdf-link-layer absolute inset-0 pointer-events-none';
+            linkLayer.className = 'pdf-link-layer absolute inset-0 z-10 pointer-events-none';
             slotEl.appendChild(linkLayer);
+          } else {
+            linkLayer.classList.add('z-10');
           }
-          if (pNum === readerState.pdfPage && linkLayer.id === 'pdfLinkLayer') {
-            await renderPdfLinkAnnotations(page, vp, canvas);
-          }
+          await renderPdfLinkAnnotations(page, vp, nextCanvas, linkLayer);
         } catch (e) {
           slotEl.dataset.rendered = '0';
         }
@@ -8261,7 +8261,7 @@
             tl.className = 'pdf-text-layer absolute inset-0 overflow-hidden';
             if (i === 0) tl.id = 'pdfTextLayer';
             const ll = document.createElement('div');
-            ll.className = 'pdf-link-layer absolute inset-0 pointer-events-none';
+            ll.className = 'pdf-link-layer absolute inset-0 z-10 pointer-events-none';
             if (i === 0) ll.id = 'pdfLinkLayer';
             slot.append(cv, tl, ll);
             container.appendChild(slot);
@@ -8718,8 +8718,8 @@
         }
       }
 
-      async function renderPdfLinkAnnotations(page, vp, canvas) {
-        const linkLayer = document.getElementById('pdfLinkLayer');
+      async function renderPdfLinkAnnotations(page, vp, canvas, targetLinkLayer = null) {
+        const linkLayer = targetLinkLayer || document.getElementById('pdfLinkLayer');
         if (!linkLayer) return;
         linkLayer.innerHTML = '';
         try {
@@ -8742,7 +8742,7 @@
             a.style.top = topPct + '%';
             a.style.width = widthPct + '%';
             a.style.height = heightPct + '%';
-            a.className = 'block rounded-sm hover:bg-amber-400/25 transition-colors cursor-pointer';
+            a.className = 'block rounded-sm hover:bg-amber-400/25 transition-colors cursor-pointer pointer-events-auto';
 
             if (ann.url) {
               a.href = ann.url;
@@ -8752,8 +8752,10 @@
             } else if (ann.dest) {
               a.href = '#';
               a.title = 'Đi tới mục liên kết trong tài liệu';
+              a.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
               a.addEventListener('click', async (e) => {
                 e.preventDefault();
+                e.stopPropagation();
                 try {
                   let destArr = ann.dest;
                   if (typeof destArr === 'string') {
@@ -11073,6 +11075,237 @@
           setSyncSpinning(false);
         }
       }
+
+      window._quickImportNewBooksAndTranslations = async function(btnEl = null) {
+        if (btnEl && btnEl.dataset.importing === '1') return;
+        const cfg = loadDriveConfig();
+        if (!cfg || !cfg.clientId || !cfg.folderId) {
+          showToast('Vui lòng kết nối Google Drive trong Tài khoản trước');
+          return;
+        }
+        const svg = btnEl ? btnEl.querySelector('svg') : null;
+        const setBusy = (on) => {
+          if (!btnEl) return;
+          btnEl.dataset.importing = on ? '1' : '0';
+          btnEl.disabled = !!on;
+          if (svg) svg.classList.toggle('animate-pulse', !!on);
+          btnEl.style.opacity = on ? '0.7' : '';
+        };
+        try {
+          setBusy(true);
+          let token = getValidStoredToken();
+          if (!token) {
+            try { token = await requestDriveToken(cfg.clientId, true); }
+            catch (_) { token = await requestDriveToken(cfg.clientId, false); }
+          }
+          if (!token) {
+            showToast('Không lấy được quyền truy cập Google Drive');
+            return;
+          }
+          showToast('Đang quét sách mới & bài dịch mới...');
+          const libraryFolderId = cfg.libraryFolderId || await findDriveSubfolderCaseInsensitive(LIBRARY_FOLDER_NAME, cfg.folderId, token);
+          if (!libraryFolderId) {
+            showToast('Không tìm thấy thư mục Library trên Google Drive');
+            return;
+          }
+          if (cfg.libraryFolderId !== libraryFolderId) {
+            cfg.libraryFolderId = libraryFolderId;
+            try { saveDriveConfig(cfg); } catch (_) {}
+          }
+          const supportedMime = (f) => {
+            const name = (f.name || '').toLowerCase();
+            if (name === LIBRARY_META_FILENAME) return false;
+            return name.endsWith('.pdf') || name.endsWith('.epub') || name.endsWith('.txt') || f.mimeType === 'application/pdf' || f.mimeType === 'application/epub+zip';
+          };
+          const isPdfFile = (f) => {
+            const name = (f.name || '').toLowerCase();
+            return name.endsWith('.pdf') || f.mimeType === 'application/pdf';
+          };
+          const isCoverImageFile = (f) => /^cover\.(jpe?g|png|webp)$/i.test((f.name || '').toLowerCase());
+
+          const delMap = (state.data.deletedBooks && typeof state.data.deletedBooks === 'object') ? state.data.deletedBooks : {};
+          const existingFileIds = new Set((state.data.books || []).map(b => b && b.driveFileId).filter(Boolean));
+          const existingFolderIds = new Set((state.data.books || []).map(b => b && b.driveFolderId).filter(Boolean));
+
+          const folders = await driveApiList(`'${libraryFolderId}' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false`, token);
+          const rootFiles = await driveApiList(`'${libraryFolderId}' in parents and mimeType!='application/vnd.google-apps.folder' and trashed=false`, token);
+
+          let addedBooks = 0;
+          const newBooksList = [];
+
+          // 1) New single files at Library root
+          for (const df of (rootFiles || []).filter(supportedMime)) {
+            if (existingFileIds.has(df.id)) continue;
+            if (delMap[df.id]) continue;
+            const ext = (df.name.split('.').pop() || 'pdf').toLowerCase();
+            const cleanTitle = df.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
+            const nb = {
+              id: 'drv_' + df.id,
+              driveFileId: df.id,
+              title: cleanTitle,
+              author: 'Google Drive',
+              genre: ext.toUpperCase(),
+              collection: 'Thư mục gốc',
+              year: new Date().getFullYear(),
+              totalPages: 1,
+              currentPage: 1,
+              status: 'want',
+              rating: 0,
+              favorite: false,
+              color: '#2C4A3E',
+              coverImg: '',
+              fileType: ext,
+              fileName: df.name,
+              notes: 'Nhập nhanh từ "Thư mục gốc" trên Google Drive.',
+              quotes: [],
+              addedAt: Math.floor(Date.now() / 1000)
+            };
+            state.data.books.unshift(nb);
+            existingFileIds.add(df.id);
+            newBooksList.push(nb);
+            addedBooks++;
+          }
+
+          // 2) New single files & new multi-chapter book folders inside collections
+          for (const folder of (folders || [])) {
+            if ((folder.name || '').trim().toLowerCase() === COVERS_FOLDER_NAME.toLowerCase()) continue;
+            const subItems = await driveApiList(`'${folder.id}' in parents and trashed=false`, token);
+            for (const df of (subItems || []).filter(f => f.mimeType !== 'application/vnd.google-apps.folder' && supportedMime(f))) {
+              if (existingFileIds.has(df.id) || delMap[df.id]) continue;
+              const ext = (df.name.split('.').pop() || 'pdf').toLowerCase();
+              const cleanTitle = df.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
+              const nb = {
+                id: 'drv_' + df.id,
+                driveFileId: df.id,
+                title: cleanTitle,
+                author: 'Google Drive',
+                genre: ext.toUpperCase(),
+                collection: folder.name,
+                year: new Date().getFullYear(),
+                totalPages: 1,
+                currentPage: 1,
+                status: 'want',
+                rating: 0,
+                favorite: false,
+                color: '#2C4A3E',
+                coverImg: '',
+                fileType: ext,
+                fileName: df.name,
+                notes: `Nhập nhanh từ bộ sưu tập "${folder.name}" trên Google Drive.`,
+                quotes: [],
+                addedAt: Math.floor(Date.now() / 1000)
+              };
+              state.data.books.unshift(nb);
+              existingFileIds.add(df.id);
+              newBooksList.push(nb);
+              addedBooks++;
+            }
+            const bookSubfolders = (subItems || []).filter(f => f.mimeType === 'application/vnd.google-apps.folder');
+            for (const bookFolder of bookSubfolders) {
+              if (existingFolderIds.has(bookFolder.id) || delMap[bookFolder.id]) continue;
+              const chapterItems = await driveApiList(`'${bookFolder.id}' in parents and trashed=false`, token);
+              const pdfChapters = (chapterItems || [])
+                .filter(f => f.mimeType !== 'application/vnd.google-apps.folder' && isPdfFile(f))
+                .sort((a, b) => sortChaptersCompare(a.name, b.name));
+              if (pdfChapters.length === 0) continue;
+              const explicitCover = (chapterItems || []).find(f => f.mimeType !== 'application/vnd.google-apps.folder' && isCoverImageFile(f));
+              const tocCand = (chapterItems || []).filter(f => f.mimeType !== 'application/vnd.google-apps.folder' && /^(mucluc|muc_luc|muc-luc|toc)\.json$/i.test(String(f.name || '').trim())).sort((a, b) => (Date.parse(b.modifiedTime || '') || 0) - (Date.parse(a.modifiedTime || '') || 0));
+              const explicitTocJson = tocCand[0] || null;
+              const mergedChapters = pdfChapters.map(cf => ({
+                driveFileId: cf.id,
+                fileName: cf.name,
+                title: cleanChapterTitle(cf.name),
+                coverImg: '',
+                currentPage: 1,
+                totalPages: 1
+              }));
+              const nb = {
+                id: 'drv_dir_' + bookFolder.id,
+                driveFolderId: bookFolder.id,
+                isMultiPart: true,
+                title: bookFolder.name,
+                author: 'Google Drive',
+                genre: 'PDF',
+                collection: folder.name,
+                year: new Date().getFullYear(),
+                totalPages: 1,
+                currentPage: 1,
+                lastChapterIdx: 0,
+                chapters: mergedChapters,
+                explicitCoverDriveId: explicitCover ? explicitCover.id : null,
+                tocJsonDriveId: explicitTocJson ? explicitTocJson.id : null,
+                tocJsonModifiedTime: explicitTocJson ? (explicitTocJson.modifiedTime || '') : '',
+                status: 'want',
+                rating: 0,
+                favorite: false,
+                color: '#2C4A3E',
+                coverImg: '',
+                fileType: 'pdf',
+                fileName: bookFolder.name,
+                notes: `Sách nhiều chương (${countActualChaptersGlobal(mergedChapters)} chương / ${mergedChapters.length} tệp PDF) trong "${folder.name}" trên Google Drive.`,
+                quotes: [],
+                addedAt: Math.floor(Date.now() / 1000)
+              };
+              state.data.books.unshift(nb);
+              existingFolderIds.add(bookFolder.id);
+              newBooksList.push(nb);
+              addedBooks++;
+            }
+          }
+
+          if (addedBooks > 0) {
+            saveData(true);
+            renderLibrary();
+            if (typeof window._loadBookTocJson === 'function') {
+              for (const nb of newBooksList) {
+                if (nb.isMultiPart && (nb.tocJsonDriveId || nb.driveFolderId)) {
+                  try { await window._loadBookTocJson(nb.id, true, true, true); } catch (_) {}
+                }
+              }
+            }
+            const coversFolderId = await findDriveSubfolderCaseInsensitive(COVERS_FOLDER_NAME, libraryFolderId, token);
+            if (typeof hydrateDriveBookCovers === 'function') {
+              await hydrateDriveBookCovers(token, coversFolderId, false);
+            }
+            if (typeof pushLibraryDataToDrive === 'function') {
+              try { await pushLibraryDataToDrive(); } catch (_) {}
+            }
+          }
+
+          // 3) Scan all multi-part Drive books for NEW un-imported book translation Google Docs
+          let addedTranslations = 0;
+          if (typeof importSingleBookTranslationDoc === 'function' && typeof loadBookTranslationsLocal === 'function') {
+            const mpBooks = (state.data.books || []).filter(b => b && b.isMultiPart && b.driveFolderId);
+            for (const bk of mpBooks) {
+              try {
+                const localTr = await loadBookTranslationsLocal(bk.id);
+                const importedIds = new Set((localTr || []).map(x => x && x.sourceDocId).filter(Boolean));
+                const docs = await driveApiList(`'${bk.driveFolderId}' in parents and mimeType='application/vnd.google-apps.document' and trashed=false`, token);
+                const newDocs = (docs || []).filter(d => d && d.id && !importedIds.has(d.id));
+                for (const docFile of newDocs) {
+                  const ok = await importSingleBookTranslationDoc(bk, docFile);
+                  if (ok) addedTranslations++;
+                }
+              } catch (_) {}
+            }
+          }
+
+          if (addedBooks > 0 || addedTranslations > 0) {
+            renderLibrary();
+            if (typeof renderHomeTab === 'function' && state.activeTab === 'home') renderHomeTab();
+            const parts = [];
+            if (addedBooks > 0) parts.push(`${addedBooks} sách mới`);
+            if (addedTranslations > 0) parts.push(`${addedTranslations} bài dịch mới`);
+            showToast(`Đã nhập ${parts.join(', ')}.`);
+          } else {
+            showToast('Không có sách mới hoặc bài dịch mới nào trên Drive.');
+          }
+        } catch (err) {
+          showToast((err && err.message) ? err.message : 'Không thể nhập sách mới từ Drive');
+        } finally {
+          setBusy(false);
+        }
+      };
 
       async function syncDriveSection(section, btnEl = null) {
         const svg = btnEl ? btnEl.querySelector('svg') : null;
@@ -28083,19 +28316,12 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         }
       }
       document.addEventListener('click', (e) => {
-        if (e.target.closest('#openAddBookTopBtn')) {
-          const modal = document.getElementById('bookFormModal');
-          if (!modal) return;
-          document.getElementById('formModalTitle').textContent = 'Thêm sách mới';
-          document.getElementById('formBookId').value = '';
-          document.getElementById('formTitle').value = '';
-          document.getElementById('formAuthor').value = '';
-          document.getElementById('formYear').value = '';
-          document.getElementById('formCoverUrl').value = '';
-          document.getElementById('formNewCollectionInput').value = '';
-          populateCollectionSelect('');
-          syncCoverPreview();
-          modal.classList.remove('hidden');
+        const _importBtn = e.target.closest('#openAddBookTopBtn');
+        if (_importBtn) {
+          if (typeof window._quickImportNewBooksAndTranslations === 'function') {
+            window._quickImportNewBooksAndTranslations(_importBtn);
+          }
+          return;
         }
         if (e.target.closest('#cancelFormModalBtn') || e.target.closest('#closeFormModalBtn')) {
           document.getElementById('bookFormModal')?.classList.add('hidden');
