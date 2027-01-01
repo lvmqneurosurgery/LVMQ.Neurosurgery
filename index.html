@@ -5221,6 +5221,10 @@
               // Sample book auto-seeding disabled
               return {
                 goal: Number(parsed.goal) > 0 ? Number(parsed.goal) : 12,
+                collectionOrder: Array.isArray(parsed.collectionOrder) ? parsed.collectionOrder : [],
+                bookOrder: (parsed.bookOrder && typeof parsed.bookOrder === 'object') ? parsed.bookOrder : {},
+                orderUpdatedAt: Number(parsed.orderUpdatedAt) || 0,
+                deletedBooks: (parsed.deletedBooks && typeof parsed.deletedBooks === 'object') ? parsed.deletedBooks : {},
                 books
               };
             }
@@ -5229,37 +5233,74 @@
         return JSON.parse(JSON.stringify(SAMPLE_DATA));
       }
 
+      function _stripBookDataCoversForStorage(b) {
+        if (!b || typeof b !== 'object') return b;
+        const nb = (typeof b.coverImg === 'string' && b.coverImg.startsWith('data:'))
+          ? { ...b, coverImg: '' }
+          : { ...b };
+        if (Array.isArray(nb.chapters)) {
+          nb.chapters = nb.chapters.map(ch =>
+            (ch && typeof ch.coverImg === 'string' && ch.coverImg.startsWith('data:'))
+              ? { ...ch, coverImg: '' }
+              : ch
+          );
+        }
+        return nb;
+      }
+
       let pushMetaTimer = null;
       function saveData(skipDrivePush = false) {
         try {
           if (typeof saveBookCover === 'function' && Array.isArray(state.data.books)) {
             state.data.books.forEach(b => {
-              if (b && b.id && typeof b.coverImg === 'string' && b.coverImg.startsWith('data:')) {
+              if (!b || !b.id) return;
+              if (typeof b.coverImg === 'string' && b.coverImg.startsWith('data:')) {
                 if (typeof memoryCoverStore === 'undefined' || memoryCoverStore.get(b.id) !== b.coverImg) {
                   try { saveBookCover(b.id, b.coverImg); } catch (_) {}
                 }
               }
+              if (b.isMultiPart && Array.isArray(b.chapters)) {
+                b.chapters.forEach(ch => {
+                  if (ch && ch.driveFileId && typeof ch.coverImg === 'string' && ch.coverImg.startsWith('data:')) {
+                    const chKey = 'drv_ch_' + ch.driveFileId;
+                    if (typeof memoryCoverStore === 'undefined' || memoryCoverStore.get(chKey) !== ch.coverImg) {
+                      try { saveBookCover(chKey, ch.coverImg); } catch (_) {}
+                    }
+                  }
+                });
+              }
             });
           }
+          // Always strip heavy data: cover URLs (book + chapters) from localStorage copy;
+          // full covers live safely in IndexedDB and are restored by restoreCachedBookCovers().
+          const slimBooks = (state.data.books || []).map(_stripBookDataCoversForStorage);
+          const slimState = { ...state.data, books: slimBooks };
           try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(slimState));
           } catch (quotaErr) {
             try {
-              const slimBooks = state.data.books.map(b => (b.coverImg && b.coverImg.startsWith('data:')) ? { ...b, coverImg: '' } : b);
-              localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state.data, books: slimBooks }));
-            } catch (quotaErr2) {
-              // If still over 5MB quota, strip heavy tocPageMap from localStorage copy (full copy lives in IndexedDB)
-              const ultraSlimBooks = state.data.books.map(b => {
-                const nb = (b.coverImg && b.coverImg.startsWith('data:')) ? { ...b, coverImg: '' } : { ...b };
-                if (nb.tocPageMap && Array.isArray(nb.tocPageMap.entries) && nb.tocPageMap.entries.length > 0) {
-                  delete nb.tocPageMap;
+              const ultraSlimBooks = slimBooks.map(nb => {
+                const copy = { ...nb };
+                if (copy.tocPageMap && Array.isArray(copy.tocPageMap.entries) && copy.tocPageMap.entries.length > 0) {
+                  delete copy.tocPageMap;
                 }
-                return nb;
+                return copy;
               });
-              localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state.data, books: ultraSlimBooks }));
+              localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...slimState, books: ultraSlimBooks }));
+            } catch (quotaErr2) {
+              // Last-resort minimal copy: also drop heavy readerComments/quotes only if still over quota
+              console.warn('saveData localStorage quota fallback failed:', quotaErr2);
             }
           }
-        } catch (e) {}
+          // Mirror slim library metadata to IndexedDB so refresh never loses data even if localStorage is full
+          try {
+            if (typeof saveBookBinary === 'function') {
+              saveBookBinary('__library_state_backup_v1', new TextEncoder().encode(JSON.stringify(slimState)).buffer);
+            }
+          } catch (_) {}
+        } catch (e) {
+          console.warn('saveData error:', e);
+        }
         if (!skipDrivePush && typeof scheduleDriveMetaPush === 'function') {
           scheduleDriveMetaPush();
         }
@@ -10228,7 +10269,7 @@
         if (book.driveFileId) state.data.deletedBooks[book.driveFileId] = delTs;
         if (book.id) state.data.deletedBooks[book.id] = delTs;
         state.data.books = state.data.books.filter(b => b.id !== book.id);
-        booksTrash.unshift({ ...book, deletedAt: new Date().toLocaleString('vi-VN') });
+        booksTrash.unshift({ ...(typeof _stripBookDataCoversForStorage === 'function' ? _stripBookDataCoversForStorage(book) : book), deletedAt: new Date().toLocaleString('vi-VN') });
         saveTrashData();
         saveData();
         if (typeof window._schedulePushLibraryData === 'function') window._schedulePushLibraryData(800);
@@ -11338,7 +11379,26 @@
         const runStartup = () => {
           try { renderAccountButton(); } catch (e) { console.warn('renderAccountButton deferred error:', e); }
           try {
-            restoreCachedBookCovers().then(async () => {
+            (async () => {
+              try {
+                if (typeof getBookBinary === 'function' && (!state.data.books || state.data.books.length === 0)) {
+                  const _bakBuf = await getBookBinary('__library_state_backup_v1');
+                  if (_bakBuf) {
+                    const _bak = JSON.parse(new TextDecoder().decode(_bakBuf));
+                    if (_bak && Array.isArray(_bak.books) && _bak.books.length > 0) {
+                      state.data.goal = Number(_bak.goal) > 0 ? Number(_bak.goal) : state.data.goal;
+                      state.data.collectionOrder = Array.isArray(_bak.collectionOrder) ? _bak.collectionOrder : (state.data.collectionOrder || []);
+                      state.data.bookOrder = (_bak.bookOrder && typeof _bak.bookOrder === 'object') ? _bak.bookOrder : (state.data.bookOrder || {});
+                      state.data.orderUpdatedAt = Number(_bak.orderUpdatedAt) || state.data.orderUpdatedAt || 0;
+                      state.data.deletedBooks = (_bak.deletedBooks && typeof _bak.deletedBooks === 'object') ? _bak.deletedBooks : (state.data.deletedBooks || {});
+                      state.data.books = _bak.books;
+                      renderLibrary();
+                    }
+                  }
+                }
+              } catch (_) {}
+              return restoreCachedBookCovers();
+            })().then(async () => {
               try {
                 const token = (typeof getValidStoredToken === 'function') ? getValidStoredToken() : null;
                 const cfg = (typeof loadDriveConfig === 'function') ? loadDriveConfig() : null;
@@ -11437,7 +11497,8 @@
 
       function saveTrashData() {
         try {
-          localStorage.setItem(TRASH_KEYS.books, JSON.stringify(booksTrash));
+          const _slimBooksTrash = (booksTrash || []).map(b => (typeof _stripBookDataCoversForStorage === 'function' ? _stripBookDataCoversForStorage(b) : b));
+          localStorage.setItem(TRASH_KEYS.books, JSON.stringify(_slimBooksTrash));
           localStorage.setItem(TRASH_KEYS.notes, JSON.stringify(notesTrash));
           localStorage.setItem(TRASH_KEYS.theory, JSON.stringify(theoryTrash));
           localStorage.setItem(TRASH_KEYS.translations, JSON.stringify(translationsTrash));
@@ -16051,7 +16112,18 @@
           const [item] = list.splice(idx, 1);
           if (!item) return;
           delete item.deletedAt;
-          if (currentTrashScope === 'books') { state.data.books.unshift(item); saveData(); renderLibrary(); }
+          if (currentTrashScope === 'books') {
+            if (state.data.deletedBooks && typeof state.data.deletedBooks === 'object') {
+              if (item.driveFolderId) delete state.data.deletedBooks[item.driveFolderId];
+              if (item.driveFileId) delete state.data.deletedBooks[item.driveFileId];
+              if (item.id) delete state.data.deletedBooks[item.id];
+            }
+            item.updatedAt = Date.now();
+            state.data.books.unshift(item);
+            saveData();
+            if (typeof window._schedulePushLibraryData === 'function') window._schedulePushLibraryData(800);
+            renderLibrary();
+          }
           else if (currentTrashScope === 'theory') { theoryList.unshift(item); saveTheoryList(); renderTheoryTab(); }
           else if (currentTrashScope === 'translations') {
             const bid = item.bookId;
