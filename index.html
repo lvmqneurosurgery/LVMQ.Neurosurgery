@@ -1857,7 +1857,7 @@
       max-height: 84dvh;
     }
     #homeCalendarBox { width: 100%; }
-    @media (min-width: 768px) { #homeCalendarBox { max-width: 360px; } }
+    @media (min-width: 768px) { #homeCalendarBox { max-width: none; } }
     #homeCalMonthPart { font-size: 30px; line-height: 0.92; }
     #homeCalYearPart { font-size: 20px; line-height: 0.94; }
     #homeCalendarWeekdays { font-size: 17px; }
@@ -2731,7 +2731,7 @@
 
       <!-- 2. Trái: Lịch vuông (PC) / Ô ngày vuông (Mobile) | Phải: Danh sách bệnh mới mổ -->
       <div class="grid grid-cols-12 gap-3 md:gap-4 items-stretch">
-        <div class="col-span-4 md:col-span-5 flex items-start md:items-stretch justify-center min-w-0">
+        <div class="col-span-4 md:col-span-4 flex items-start md:items-stretch justify-start min-w-0">
           <!-- Mobile compact square date card -->
           <div id="homeMobileDateCard" class="md:hidden w-full aspect-square rounded-[24px] border shadow-sm p-2 flex flex-col items-center justify-center text-center" style="background: var(--app-surface); border-color: var(--app-border);">
             <div id="homeWeekdayLabel" class="text-[10px] font-semibold uppercase tracking-wider mb-0.5" style="color: var(--app-c1);">Thứ Sáu</div>
@@ -2982,17 +2982,17 @@
           </div>
         </div>
 
-        <div id="homeSurgeriesCard" class="col-span-8 md:col-span-7 rounded-[24px] border p-3 md:p-4 shadow-sm flex flex-col justify-start min-w-0 overflow-hidden" style="background: var(--app-surface); border-color: var(--app-border); height: 141px;">
+        <div id="homeSurgeriesCard" class="col-span-8 md:col-span-8 rounded-[24px] border p-3 md:p-4 shadow-sm flex flex-col justify-start min-w-0 overflow-hidden" style="background: var(--app-surface); border-color: var(--app-border); height: 141px;">
           <div id="homeRecentSurgeries" class="flex-1 flex flex-col justify-between gap-2 min-h-0"></div>
         </div>
       </div>
 
       <!-- 3. Ghi chú (không khung ngoài: 2 thẻ 1 hàng mobile / 4 thẻ 2x2 PC) + Lý thuyết bên cạnh -->
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 items-stretch">
-        <div id="homeRecentNotes" class="md:col-span-6 grid grid-cols-2 gap-3 md:gap-4 min-w-0"></div>
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 items-start">
+        <div id="homeRecentNotes" class="md:col-span-6 grid grid-cols-2 gap-3 md:gap-4 content-start min-w-0"></div>
 
-        <div class="md:col-span-6 rounded-[24px] border p-3 md:p-4 shadow-sm min-w-0 flex flex-col" style="background: var(--app-surface); border-color: var(--app-border);">
-          <div id="homeRecentTheory" class="flex-1 flex flex-col justify-between gap-2 min-h-0"></div>
+        <div id="homeTheoryCard" class="md:col-span-6 rounded-[24px] border p-3 md:p-4 shadow-sm min-w-0 flex flex-col overflow-hidden" style="background: var(--app-surface); border-color: var(--app-border);">
+          <div id="homeRecentTheory" class="flex-1 flex flex-col gap-2 md:gap-3 min-h-0 overflow-hidden"></div>
         </div>
       </div>
     </section>
@@ -10273,8 +10273,16 @@
         saveTrashData();
         saveData();
         if (typeof window._schedulePushLibraryData === 'function') window._schedulePushLibraryData(800);
-        if (typeof br.renderLibrary === 'function') br.renderLibrary();
+        if (typeof renderLibrary === 'function') renderLibrary();
+        if (typeof renderHomeTab === 'function' && state.activeTab === 'home') renderHomeTab();
         if (typeof updateTrashBadges === 'function') updateTrashBadges();
+        try {
+          const _colModal = document.getElementById('collectionBooksModal');
+          if (_colModal && !_colModal.classList.contains('hidden')) {
+            const _colRow = _colModal.querySelector(`.col-book-row[data-book-id="${CSS.escape(String(book.id))}"]`);
+            if (_colRow) _colRow.remove();
+          }
+        } catch (_) {}
         const cfg = loadDriveConfig();
         const token = getValidStoredToken();
         if (token && (book.driveFileId || book.driveFolderId)) {
@@ -11871,8 +11879,24 @@
           }
           const padV = isMob ? 24 : 32; // p-3 vs md:p-4
           const availH = Math.max(44, (refH > 60 ? refH : 180) - padV);
-          const rowEst = isMob ? 48 : 58; // chiều cao ước lượng mỗi dòng + gap-2
-          const fitCount = Math.max(1, Math.min(12, Math.floor((availH + 8) / rowEst)));
+          const cardW = Math.round(surgCard.getBoundingClientRect().width) || 0;
+          const cols = isMob ? 1 : (cardW >= 740 ? 3 : (cardW >= 460 ? 2 : 1));
+          const gapPx = isMob ? 8 : 12;
+          const rowEst = isMob ? 48 : 66; // chiều cao ước lượng mỗi dòng + gap
+          const rowsFit = Math.max(1, Math.min(8, Math.floor((availH + gapPx) / rowEst)));
+          const fitCount = rowsFit * cols;
+
+          if (cols > 1) {
+            recentSurgEl.className = 'flex-1 grid min-h-0';
+            recentSurgEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+            recentSurgEl.style.gridAutoRows = '1fr';
+            recentSurgEl.style.gap = gapPx + 'px';
+          } else {
+            recentSurgEl.className = 'flex-1 flex flex-col justify-between gap-2 min-h-0';
+            recentSurgEl.style.gridTemplateColumns = '';
+            recentSurgEl.style.gridAutoRows = '';
+            recentSurgEl.style.gap = '';
+          }
 
           const sortedSurg = [...(Array.isArray(surgeriesList) ? surgeriesList : [])].sort((a, b) => {
             const da = String(a && a.date || '');
@@ -11882,14 +11906,14 @@
           });
           const topSurg = sortedSurg.slice(0, fitCount);
           recentSurgEl.innerHTML = topSurg.length === 0
-            ? '<p class="text-xs text-[var(--app-muted)] italic py-4 text-center">Chưa có ca mổ nào.</p>'
+            ? `<p class="${cols > 1 ? 'col-span-full ' : ''}text-xs text-[var(--app-muted)] italic py-4 text-center self-center">Chưa có ca mổ nào.</p>`
             : topSurg.map(s => {
               const dateStr = s.date ? (typeof formatSurgeryDateDmy === 'function' ? formatSurgeryDateDmy(s.date).slice(0, 5) : String(s.date).slice(5)) : '';
               const isUrg = (s.urgency || '').toLowerCase().includes('cấp');
               const barColor = isUrg ? 'var(--app-c2)' : 'var(--app-c1)';
               const sub = [s.procedure || s.diagnosis || '', s.hospital || ''].filter(Boolean).join(' • ');
               return `
-                <button type="button" data-home-open-surgery="${escapeHtml(s.id)}" class="home-bento-item w-full flex-1 text-left rounded-2xl bg-[var(--app-soft)] hover:brightness-95 pl-5 pr-3 ${isMob ? 'py-1.5' : 'py-2'} border border-[var(--app-border)] relative overflow-hidden cursor-pointer flex flex-col justify-center">
+                <button type="button" data-home-open-surgery="${escapeHtml(s.id)}" class="home-bento-item w-full ${cols > 1 ? 'h-full' : 'flex-1'} text-left rounded-2xl bg-[var(--app-soft)] hover:brightness-95 pl-5 pr-3 ${isMob ? 'py-1.5' : 'py-2'} border border-[var(--app-border)] relative overflow-hidden cursor-pointer flex flex-col justify-center">
                   <span class="absolute left-2 top-2.5 bottom-2.5 w-1 rounded-full" style="background:${barColor};"></span>
                   <div class="flex items-center justify-between gap-2">
                     <span class="font-semibold text-[12px] md:text-[13px] text-[var(--app-text)] truncate">${escapeHtml(s.patientName || 'Chưa rõ tên')}</span>
@@ -11899,9 +11923,25 @@
                 </button>
               `;
             }).join('');
-          // Tự động bỏ dòng cuối nếu bị cắt do tràn chiều cao khung lịch
-          while (recentSurgEl.children.length > 1 && surgCard.scrollHeight > surgCard.clientHeight + 1) {
-            recentSurgEl.removeChild(recentSurgEl.lastElementChild);
+          // Tự động bỏ hàng cuối nếu bị cắt do tràn chiều cao khung lịch
+          let _guard = 0;
+          while (recentSurgEl.children.length > cols && surgCard.scrollHeight > surgCard.clientHeight + 1 && _guard < 24) {
+            for (let _k = 0; _k < cols && recentSurgEl.children.length > cols; _k++) {
+              recentSurgEl.removeChild(recentSurgEl.lastElementChild);
+            }
+            _guard++;
+          }
+
+          // Căn chiều cao khung Lý thuyết bằng đúng bờ dưới khung 4 ghi chú ở chế độ PC
+          const notesWrap = document.getElementById('homeRecentNotes');
+          const theoryCard = document.getElementById('homeTheoryCard');
+          if (notesWrap && theoryCard) {
+            if (!isMob) {
+              const nh = Math.round(notesWrap.getBoundingClientRect().height);
+              theoryCard.style.height = nh > 120 ? (nh + 'px') : '';
+            } else {
+              theoryCard.style.height = '';
+            }
           }
         };
         window._syncHomeSurgeriesHeightAndCount = syncHomeSurgeriesHeightAndCount;
@@ -12001,6 +12041,15 @@
           requestAnimationFrame(() => {
             if (typeof fitSingleLineTagRow === 'function') {
               recentNotesEl.querySelectorAll('.note-card-tag-row').forEach(fitSingleLineTagRow);
+            }
+            const _tc = document.getElementById('homeTheoryCard');
+            if (_tc) {
+              if (window.innerWidth >= 768) {
+                const _nh = Math.round(recentNotesEl.getBoundingClientRect().height);
+                _tc.style.height = _nh > 120 ? (_nh + 'px') : '';
+              } else {
+                _tc.style.height = '';
+              }
             }
           });
         }
