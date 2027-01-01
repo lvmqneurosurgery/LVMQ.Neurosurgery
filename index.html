@@ -1856,12 +1856,17 @@
       top: 8vh;
       max-height: 84dvh;
     }
-    #homeCalendarBox { width: 100%; }
+    #homeCalendarBox { width: 100%; container-type: size; border: 0 !important; }
     @media (min-width: 768px) { #homeCalendarBox { max-width: none; } }
-    #homeCalMonthPart { font-size: 30px; line-height: 0.92; }
-    #homeCalYearPart { font-size: 20px; line-height: 0.94; }
-    #homeCalendarWeekdays { font-size: 17px; }
-    #homeCalendarGrid .cal-day-num { font-size: 17px; }
+    #homeCalMonthPart { font-size: clamp(18px, 8.2cqmin, 38px); line-height: 0.92; }
+    #homeCalYearPart { font-size: clamp(13px, 5.6cqmin, 26px); line-height: 0.94; }
+    #homeCalendarWeekdays { font-size: clamp(11px, 4.3cqmin, 20px); }
+    #homeCalendarGrid .cal-day-num { font-size: clamp(11px, 4.3cqmin, 20px); }
+    #homeMobileDateCard { container-type: size; border: 0 !important; }
+    #homeMobileDateCard #homeWeekdayLabel { font-size: clamp(8px, 9.5cqmin, 16px); }
+    #homeMobileDateCard #homeBigDay { font-size: clamp(28px, 44cqmin, 76px); line-height: 0.94; }
+    #homeMobileDateCard #homeMobileMonth { font-size: clamp(9px, 10.5cqmin, 18px); }
+    #homeMobileDateCard #homeMobileYear { font-size: clamp(8px, 9cqmin, 16px); }
   
     @media (max-width: 767px) {
       #theoryEditorBottomBar {
@@ -2733,7 +2738,7 @@
       <div class="grid grid-cols-12 gap-3 md:gap-4 items-stretch">
         <div class="col-span-4 md:col-span-4 flex items-start md:items-stretch justify-start min-w-0">
           <!-- Mobile compact square date card -->
-          <div id="homeMobileDateCard" class="md:hidden w-full aspect-square rounded-[24px] border shadow-sm p-2 flex flex-col items-center justify-center text-center" style="background: var(--app-surface); border-color: var(--app-border);">
+          <div id="homeMobileDateCard" class="md:hidden w-full aspect-square rounded-[24px] shadow-sm p-2 flex flex-col items-center justify-center text-center" style="background: var(--app-surface);">
             <div id="homeWeekdayLabel" class="text-[10px] font-semibold uppercase tracking-wider mb-0.5" style="color: var(--app-c1);">Thứ Sáu</div>
             <div id="homeBigDay" class="font-serif font-bold text-[52px] leading-none tabular-nums" style="color: var(--app-text);">25</div>
             <div id="homeMobileMonth" class="text-[11px] font-semibold mt-1 leading-tight" style="color: var(--app-c2);">Tháng 12</div>
@@ -2741,7 +2746,7 @@
           </div>
 
           <!-- Desktop square monthly calendar -->
-          <div id="homeCalendarBox" class="hidden md:flex w-full aspect-square rounded-[24px] border p-4 shadow-sm flex-col overflow-hidden" style="background: var(--app-surface); border-color: var(--app-border); color: var(--app-text);">
+          <div id="homeCalendarBox" class="hidden md:flex w-full aspect-square rounded-[24px] p-4 shadow-sm flex-col overflow-hidden" style="background: var(--app-surface); color: var(--app-text);">
             <div class="flex items-end justify-between gap-2 pb-1 mb-1.5 shrink-0 min-w-0">
               <h3 id="homeCalMonthLabel" class="font-sans flex items-baseline gap-2 uppercase tracking-tight tabular-nums leading-none whitespace-nowrap min-w-0 flex-1 text-sm sm:text-base">
                 <span id="homeCalMonthPart" class="font-bold" style="color: var(--app-c2);">THÁNG 12</span>
@@ -11271,7 +11276,15 @@
             const localCov = getBookCover(b);
             const localCoverTs = _syncTsToMs(b.coverUpdatedAt || 0);
             const remoteModMs = Date.parse(match.modifiedTime || '') || 0;
-            const shouldDownload = forceRefresh || !localCov || (remoteModMs > 0 && remoteModMs > localCoverTs + 2000);
+            const localIsNewer = !!(localCov && localCoverTs > 0 && remoteModMs > 0 && localCoverTs > remoteModMs + 2000);
+            if (localIsNewer) {
+              // Bìa local mới hơn bìa trên Drive -> không tải đè bìa cũ; nếu là ảnh upload thì đẩy đè lên Drive
+              if (localCov.startsWith('data:image/') && info.folderId) {
+                try { await uploadBookCoverToDrive(b, localCov, token, info.folderId, info.files, true); } catch (_) {}
+              }
+              continue;
+            }
+            const shouldDownload = !localCov || (remoteModMs > 0 && remoteModMs > localCoverTs + 2000) || (forceRefresh && !localCoverTs);
             if (!shouldDownload) continue;
             try {
               const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(match.id)}?alt=media`, {
