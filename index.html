@@ -4802,7 +4802,7 @@
       <div class="p-4 border-b border-black/10 flex items-center gap-2.5">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4 text-[#8A8D84] shrink-0"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
         <input id="globalSearchInput" type="text" placeholder="Tìm tất cả: sách, mục lục (Anh/Việt), bài dịch, thang điểm, lý thuyết..." class="flex-1 text-xs font-medium bg-transparent focus:outline-none text-[#2C3128] placeholder:text-[#8A8D84]">
-        <button id="closeGlobalSearchBtn" type="button" class="p-1.5 rounded-full hover:bg-black/5 text-[#8A8D84]">
+        <button id="closeGlobalSearchBtn" type="button" title="Xóa từ khóa tìm kiếm" aria-label="Xóa từ khóa tìm kiếm" class="p-1.5 rounded-full hover:bg-black/5 text-[#8A8D84]">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
         </button>
       </div>
@@ -16837,7 +16837,7 @@
           getAllScalesMeta().forEach(s => {
             const hay = `${s.name} ${s.domain} ${s.keywords}`;
             if (!q || matchViSearch(hay, q)) {
-              results.push({ type: 'scales', badge: `Thang điểm • ${s.domain}`, title: s.name, sub: `Mở công cụ tính nhanh (${s.domain})`, id: s.id });
+              results.push({ type: 'scales', badge: `Thang điểm • ${s.domain}`, title: s.name, sub: '', id: s.id });
             }
           });
         }
@@ -16879,6 +16879,17 @@
             const _parts = String(r.badge || '').split('•').map(s => s.trim()).filter(Boolean);
             const _tag = _parts[0] || '';
             const _meta = _parts.slice(1).join(' • ');
+            if (r.type === 'scales') {
+              return `
+              <button type="button" data-gs-type="${r.type}" data-gs-id="${escapeHtml(r.id)}" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-[var(--app-soft,rgba(0,0,0,0.05))] border border-transparent hover:border-[var(--app-border,rgba(0,0,0,0.1))] transition-all flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2 min-w-0 shrink-0">
+                  <span class="px-2 py-0.5 rounded-full bg-[#F3F2EE] border border-black/10 text-[10px] font-semibold text-[#555] shrink-0 leading-tight">${escapeHtml(_tag)}</span>
+                  ${_meta ? `<span class="text-[11px] font-medium text-[#8A8D84] whitespace-nowrap">${escapeHtml(_meta)}</span>` : ''}
+                </div>
+                <div class="font-semibold text-sm text-[#2C3128] truncate text-right min-w-0 flex-1">${escapeHtml(r.title)}</div>
+              </button>
+            `;
+            }
             return `
             <button type="button" data-gs-type="${r.type}" data-gs-id="${escapeHtml(r.id)}" class="w-full text-left p-3 rounded-xl hover:bg-[var(--app-soft,rgba(0,0,0,0.05))] border border-transparent hover:border-[var(--app-border,rgba(0,0,0,0.1))] transition-all flex flex-col items-start gap-1">
               <div class="flex items-center gap-2 min-w-0 max-w-full">
@@ -16895,7 +16906,14 @@
       }
 
       document.getElementById('toggleSearchDrawerBtn').addEventListener('click', openGlobalSearchModal);
-      document.getElementById('closeGlobalSearchBtn').addEventListener('click', closeGlobalSearchModal);
+      document.getElementById('closeGlobalSearchBtn').addEventListener('click', () => {
+        const inp = document.getElementById('globalSearchInput');
+        if (inp) {
+          inp.value = '';
+          inp.focus();
+        }
+        renderGlobalSearchResults();
+      });
       document.getElementById('globalSearchModal').addEventListener('click', (e) => {
         if (e.target.id === 'globalSearchModal') closeGlobalSearchModal();
       });
