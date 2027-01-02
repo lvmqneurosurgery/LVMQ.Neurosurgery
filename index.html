@@ -2333,21 +2333,60 @@
     #theoryDetailModal.th-width-compact #theoryDetailPaper { max-width: 820px; }
     #theoryDetailModal.th-width-full #theoryDetailPaper { max-width: 100%; }
 
-    /* Dynamic reading font-size scaling in Reader */
+    /* Dynamic reading font-size scaling in Reader (applies to body, boxes, tables, figures, diagrams, formulas) */
     #theoryDetailBody.theory-article-body {
       font-size: var(--th-read-fs, 14px);
     }
     #theoryDetailBody.theory-article-body p.th-p,
     #theoryDetailBody.theory-article-body .th-callout,
+    #theoryDetailBody.theory-article-body .th-callout-body,
     #theoryDetailBody.theory-article-body blockquote.th-quote,
+    #theoryDetailBody.theory-article-body details.th-toggle,
+    #theoryDetailBody.theory-article-body details.th-toggle summary,
     #theoryDetailBody.theory-article-body details.th-toggle .th-toggle-body,
-    #theoryDetailBody.theory-article-body .th-columns-block {
+    #theoryDetailBody.theory-article-body .th-columns-block,
+    #theoryDetailBody.theory-article-body .th-col-card,
+    #theoryDetailBody.theory-article-body .flex.items-start > .flex-1,
+    #theoryDetailBody.theory-article-body .th-num-marker {
       font-size: var(--th-read-fs, 14px);
     }
     #theoryDetailBody.theory-article-body h1.th-h1 { font-size: calc(var(--th-read-fs, 14px) * 1.57); }
     #theoryDetailBody.theory-article-body h2.th-h2 { font-size: calc(var(--th-read-fs, 14px) * 1.39); }
     #theoryDetailBody.theory-article-body h3.th-h3 { font-size: calc(var(--th-read-fs, 14px) * 1.18); }
-    #theoryDetailBody.theory-article-body table.th-table { font-size: calc(var(--th-read-fs, 14px) * 0.93); }
+    #theoryDetailBody.theory-article-body .th-callout-head { font-size: calc(var(--th-read-fs, 14px) * 0.94); }
+    #theoryDetailBody.theory-article-body .th-callout-head svg { width: calc(var(--th-read-fs, 14px) * 1.07); height: calc(var(--th-read-fs, 14px) * 1.07); }
+    #theoryDetailBody.theory-article-body .th-col-card-title { font-size: calc(var(--th-read-fs, 14px) * 1.02); }
+    #theoryDetailBody.theory-article-body .th-col-mini-callout { font-size: calc(var(--th-read-fs, 14px) * 0.93); }
+    #theoryDetailBody.theory-article-body table.th-table,
+    #theoryDetailBody.theory-article-body table.th-table th,
+    #theoryDetailBody.theory-article-body table.th-table td,
+    #theoryDetailBody.theory-article-body table.th-table p,
+    #theoryDetailBody.theory-article-body table.th-table .flex.items-start > .flex-1 {
+      font-size: calc(var(--th-read-fs, 14px) * 0.93) !important;
+    }
+    #theoryDetailBody.theory-article-body .th-table-caption { font-size: calc(var(--th-read-fs, 14px) * 0.92) !important; }
+    #theoryDetailBody.theory-article-body .th-table-note { font-size: calc(var(--th-read-fs, 14px) * 0.86) !important; }
+    #theoryDetailBody.theory-article-body figure.th-image figcaption,
+    #theoryDetailBody.theory-article-body figure.th-fig-group figcaption,
+    #theoryDetailBody.theory-article-body .th-col-card figure.th-col-img figcaption {
+      font-size: calc(var(--th-read-fs, 14px) * 0.86) !important;
+    }
+    #theoryDetailBody.theory-article-body figure.th-image figcaption .th-fig-title,
+    #theoryDetailBody.theory-article-body figure.th-fig-group figcaption .th-fig-title {
+      font-size: calc(var(--th-read-fs, 14px) * 0.90) !important;
+    }
+    #theoryDetailBody.theory-article-body figure.th-image figcaption .th-fig-note,
+    #theoryDetailBody.theory-article-body figure.th-fig-group figcaption .th-fig-note,
+    #theoryDetailBody.theory-article-body .th-fig-subcap,
+    #theoryDetailBody.theory-article-body .th-formula-note {
+      font-size: calc(var(--th-read-fs, 14px) * 0.84) !important;
+    }
+    #theoryDetailBody.theory-article-body .th-fig-badge {
+      font-size: calc(var(--th-read-fs, 14px) * 0.82) !important;
+    }
+    #theoryDetailBody.theory-article-body .th-formula-expr {
+      font-size: calc(var(--th-read-fs, 14px) * 1.18) !important;
+    }
 
     /* Pinned TOC Sidebar on PC (>= 1024px) */
     @media (min-width: 1024px) {
@@ -2471,7 +2510,7 @@
       }
     }
 
-    /* === SEMANTIC CALLOUT VARIANTS (100% Theme-Aligned c1/c2/c3 + neutral) === */
+    /* === UNIFIED BOX FORMAT & THEME-SET COLORS (Callout / Quote / Toggle) === */
     .th-callout-head {
       display: flex;
       align-items: center;
@@ -2481,72 +2520,87 @@
       letter-spacing: 0.01em;
       margin-bottom: 5px;
       line-height: 1.35;
+      color: var(--th-box-accent, var(--app-c1, #0066CC));
     }
     .th-callout-head svg {
       width: 15px;
       height: 15px;
       flex-shrink: 0;
     }
-    .th-callout[data-callout-variant="note"],
-    .th-callout:not([data-callout-variant]) {
+    .th-callout {
       --th-box-accent: var(--app-c1, #0066CC);
+      --th-box-bg: color-mix(in srgb, var(--app-c1, #0066CC) 11%, transparent);
       border: 0 !important;
-      border-left: 4px solid var(--app-c1, #0066CC) !important;
-      background-color: color-mix(in srgb, var(--app-c1, #0066CC) 11%, transparent) !important;
+      border-left: 4px solid var(--th-box-accent) !important;
+      background-color: var(--th-box-bg) !important;
       border-radius: 0 12px 12px 0 !important;
       padding: 10px 14px !important;
     }
-    .th-callout[data-callout-variant="note"] .th-callout-head { color: var(--app-c1, #0066CC); }
-
-    .th-callout[data-callout-variant="pearl"] {
+    .theory-article-body blockquote.th-quote,
+    #theoryEditorBlocksContainer .th-quote {
       --th-box-accent: var(--app-c2, #8FD01A);
-      border: 1px solid color-mix(in srgb, var(--app-c2, #8FD01A) 32%, transparent) !important;
-      border-left: 4.5px solid var(--app-c2, #8FD01A) !important;
-      background-color: color-mix(in srgb, var(--app-c2, #8FD01A) 13%, transparent) !important;
+      --th-box-bg: color-mix(in srgb, var(--app-c2, #8FD01A) 13%, transparent);
+      border: 0 !important;
+      border-left: 4px solid var(--th-box-accent) !important;
+      background-color: var(--th-box-bg) !important;
+      border-radius: 0 12px 12px 0 !important;
+      padding: 10px 14px !important;
+      font-style: italic;
+    }
+    .theory-article-body details.th-toggle,
+    #theoryEditorBlocksContainer .th-toggle-box {
+      --th-box-accent: color-mix(in srgb, var(--theory-body-color, #2C3128) 28%, transparent);
+      --th-box-bg: color-mix(in srgb, var(--app-bg, #FAF5E8) 45%, transparent);
+      border: 0 !important;
+      border-left: 4px solid var(--th-box-accent) !important;
+      background-color: var(--th-box-bg) !important;
       border-radius: 0 12px 12px 0 !important;
       padding: 10px 14px !important;
     }
-    .th-callout[data-callout-variant="pearl"] .th-callout-head { color: var(--app-c2, #8FD01A); }
-
-    .th-callout[data-callout-variant="warning"] {
-      --th-box-accent: var(--app-c3, #614B3F);
-      border: 1.5px solid color-mix(in srgb, var(--app-c3, #614B3F) 55%, transparent) !important;
-      border-left: 5px solid var(--app-c3, #614B3F) !important;
-      background-color: color-mix(in srgb, var(--app-c3, #614B3F) 13%, transparent) !important;
-      border-radius: 10px !important;
-      padding: 10px 14px !important;
-    }
-    .th-callout[data-callout-variant="warning"] .th-callout-head { color: var(--app-c3, #614B3F); }
-
-    .th-callout[data-callout-variant="case"] {
-      --th-box-accent: var(--app-c3, #614B3F);
-      border: 1.5px solid color-mix(in srgb, var(--theory-body-color, #2C3128) 20%, transparent) !important;
-      background-color: color-mix(in srgb, var(--app-bg, #FAF5E8) 55%, transparent) !important;
-      border-radius: 14px !important;
-      padding: 0 !important;
-      overflow: hidden;
-    }
-    .th-callout[data-callout-variant="case"] .th-callout-head {
-      background-color: color-mix(in srgb, var(--app-c3, #614B3F) 16%, transparent);
-      color: var(--app-c3, #614B3F);
-      padding: 7px 14px;
-      margin-bottom: 0;
-      border-bottom: 1px solid color-mix(in srgb, var(--theory-body-color, #2C3128) 12%, transparent);
-    }
-    .th-callout[data-callout-variant="case"] .th-callout-body {
-      padding: 10px 14px;
-    }
-
-    .th-callout[data-callout-variant="summary"] {
+    /* Theme-set color overrides for any box (Callout, Quote, Toggle) */
+    .th-callout[data-box-color="c1"],
+    blockquote.th-quote[data-box-color="c1"],
+    .th-quote[data-box-color="c1"],
+    details.th-toggle[data-box-color="c1"],
+    .th-toggle-box[data-box-color="c1"] {
       --th-box-accent: var(--app-c1, #0066CC);
-      border: 0 !important;
-      border-top: 2px solid var(--app-c1, #0066CC) !important;
-      border-bottom: 2px solid var(--app-c1, #0066CC) !important;
-      background-color: color-mix(in srgb, var(--app-bg, #FAF5E8) 68%, transparent) !important;
-      border-radius: 6px !important;
-      padding: 10px 14px !important;
+      --th-box-bg: color-mix(in srgb, var(--app-c1, #0066CC) 11%, transparent);
     }
-    .th-callout[data-callout-variant="summary"] .th-callout-head { color: var(--app-c1, #0066CC); }
+    .th-callout[data-box-color="c2"],
+    blockquote.th-quote[data-box-color="c2"],
+    .th-quote[data-box-color="c2"],
+    details.th-toggle[data-box-color="c2"],
+    .th-toggle-box[data-box-color="c2"] {
+      --th-box-accent: var(--app-c2, #8FD01A);
+      --th-box-bg: color-mix(in srgb, var(--app-c2, #8FD01A) 13%, transparent);
+    }
+    .th-callout[data-box-color="c3"],
+    blockquote.th-quote[data-box-color="c3"],
+    .th-quote[data-box-color="c3"],
+    details.th-toggle[data-box-color="c3"],
+    .th-toggle-box[data-box-color="c3"] {
+      --th-box-accent: var(--app-c3, #614B3F);
+      --th-box-bg: color-mix(in srgb, var(--app-c3, #614B3F) 12%, transparent);
+    }
+    .th-callout[data-box-color="neutral"],
+    blockquote.th-quote[data-box-color="neutral"],
+    .th-quote[data-box-color="neutral"],
+    details.th-toggle[data-box-color="neutral"],
+    .th-toggle-box[data-box-color="neutral"] {
+      --th-box-accent: color-mix(in srgb, var(--theory-body-color, #2C3128) 28%, transparent);
+      --th-box-bg: color-mix(in srgb, var(--app-bg, #FAF5E8) 48%, transparent);
+    }
+    .th-callout[data-box-color="neutral"] .th-callout-head {
+      color: var(--theory-body-color, #2C3128);
+    }
+    details.th-toggle[data-box-color="c1"] > summary::before,
+    .th-toggle-box[data-box-color="c1"] [data-th-toggle-flip] { color: var(--app-c1, #0066CC) !important; }
+    details.th-toggle[data-box-color="c2"] > summary::before,
+    .th-toggle-box[data-box-color="c2"] [data-th-toggle-flip] { color: var(--app-c2, #8FD01A) !important; }
+    details.th-toggle[data-box-color="c3"] > summary::before,
+    .th-toggle-box[data-box-color="c3"] [data-th-toggle-flip] { color: var(--app-c3, #614B3F) !important; }
+    details.th-toggle[data-box-color="neutral"] > summary::before,
+    .th-toggle-box[data-box-color="neutral"] [data-th-toggle-flip] { color: var(--app-c2, #8FD01A) !important; }
 
     /* === MULTI-PANEL FIGURE GROUP (A, B, C, D...) === */
     .theory-article-body figure.th-fig-group,
@@ -4815,7 +4869,14 @@
               <svg id="theoryDetailThemeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
             </button>
             <div class="relative inline-flex items-center">
-              <button id="theoryReaderPrefsBtn" type="button" class="th-cm-bar-btn shrink-0 font-bold text-[12px]" style="background-color: var(--app-surface, #FFFFFF) !important; color: var(--theory-body-color, #2C3128);" title="Tùy chọn đọc &amp; Tìm trong bài" aria-label="Tùy chọn đọc">Aa</button>
+              <button id="theoryReaderPrefsBtn" type="button" class="th-cm-bar-btn shrink-0" style="background-color: var(--app-surface, #FFFFFF) !important; color: var(--theory-body-color, #2C3128);" title="Cỡ chữ &amp; Giàn trang" aria-label="Cỡ chữ và Giàn trang">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4">
+                  <path d="M3.5 18 7.8 6.5a.2.2 0 0 1 .4 0L12.5 18"></path>
+                  <line x1="5" y1="14.5" x2="11" y2="14.5"></line>
+                  <path d="M15.2 12.2c.6-.7 1.5-1.1 2.5-1.1 1.7 0 2.8 1 2.8 2.6V18"></path>
+                  <path d="M20.5 15.1h-2.7c-1.5 0-2.6.6-2.6 1.5s1 1.4 2.2 1.4c1.3 0 2.4-.6 3.1-1.6"></path>
+                </svg>
+              </button>
               <div id="theoryReaderPrefsPop" class="hidden absolute top-full left-1/2 -translate-x-1/2 mt-2 w-64 max-w-[calc(100vw-24px)] rounded-2xl shadow-2xl p-3 z-[85] space-y-2.5 text-xs" style="background-color: var(--app-surface, #FFFFFF); color: var(--theory-body-color, #2C3128); border: 1px solid color-mix(in srgb, var(--theory-body-color, #2C3128) 14%, transparent);">
                 <div class="space-y-1">
                   <div class="text-[10px] font-semibold uppercase tracking-wider opacity-60">Cỡ chữ đọc</div>
@@ -4826,25 +4887,23 @@
                   </div>
                 </div>
                 <div class="hidden md:block space-y-1">
-                  <div class="text-[10px] font-semibold uppercase tracking-wider opacity-60">Khung trang PC</div>
-                  <div class="grid grid-cols-3 gap-1 p-1 rounded-xl" style="background-color: color-mix(in srgb, var(--theory-body-color, #2C3128) 6%, transparent);">
-                    <button type="button" data-th-read-width="compact" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold transition-colors">Gọn</button>
-                    <button type="button" data-th-read-width="standard" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold transition-colors">Chuẩn</button>
-                    <button type="button" data-th-read-width="full" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold transition-colors">Tràn</button>
+                  <div class="text-[10px] font-semibold uppercase tracking-wider opacity-60">Giàn trang</div>
+                  <div class="flex items-center gap-1.5">
+                    <div class="flex-1 grid grid-cols-3 gap-1 p-1 rounded-xl" style="background-color: color-mix(in srgb, var(--theory-body-color, #2C3128) 6%, transparent);">
+                      <button type="button" data-th-read-width="compact" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold transition-colors">Gọn</button>
+                      <button type="button" data-th-read-width="standard" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold transition-colors">Chuẩn</button>
+                      <button type="button" data-th-read-width="full" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold transition-colors">Tràn</button>
+                    </div>
+                    <button type="button" id="theoryReadAutoPackBtn" class="w-9 h-9 rounded-xl inline-flex items-center justify-center shrink-0 transition-colors" style="background-color: var(--app-c1, #0066CC); color: var(--app-c1-on, #FFFFFF);" title="Tự ghép ảnh &amp; bảng trên PC (Đang bật)" aria-label="Tự ghép ảnh và bảng trên PC">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>
+                    </button>
                   </div>
-                </div>
-                <div class="hidden md:flex items-center justify-between gap-2 pt-0.5">
-                  <span class="font-medium text-[11.5px]">Tự ghép ảnh &amp; bảng PC</span>
-                  <button type="button" id="theoryReadAutoPackBtn" class="h-7 px-2.5 rounded-full text-[11px] font-semibold transition-colors" style="background-color: var(--app-c1, #0066CC); color: var(--app-c1-on, #FFFFFF);">Đang bật</button>
-                </div>
-                <div class="pt-1.5 border-t border-black/10">
-                  <button type="button" id="theoryOpenSearchBarBtn" class="w-full h-8 px-3 rounded-xl flex items-center justify-center gap-1.5 font-semibold text-[11.5px] transition-opacity hover:opacity-90" style="background-color: color-mix(in srgb, var(--app-c1, #0066CC) 12%, transparent); color: var(--app-c1, #0066CC);">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3.5 h-3.5"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                    <span>Tìm từ khóa trong bài</span>
-                  </button>
                 </div>
               </div>
             </div>
+            <button id="theoryOpenSearchBarBtn" type="button" class="th-cm-bar-btn shrink-0" style="background-color: var(--app-surface, #FFFFFF) !important; color: var(--theory-body-color, #2C3128);" title="Tìm từ khóa trong bài (Ctrl+F)" aria-label="Tìm từ khóa trong bài">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            </button>
             <button id="theoryCmToggleBtn" type="button" class="th-cm-bar-btn shrink-0" style="background-color: var(--app-surface, #FFFFFF) !important; color: var(--theory-body-color, #2C3128); opacity: 1;" title="Đang hiện tất cả comment (bấm để ẩn)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
             <button id="theoryCmModeBtn" type="button" class="th-cm-bar-btn shrink-0" style="background-color: var(--app-surface, #FFFFFF); color: var(--theory-body-color, #2C3128);" title="Chế độ Xem (bấm để bật Comment)">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="M8 10h8"></path><path d="M8 14h4"></path></svg>
@@ -5319,60 +5378,20 @@
       <button type="button" data-th-pick-size="22" class="h-8 px-2.5 rounded-xl hover:bg-black/5 text-xs font-bold">22</button>
     </div>
 
-    <!-- Medical & Math Symbols Popover (100% offline) -->
-    <div id="theorySymbolPopover" class="fixed z-[66] w-[min(316px,calc(100vw-16px))] rounded-2xl border border-black/10 shadow-2xl p-2.5 space-y-2 text-xs hidden" style="bottom: 60px; left: 16px;">
-      <div class="flex items-center justify-between px-1">
-        <span class="text-[10px] font-bold uppercase tracking-wider opacity-60">Ký tự y khoa &amp; toán học</span>
-        <button type="button" id="closeTheorySymbolPopoverBtn" class="w-6 h-6 rounded-full hover:bg-black/5 inline-flex items-center justify-center opacity-70" title="Đóng">✕</button>
+    <!-- Medical & Math Symbols Popover (100% offline, searchable, recent-first) -->
+    <div id="theorySymbolPopover" class="fixed z-[66] w-[min(324px,calc(100vw-16px))] rounded-2xl border border-black/10 shadow-2xl p-2.5 space-y-2 text-xs hidden" style="bottom: 60px; left: 16px;">
+      <div class="flex items-center gap-1.5">
+        <div class="relative flex-1 min-w-0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 opacity-50 pointer-events-none"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input id="theorySymbolSearchInput" type="search" autocomplete="off" placeholder="Tìm ký tự (VD: alpha, mui ten, mmHg, do)..." class="w-full h-8 pl-8 pr-2.5 rounded-xl text-[11.5px] focus:outline-none" style="background-color: color-mix(in srgb, var(--theory-body-color, #2C3128) 6%, transparent); color: var(--theory-body-color, #2C3128);">
+        </div>
+        <button type="button" id="closeTheorySymbolPopoverBtn" class="w-7 h-7 rounded-full hover:bg-black/5 inline-flex items-center justify-center opacity-70 shrink-0" title="Đóng">✕</button>
       </div>
-      <div class="space-y-1.5">
-        <div class="flex flex-wrap gap-0.5">
-          <button type="button" data-th-sym="α" class="th-sym-btn">α</button>
-          <button type="button" data-th-sym="β" class="th-sym-btn">β</button>
-          <button type="button" data-th-sym="γ" class="th-sym-btn">γ</button>
-          <button type="button" data-th-sym="δ" class="th-sym-btn">δ</button>
-          <button type="button" data-th-sym="θ" class="th-sym-btn">θ</button>
-          <button type="button" data-th-sym="λ" class="th-sym-btn">λ</button>
-          <button type="button" data-th-sym="μ" class="th-sym-btn">μ</button>
-          <button type="button" data-th-sym="π" class="th-sym-btn">π</button>
-          <button type="button" data-th-sym="σ" class="th-sym-btn">σ</button>
-          <button type="button" data-th-sym="ω" class="th-sym-btn">ω</button>
-          <button type="button" data-th-sym="Δ" class="th-sym-btn">Δ</button>
-          <button type="button" data-th-sym="Ω" class="th-sym-btn">Ω</button>
-        </div>
-        <div class="flex flex-wrap gap-0.5 pt-1 border-t border-black/10">
-          <button type="button" data-th-sym="±" class="th-sym-btn">±</button>
-          <button type="button" data-th-sym="≤" class="th-sym-btn">≤</button>
-          <button type="button" data-th-sym="≥" class="th-sym-btn">≥</button>
-          <button type="button" data-th-sym="≈" class="th-sym-btn">≈</button>
-          <button type="button" data-th-sym="≠" class="th-sym-btn">≠</button>
-          <button type="button" data-th-sym="×" class="th-sym-btn">×</button>
-          <button type="button" data-th-sym="÷" class="th-sym-btn">÷</button>
-          <button type="button" data-th-sym="−" class="th-sym-btn">−</button>
-          <button type="button" data-th-sym="√" class="th-sym-btn">√</button>
-          <button type="button" data-th-sym="°" class="th-sym-btn">°</button>
-          <button type="button" data-th-sym="‰" class="th-sym-btn">‰</button>
-          <button type="button" data-th-sym="∞" class="th-sym-btn">∞</button>
-        </div>
-        <div class="flex flex-wrap gap-0.5 pt-1 border-t border-black/10">
-          <button type="button" data-th-sym="→" class="th-sym-btn">→</button>
-          <button type="button" data-th-sym="←" class="th-sym-btn">←</button>
-          <button type="button" data-th-sym="↔" class="th-sym-btn">↔</button>
-          <button type="button" data-th-sym="↑" class="th-sym-btn">↑</button>
-          <button type="button" data-th-sym="↓" class="th-sym-btn">↓</button>
-          <button type="button" data-th-sym="⇒" class="th-sym-btn">⇒</button>
-          <button type="button" data-th-sym="cm²" class="th-sym-btn text-[11px]">cm²</button>
-          <button type="button" data-th-sym="mm³" class="th-sym-btn text-[11px]">mm³</button>
-          <button type="button" data-th-sym="µg" class="th-sym-btn text-[11px]">µg</button>
-          <button type="button" data-th-sym="mmHg" class="th-sym-btn text-[11px]">mmHg</button>
-          <button type="button" data-th-sym="H₂O" class="th-sym-btn text-[11px]">H₂O</button>
-          <button type="button" data-th-sym="O₂" class="th-sym-btn text-[11px]">O₂</button>
-          <button type="button" data-th-sym="CO₂" class="th-sym-btn text-[11px]">CO₂</button>
-          <button type="button" data-th-sym="Na⁺" class="th-sym-btn text-[11px]">Na⁺</button>
-          <button type="button" data-th-sym="K⁺" class="th-sym-btn text-[11px]">K⁺</button>
-          <button type="button" data-th-sym="Ca²⁺" class="th-sym-btn text-[11px]">Ca²⁺</button>
-        </div>
+      <div class="flex items-center justify-between px-0.5 text-[10px] font-semibold uppercase tracking-wider opacity-60">
+        <span id="theorySymbolSectionLabel">Gần đây &amp; Hay dùng</span>
+        <span id="theorySymbolCountHint" class="normal-case font-normal opacity-80">110+ ký tự</span>
       </div>
+      <div id="theorySymbolGrid" class="flex flex-wrap gap-1 max-h-[196px] overflow-y-auto custom-scroll"></div>
     </div>
 
     <!-- Floating Slash Command Menu -->
@@ -14834,7 +14853,7 @@
       function sanitizeTheoryInlineHtml(html) {
         if (!html) return '';
         const div = document.createElement('div');
-        div.innerHTML = String(html);
+        div.innerHTML = String(html).replace(/\u200B/g, '');
         const allowed = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'SUB', 'SUP', 'SPAN', 'BR', 'FONT']);
         function clean(node) {
           Array.from(node.childNodes).forEach(ch => {
@@ -15460,19 +15479,22 @@
             parts.push(`<p data-th-bidx="${i}" class="th-p${clrCls}"${st ? ` style="${st}"` : ''}>${getTheoryBlockInnerHtml(b, 'text')}${brineStarHtml(b)}</p>`);
           } else if (b.type === 'toggle') {
             const isOpen = b.open !== false;
-            parts.push(`<details data-th-bidx="${i}"${layoutAttr} class="th-toggle" ${isOpen ? 'open' : ''} style="border:0 !important;border-left:4px solid color-mix(in srgb,var(--theory-body-color,#2C3128) 28%,transparent) !important;border-radius:0 12px 12px 0 !important;background-color:color-mix(in srgb,var(--app-bg,#FAF5E8) 45%,transparent) !important;padding:10px 14px !important;"><summary data-th-togglesum="${i}" class="${clrCls}"${st ? ` style="${st}"` : ''}>${getTheoryBlockInnerHtml(b, 'title') || 'Mục mở rộng'}</summary><div data-th-togglebody="${i}" class="th-toggle-body${clrCls}"${st ? ` style="${st}"` : ''}>${renderTheoryBoxContentHtml(b)}</div></details>`);
+            const boxClr = (['c1', 'c2', 'c3', 'neutral'].includes(b.boxColor)) ? b.boxColor : 'neutral';
+            parts.push(`<details data-th-bidx="${i}" data-box-color="${boxClr}"${layoutAttr} class="th-toggle" ${isOpen ? 'open' : ''}><summary data-th-togglesum="${i}" class="${clrCls}"${st ? ` style="${st}"` : ''}>${getTheoryBlockInnerHtml(b, 'title') || 'Mục mở rộng'}</summary><div data-th-togglebody="${i}" class="th-toggle-body${clrCls}"${st ? ` style="${st}"` : ''}>${renderTheoryBoxContentHtml(b)}</div></details>`);
           } else if (b.type === 'callout') {
             const variant = normalizeTheoryCalloutVariant(b.variant);
             const vMeta = THEORY_CALLOUT_VARIANTS[variant] || THEORY_CALLOUT_VARIANTS.note;
+            const boxClr = (['c1', 'c2', 'c3', 'neutral'].includes(b.boxColor)) ? b.boxColor : 'c1';
             const cTitle = (b.title !== undefined && b.title !== null && String(b.title).trim() !== '')
               ? String(b.title).trim()
               : (variant !== 'note' ? vMeta.defaultTitle : '');
             const headHtml = cTitle
               ? `<div class="th-callout-head">${vMeta.icon}<span>${escapeHtml(cTitle)}</span></div>`
               : '';
-            parts.push(`<div data-th-bidx="${i}" data-callout-variant="${variant}"${layoutAttr} class="th-callout${clrCls}"${st ? ` style="${st}"` : ''}>${headHtml}<div class="th-callout-body">${renderTheoryBoxContentHtml(b)}</div></div>`);
+            parts.push(`<div data-th-bidx="${i}" data-callout-variant="${variant}" data-box-color="${boxClr}"${layoutAttr} class="th-callout${clrCls}"${st ? ` style="${st}"` : ''}>${headHtml}<div class="th-callout-body">${renderTheoryBoxContentHtml(b)}</div></div>`);
           } else if (b.type === 'quote') {
-            parts.push(`<blockquote data-th-bidx="${i}"${layoutAttr} class="th-quote${clrCls}" style="border-left:4px solid var(--app-c2,#8FD01A) !important;border-left-color:var(--app-c2,#8FD01A) !important;background-color:color-mix(in srgb,var(--app-c2,#8FD01A) 14%,transparent) !important;border-radius:0 12px 12px 0 !important;padding:10px 14px !important;font-style:italic;${st}">${renderTheoryBoxContentHtml(b)}</blockquote>`);
+            const boxClr = (['c1', 'c2', 'c3', 'neutral'].includes(b.boxColor)) ? b.boxColor : 'c2';
+            parts.push(`<blockquote data-th-bidx="${i}" data-box-color="${boxClr}"${layoutAttr} class="th-quote${clrCls}"${st ? ` style="${st}"` : ''}>${renderTheoryBoxContentHtml(b)}</blockquote>`);
           } else if (b.type === 'table') {
             const rInfo = refMap.byIdx[i];
             const tblRawCap = stripTheoryCaptionPrefix(b.caption || '');
@@ -16362,27 +16384,41 @@
               <div contenteditable="true" data-th-field="text" data-th-idx="${idx}" data-placeholder="Việc cần làm..." class="th-ce flex-1${clrClass}" style="${customSz}${b.checked ? 'text-decoration:line-through;opacity:0.6;' : ''}">${getTheoryBlockInnerHtml(b, 'text')}</div>
             </div>`;
           } else if (b.type === 'toggle') {
+            const boxClr = (['c1', 'c2', 'c3', 'neutral'].includes(b.boxColor)) ? b.boxColor : 'neutral';
+            const _boxSw = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border border-black/10" title="Màu khung theo Theme">
+              <button type="button" data-th-box-color="${idx}:c1" class="w-3.5 h-3.5 rounded-full border border-white shadow-sm${boxClr === 'c1' ? ' ring-2 ring-black/50' : ''}" style="background-color:var(--app-c1,#0066CC);" title="Màu 1"></button>
+              <button type="button" data-th-box-color="${idx}:c2" class="w-3.5 h-3.5 rounded-full border border-white shadow-sm${boxClr === 'c2' ? ' ring-2 ring-black/50' : ''}" style="background-color:var(--app-c2,#8FD01A);" title="Màu 2"></button>
+              <button type="button" data-th-box-color="${idx}:c3" class="w-3.5 h-3.5 rounded-full border border-white shadow-sm${boxClr === 'c3' ? ' ring-2 ring-black/50' : ''}" style="background-color:var(--app-c3,#614B3F);" title="Màu 3"></button>
+              <button type="button" data-th-box-color="${idx}:neutral" class="w-3.5 h-3.5 rounded-full border border-black/20${boxClr === 'neutral' ? ' ring-2 ring-black/50' : ''}" style="background-color:rgba(128,128,128,0.28);" title="Xám trung tính"></button>
+            </span>`;
             inner = `<div class="space-y-1">
-              <div class="th-toggle-box px-3.5 py-2.5 space-y-1" style="border:0 !important;border-left:4px solid color-mix(in srgb,var(--theory-body-color,#2C3128) 28%,transparent) !important;border-radius:0 12px 12px 0 !important;background-color:color-mix(in srgb,var(--app-bg,#FAF5E8) 45%,transparent) !important;">
+              <div class="th-toggle-box space-y-1" data-box-color="${boxClr}">
                 <div class="flex items-start gap-2">
-                  <button type="button" data-th-toggle-flip="${idx}" class="select-none shrink-0 leading-none text-[19px] transition-transform" style="color:var(--app-c2,#8FD01A) !important;transform:rotate(${b.open !== false ? '90deg' : '0deg'});">▸</button>
+                  <button type="button" data-th-toggle-flip="${idx}" class="select-none shrink-0 leading-none text-[19px] transition-transform" style="transform:rotate(${b.open !== false ? '90deg' : '0deg'});">▸</button>
                   <div contenteditable="true" data-th-field="title" data-th-idx="${idx}" data-placeholder="Tiêu đề mục thu gọn/mở rộng..." class="th-ce flex-1 font-semibold${clrClass}" style="${customSz}">${getTheoryBlockInnerHtml(b, 'title')}</div>
                 </div>
                 <div class="pl-5 pt-1 ${b.open !== false ? '' : 'hidden'}">
                   ${renderTheoryEditorChildrenHtml(b, idx)}
                 </div>
               </div>
-              <div class="flex flex-wrap items-center gap-1.5 text-[11px]">${renderTheoryLayoutChipsHtml(idx, b.layout, true)}</div>
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px]">${_boxSw}${renderTheoryLayoutChipsHtml(idx, b.layout, true)}</div>
             </div>`;
           } else if (b.type === 'callout') {
             const variant = normalizeTheoryCalloutVariant(b.variant);
             const vMeta = THEORY_CALLOUT_VARIANTS[variant] || THEORY_CALLOUT_VARIANTS.note;
+            const boxClr = (['c1', 'c2', 'c3', 'neutral'].includes(b.boxColor)) ? b.boxColor : 'c1';
             const cTitleVal = b.title !== undefined && b.title !== null ? String(b.title) : (variant !== 'note' ? vMeta.defaultTitle : '');
             const varBtns = Object.entries(THEORY_CALLOUT_VARIANTS).map(([vk, vm]) =>
               `<button type="button" data-th-callout-var="${idx}:${vk}" class="h-[22px] px-2 rounded-full text-[10.5px] font-semibold border transition-colors" style="${variant === vk ? 'background:var(--app-c1);color:var(--app-c1-on,#fff);border-color:var(--app-c1);' : 'border-color:rgba(128,128,128,0.28);'}">${vm.label}</button>`
             ).join('');
+            const _boxSw = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border border-black/10" title="Màu khung theo Theme">
+              <button type="button" data-th-box-color="${idx}:c1" class="w-3.5 h-3.5 rounded-full border border-white shadow-sm${boxClr === 'c1' ? ' ring-2 ring-black/50' : ''}" style="background-color:var(--app-c1,#0066CC);" title="Màu 1"></button>
+              <button type="button" data-th-box-color="${idx}:c2" class="w-3.5 h-3.5 rounded-full border border-white shadow-sm${boxClr === 'c2' ? ' ring-2 ring-black/50' : ''}" style="background-color:var(--app-c2,#8FD01A);" title="Màu 2"></button>
+              <button type="button" data-th-box-color="${idx}:c3" class="w-3.5 h-3.5 rounded-full border border-white shadow-sm${boxClr === 'c3' ? ' ring-2 ring-black/50' : ''}" style="background-color:var(--app-c3,#614B3F);" title="Màu 3"></button>
+              <button type="button" data-th-box-color="${idx}:neutral" class="w-3.5 h-3.5 rounded-full border border-black/20${boxClr === 'neutral' ? ' ring-2 ring-black/50' : ''}" style="background-color:rgba(128,128,128,0.28);" title="Xám trung tính"></button>
+            </span>`;
             inner = `<div class="space-y-1">
-              <div class="th-callout" data-callout-variant="${variant}">
+              <div class="th-callout" data-callout-variant="${variant}" data-box-color="${boxClr}">
                 <div class="th-callout-head">
                   ${vMeta.icon}
                   <input type="text" data-th-field="title" data-th-idx="${idx}" value="${escapeHtml(cTitleVal)}" placeholder="Tiêu đề hộp (để trống nếu không cần)..." class="flex-1 min-w-0 bg-transparent border-0 focus:outline-none font-bold text-[13px]" style="color:inherit !important;background:transparent !important;border:0 !important;padding:0 !important;">
@@ -16391,15 +16427,23 @@
               </div>
               <div class="flex flex-wrap items-center gap-1 pt-0.5">
                 ${varBtns}
+                ${_boxSw}
                 ${renderTheoryLayoutChipsHtml(idx, b.layout, true)}
               </div>
             </div>`;
           } else if (b.type === 'quote') {
+            const boxClr = (['c1', 'c2', 'c3', 'neutral'].includes(b.boxColor)) ? b.boxColor : 'c2';
+            const _boxSw = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border border-black/10" title="Màu khung theo Theme">
+              <button type="button" data-th-box-color="${idx}:c1" class="w-3.5 h-3.5 rounded-full border border-white shadow-sm${boxClr === 'c1' ? ' ring-2 ring-black/50' : ''}" style="background-color:var(--app-c1,#0066CC);" title="Màu 1"></button>
+              <button type="button" data-th-box-color="${idx}:c2" class="w-3.5 h-3.5 rounded-full border border-white shadow-sm${boxClr === 'c2' ? ' ring-2 ring-black/50' : ''}" style="background-color:var(--app-c2,#8FD01A);" title="Màu 2"></button>
+              <button type="button" data-th-box-color="${idx}:c3" class="w-3.5 h-3.5 rounded-full border border-white shadow-sm${boxClr === 'c3' ? ' ring-2 ring-black/50' : ''}" style="background-color:var(--app-c3,#614B3F);" title="Màu 3"></button>
+              <button type="button" data-th-box-color="${idx}:neutral" class="w-3.5 h-3.5 rounded-full border border-black/20${boxClr === 'neutral' ? ' ring-2 ring-black/50' : ''}" style="background-color:rgba(128,128,128,0.28);" title="Xám trung tính"></button>
+            </span>`;
             inner = `<div class="space-y-1">
-              <div class="th-quote italic" style="border-left:4px solid var(--app-c2,#8FD01A) !important;border-left-color:var(--app-c2,#8FD01A) !important;background-color:color-mix(in srgb,var(--app-c2,#8FD01A) 14%,transparent) !important;border-radius:0 12px 12px 0 !important;padding:10px 14px !important;">
+              <div class="th-quote italic" data-box-color="${boxClr}">
                 ${renderTheoryEditorChildrenHtml(b, idx)}
               </div>
-              <div class="flex flex-wrap items-center gap-1.5 text-[11px]">${renderTheoryLayoutChipsHtml(idx, b.layout, true)}</div>
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px]">${_boxSw}${renderTheoryLayoutChipsHtml(idx, b.layout, true)}</div>
             </div>`;
           } else if (b.type === 'table') {
             const hRows = Array.isArray(b.headerRows) ? b.headerRows : (b.headerRow === false ? [] : [0]);
@@ -20339,27 +20383,82 @@
           const pop = document.getElementById('theorySymbolPopover');
           if (!pop) return;
           const wasHidden = pop.classList.contains('hidden');
+          if (wasHidden && typeof window._captureTheorySymSelection === 'function') window._captureTheorySymSelection();
           hideTheoryEditorPopovers();
-          if (wasHidden) positionPopoverAboveBottomBar(pop, symOpenBtn);
+          if (wasHidden) {
+            if (typeof window._renderTheorySymbolGrid === 'function') window._renderTheorySymbolGrid('');
+            const sInp = document.getElementById('theorySymbolSearchInput');
+            if (sInp) sInp.value = '';
+            positionPopoverAboveBottomBar(pop, symOpenBtn);
+          }
           return;
         }
         const inlBtn = e.target.closest('[data-th-inline]');
         if (inlBtn) {
           const cmd = inlBtn.dataset.thInline;
-          try { document.execCommand(cmd, false, null); } catch (_) {}
           const activeEl = document.activeElement?.closest?.('[contenteditable="true"][data-th-field], [contenteditable="true"][data-th-pidx][data-th-cidx], [contenteditable="true"][data-th-cell], [contenteditable="true"][data-th-col-item]');
+          const exitSubSupTag = (tagName) => {
+            const sel = window.getSelection();
+            if (!sel || !sel.rangeCount || !sel.isCollapsed) return false;
+            let node = sel.anchorNode;
+            let tagEl = null;
+            let cur = node;
+            while (cur && cur !== activeEl && cur !== document.body) {
+              if (cur.nodeType === 1 && cur.tagName === tagName) { tagEl = cur; break; }
+              cur = cur.parentNode;
+            }
+            if (!tagEl || !tagEl.parentNode) return false;
+            const rng = sel.getRangeAt(0);
+            const afterRng = document.createRange();
+            afterRng.selectNodeContents(tagEl);
+            afterRng.setStart(rng.endContainer, rng.endOffset);
+            const tailFrag = afterRng.extractContents();
+            const hasTail = (tailFrag.textContent || '').length > 0;
+            const zws = document.createTextNode('\u200B');
+            if (hasTail) {
+              const tailTag = document.createElement(tagName.toLowerCase());
+              tailTag.appendChild(tailFrag);
+              tagEl.parentNode.insertBefore(zws, tagEl.nextSibling);
+              tagEl.parentNode.insertBefore(tailTag, zws.nextSibling);
+            } else {
+              tagEl.parentNode.insertBefore(zws, tagEl.nextSibling);
+            }
+            if (!(tagEl.textContent || '').length && !tagEl.querySelector('*')) {
+              tagEl.remove();
+            }
+            const newRng = document.createRange();
+            newRng.setStart(zws, 1);
+            newRng.collapse(true);
+            sel.removeAllRanges();
+            sel.addRange(newRng);
+            return true;
+          };
+          let handled = false;
+          if ((cmd === 'superscript' || cmd === 'subscript') && activeEl) {
+            const wantTag = cmd === 'superscript' ? 'SUP' : 'SUB';
+            const otherTag = cmd === 'superscript' ? 'SUB' : 'SUP';
+            if (exitSubSupTag(wantTag)) {
+              handled = true;
+            } else {
+              exitSubSupTag(otherTag);
+            }
+          }
+          if (!handled) {
+            try { document.execCommand(cmd, false, null); } catch (_) {}
+          }
           if (activeEl) {
             if (activeEl.hasAttribute('data-th-col-item')) {
               const [bi, ci, ii] = activeEl.dataset.thColItem.split(':').map(Number);
               const it = theoryEditorBlocks[bi]?.cols?.[ci]?.items?.[ii];
               if (it) {
                 it.html = sanitizeTheoryInlineHtml(activeEl.innerHTML);
-                it.text = (activeEl.innerText || '').replace(/\n$/, '');
+                it.text = (activeEl.innerText || '').replace(/\u200B/g, '').replace(/\n$/, '');
               }
             } else {
               saveCurrentTheoryCeBlock(activeEl);
             }
           }
+          if (typeof syncTheoryInlineActive === 'function') syncTheoryInlineActive();
           return;
         }
         const turnBtn = e.target.closest('[data-th-turn]');
@@ -20589,14 +20688,48 @@
       });
 
       // Click empty bottom area of the page to append a new paragraph and focus it
-      document.getElementById('theoryEditorAppendZone').addEventListener('click', () => {
-        const last = theoryEditorBlocks[theoryEditorBlocks.length - 1];
-        if (last && (last.type === 'paragraph' || last.type === 'bullet' || last.type === 'numbered') && !last.text) {
-          renderTheoryEditorBlocks(theoryEditorBlocks.length - 1);
-        } else {
-          theoryEditorBlocks.push({ type: 'paragraph', text: '' });
-          renderTheoryEditorBlocks(theoryEditorBlocks.length - 1);
+      document.getElementById('theoryEditorAppendZone').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof _thMoveMode !== 'undefined' && _thMoveMode && typeof setTheoryMoveMode === 'function') {
+          setTheoryMoveMode(false);
         }
+        pushTheoryUndo();
+        theoryEditorBlocks.push({ type: 'paragraph', text: '' });
+        const newIdx = theoryEditorBlocks.length - 1;
+        renderTheoryEditorBlocks(newIdx);
+        requestAnimationFrame(() => {
+          const row = document.querySelector(`#theoryEditorBlocksContainer [data-th-row="${newIdx}"]`);
+          const ce = row ? row.querySelector('[contenteditable="true"]') : null;
+          if (ce) {
+            ce.focus();
+            try { ce.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
+          }
+        });
+      });
+
+      function syncTheoryInlineActive() {
+        const ov = document.getElementById('theoryEditorOverlay');
+        if (!ov || ov.classList.contains('hidden')) return;
+        const sel = window.getSelection();
+        let inSup = false, inSub = false;
+        if (sel && sel.rangeCount) {
+          let cur = sel.anchorNode;
+          while (cur && cur !== document.body) {
+            if (cur.nodeType === 1) {
+              if (cur.tagName === 'SUP') inSup = true;
+              if (cur.tagName === 'SUB') inSub = true;
+            }
+            cur = cur.parentNode;
+          }
+        }
+        if (!inSup) { try { inSup = !!document.queryCommandState('superscript'); } catch (_) {} }
+        if (!inSub) { try { inSub = !!document.queryCommandState('subscript'); } catch (_) {} }
+        ov.querySelectorAll('[data-th-inline="superscript"]').forEach(b => b.classList.toggle('is-active', inSup));
+        ov.querySelectorAll('[data-th-inline="subscript"]').forEach(b => b.classList.toggle('is-active', inSub));
+      }
+      document.addEventListener('selectionchange', () => {
+        const ov = document.getElementById('theoryEditorOverlay');
+        if (ov && !ov.classList.contains('hidden')) syncTheoryInlineActive();
       });
 
       // Seamless Block Events
@@ -20659,9 +20792,132 @@
           }
         }
       });
-      // Medical Symbol Popover (keeps caret inside active contenteditable)
+
+      // Medical & Math Symbol Popover (110+ searchable symbols, compact recent/frequent default)
+      const THEORY_RECENT_SYM_KEY = 'neuro_recent_symbols_v1';
+      const THEORY_SYMBOL_CATALOG = [
+        // Frequent / Neuro & Clinical Top Picks
+        { s: '±', n: 'Cộng trừ plus minus' }, { s: '≤', n: 'Nhỏ hơn hoặc bằng leq' }, { s: '≥', n: 'Lớn hơn hoặc bằng geq' },
+        { s: '→', n: 'Mũi tên phải arrow right suy ra' }, { s: '↑', n: 'Tăng mũi tên lên up increase' }, { s: '↓', n: 'Giảm mũi tên xuống down decrease' },
+        { s: '°', n: 'Độ degree góc' }, { s: '×', n: 'Nhân multiply times' }, { s: '≈', n: 'Xấp xỉ gần bằng approx' },
+        { s: '≠', n: 'Khác không bằng not equal' }, { s: 'α', n: 'alpha anpha hy lap' }, { s: 'β', n: 'beta hy lap' },
+        { s: 'μ', n: 'mu micro vi' }, { s: 'Δ', n: 'Delta biến thiên thay đổi' }, { s: 'mmHg', n: 'milimet thủy ngân áp lực nội sọ huyết áp' },
+        { s: 'cmH₂O', n: 'centimet nước áp lực dịch não tủy' }, { s: 'cm³', n: 'cm3 thể tích máu tụ ml' }, { s: 'O₂', n: 'Oxy oxygen O2' },
+        // More Greek letters
+        { s: 'γ', n: 'gamma hy lap' }, { s: 'δ', n: 'delta nhỏ hy lap' }, { s: 'ε', n: 'epsilon hy lap' },
+        { s: 'ζ', n: 'zeta hy lap' }, { s: 'η', n: 'eta hy lap' }, { s: 'θ', n: 'theta góc hy lap' },
+        { s: 'κ', n: 'kappa hy lap' }, { s: 'λ', n: 'lambda bước sóng hy lap' }, { s: 'ν', n: 'nu hy lap' },
+        { s: 'ξ', n: 'xi hy lap' }, { s: 'π', n: 'pi 3.14 hy lap' }, { s: 'ρ', n: 'rho mật độ hy lap' },
+        { s: 'σ', n: 'sigma độ lệch chuẩn hy lap' }, { s: 'τ', n: 'tau hy lap' }, { s: 'φ', n: 'phi đường kính hy lap' },
+        { s: 'χ', n: 'chi bình phương khi hy lap' }, { s: 'ψ', n: 'psi hy lap' }, { s: 'ω', n: 'omega nhỏ hy lap' },
+        { s: 'Γ', n: 'Gamma hoa hy lap' }, { s: 'Θ', n: 'Theta hoa hy lap' }, { s: 'Λ', n: 'Lambda hoa hy lap' },
+        { s: 'Σ', n: 'Sigma tổng sum hoa' }, { s: 'Φ', n: 'Phi hoa hy lap' }, { s: 'Ψ', n: 'Psi hoa hy lap' },
+        { s: 'Ω', n: 'Omega hoa ohm điện trở' },
+        // Math & Statistics
+        { s: '−', n: 'Trừ minus' }, { s: '÷', n: 'Chia divide' }, { s: '·', n: 'Chấm nhân dot' },
+        { s: '√', n: 'Căn bậc hai sqrt root' }, { s: '∛', n: 'Căn bậc ba' }, { s: '∞', n: 'Vô cực infinity' },
+        { s: '∝', n: 'Tỷ lệ thuận proportional' }, { s: '≪', n: 'Rất nhỏ hơn' }, { s: '≫', n: 'Rất lớn hơn' },
+        { s: '≡', n: 'Đồng nhất tương đương' }, { s: '∼', n: 'Tương tự xấp xỉ tilde' }, { s: '≅', n: 'Xấp xỉ bằng' },
+        { s: '‰', n: 'Phần nghìn permille' }, { s: '°C', n: 'Độ C nhiệt độ celsius' }, { s: '°F', n: 'Độ F fahrenheit' },
+        { s: '′', n: 'Phút prime góc' }, { s: '″', n: 'Giây double prime' }, { s: '∠', n: 'Góc angle' },
+        { s: '⊥', n: 'Vuông góc perpendicular' }, { s: '∥', n: 'Song song parallel' }, { s: '∫', n: 'Tích phân integral' },
+        { s: '∂', n: 'Đạo hàm riêng partial' }, { s: '∇', n: 'Nabla gradient' }, { s: '∈', n: 'Thuộc tập hợp in' },
+        { s: '∉', n: 'Không thuộc' }, { s: '⊂', n: 'Tập con subset' }, { s: '∪', n: 'Hợp union' },
+        { s: '∩', n: 'Giao intersection' }, { s: '∀', n: 'Với mọi for all' }, { s: '∃', n: 'Tồn tại exists' },
+        { s: '½', n: 'Một phần hai 1/2' }, { s: '¼', n: 'Một phần tư 1/4' }, { s: '¾', n: 'Ba phần tư 3/4' },
+        { s: '⅓', n: 'Một phần ba 1/3' }, { s: '⅔', n: 'Hai phần ba 2/3' }, { s: 'χ²', n: 'Chi bình phương chi square' },
+        { s: 'R²', n: 'R bình phương hệ số xác định' }, { s: 'p < 0.05', n: 'Ý nghĩa thống kê p value' },
+        // Arrows & Flow
+        { s: '←', n: 'Mũi tên trái arrow left' }, { s: '↔', n: 'Mũi tên hai chiều qua lại' }, { s: '⇒', n: 'Suy ra kép implies' },
+        { s: '⇐', n: 'Suy ra trái' }, { s: '⇔', n: 'Tương đương hai chiều iff' }, { s: '↗', n: 'Tăng dần mũi tên chéo lên' },
+        { s: '↘', n: 'Giảm dần mũi tên chéo xuống' }, { s: '⇅', n: 'Lên xuống dao động' }, { s: '⇄', n: 'Trao đổi qua lại' },
+        { s: '⟶', n: 'Mũi tên dài phải' }, { s: '↑↑', n: 'Tăng mạnh' }, { s: '↓↓', n: 'Giảm mạnh' },
+        // Medical Units & Ions & Formulas
+        { s: 'mm²', n: 'mm2 diện tích' }, { s: 'cm²', n: 'cm2 diện tích' }, { s: 'mm³', n: 'mm3 thể tích' },
+        { s: 'µm', n: 'micromet kích thước' }, { s: 'µL', n: 'microlit thể tích' }, { s: 'µg', n: 'microgam liều thuốc' },
+        { s: 'µg/kg/ph', n: 'liều vận mạch truyền tĩnh mạch' }, { s: 'mg/dL', n: 'đường huyết nồng độ' },
+        { s: 'mmol/L', n: 'điện giải nồng độ' }, { s: 'mEq/L', n: 'điện giải natri kali' }, { s: 'mOsm/kg', n: 'áp lực thẩm thấu máu' },
+        { s: 'mL/kg/h', n: 'nước tiểu dịch truyền' }, { s: 'H₂O', n: 'Nước H2O' }, { s: 'CO₂', n: 'CO2 carbonic' },
+        { s: 'PaCO₂', n: 'Áp suất riêng phần CO2 động mạch' }, { s: 'PaO₂', n: 'Áp suất riêng phần O2 động mạch' },
+        { s: 'SpO₂', n: 'Độ bão hòa oxy mao mạch' }, { s: 'EtCO₂', n: 'CO2 cuối kỳ thở ra' },
+        { s: 'Na⁺', n: 'Natri sodium ion' }, { s: 'K⁺', n: 'Kali potassium ion' }, { s: 'Ca²⁺', n: 'Canxi calcium ion' },
+        { s: 'Mg²⁺', n: 'Magie magnesium ion' }, { s: 'Cl⁻', n: 'Clo chloride ion' }, { s: 'HCO₃⁻', n: 'Bicarbonate kiềm' },
+        { s: 'H⁺', n: 'Hydro proton pH' },
+        // Clinical & Typography
+        { s: '♂', n: 'Nam giới male' }, { s: '♀', n: 'Nữ giới female' }, { s: '†', n: 'Tử vong chú thích dagger' },
+        { s: '✓', n: 'Đạt dương tính check tick' }, { s: '✗', n: 'Không đạt âm tính cross' }, { s: '⚠', n: 'Cảnh báo warning' },
+        { s: '•', n: 'Chấm tròn bullet' }, { s: '–', n: 'Gạch nối ngắn en dash' }, { s: '—', n: 'Gạch ngang dài em dash' },
+        { s: '…', n: 'Ba chấm ellipsis' }, { s: '§', n: 'Mục điều section' }, { s: '®', n: 'Thương hiệu registered' }
+      ];
+      const THEORY_DEFAULT_FREQUENT_SYMS = ['±', '≤', '≥', '→', '↑', '↓', '°', '×', '≈', '≠', 'α', 'β', 'μ', 'Δ', 'mmHg', 'cmH₂O', 'cm³', 'O₂'];
+      let _thSymLastTarget = null;
+      let _thSymLastRange = null;
+
+      function _normSymStr(str) {
+        return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().trim();
+      }
+      function _getRecentTheorySymbols() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(THEORY_RECENT_SYM_KEY) || '[]');
+          return Array.isArray(arr) ? arr.filter(x => typeof x === 'string' && x) : [];
+        } catch (_) { return []; }
+      }
+      function _recordRecentTheorySymbol(sym) {
+        const cur = _getRecentTheorySymbols().filter(x => x !== sym);
+        cur.unshift(sym);
+        try { localStorage.setItem(THEORY_RECENT_SYM_KEY, JSON.stringify(cur.slice(0, 12))); } catch (_) {}
+      }
+      window._captureTheorySymSelection = () => {
+        const ae = document.activeElement;
+        if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') && ae.id !== 'theorySymbolSearchInput') {
+          _thSymLastTarget = { kind: 'input', el: ae, start: ae.selectionStart ?? ae.value.length, end: ae.selectionEnd ?? ae.value.length };
+          _thSymLastRange = null;
+          return;
+        }
+        const ce = ae?.closest?.('[contenteditable="true"][data-th-field], [contenteditable="true"][data-th-pidx][data-th-cidx], [contenteditable="true"][data-th-cell], [contenteditable="true"][data-th-col-item]');
+        if (ce) {
+          _thSymLastTarget = { kind: 'ce', el: ce };
+          const sel = window.getSelection();
+          _thSymLastRange = (sel && sel.rangeCount) ? sel.getRangeAt(0).cloneRange() : null;
+        }
+      };
+      window._renderTheorySymbolGrid = (query = '') => {
+        const grid = document.getElementById('theorySymbolGrid');
+        const lbl = document.getElementById('theorySymbolSectionLabel');
+        const hint = document.getElementById('theorySymbolCountHint');
+        if (!grid) return;
+        const q = _normSymStr(query);
+        let list = [];
+        if (!q) {
+          const recent = _getRecentTheorySymbols();
+          const merged = [];
+          recent.forEach(s => { if (!merged.includes(s)) merged.push(s); });
+          THEORY_DEFAULT_FREQUENT_SYMS.forEach(s => { if (!merged.includes(s)) merged.push(s); });
+          list = merged.slice(0, 18).map(s => THEORY_SYMBOL_CATALOG.find(item => item.s === s) || { s, n: s });
+          if (lbl) lbl.textContent = 'Gần đây & Hay dùng';
+          if (hint) hint.textContent = `${THEORY_SYMBOL_CATALOG.length} ký tự · gõ để tìm`;
+        } else {
+          list = THEORY_SYMBOL_CATALOG.filter(item =>
+            item.s.toLowerCase().includes(q) || _normSymStr(item.n).includes(q)
+          );
+          if (lbl) lbl.textContent = 'Kết quả tìm kiếm';
+          if (hint) hint.textContent = `${list.length} ký tự`;
+        }
+        if (list.length === 0) {
+          grid.innerHTML = '<div class="w-full py-3 text-center text-[11px] opacity-60">Không tìm thấy ký tự phù hợp</div>';
+          return;
+        }
+        grid.innerHTML = list.map(item => {
+          const isWide = item.s.length > 2;
+          return `<button type="button" data-th-sym="${escapeHtml(item.s)}" class="th-sym-btn${isWide ? ' text-[11px] px-2' : ''}" title="${escapeHtml(item.n)}">${escapeHtml(item.s)}</button>`;
+        }).join('');
+      };
       document.getElementById('theorySymbolPopover')?.addEventListener('mousedown', (e) => {
+        if (e.target.closest('input')) return;
         e.preventDefault();
+      });
+      document.getElementById('theorySymbolSearchInput')?.addEventListener('input', (e) => {
+        window._renderTheorySymbolGrid(e.target.value);
       });
       document.getElementById('closeTheorySymbolPopoverBtn')?.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -20673,18 +20929,41 @@
         if (!btn) return;
         const sym = btn.dataset.thSym || '';
         if (!sym) return;
+        _recordRecentTheorySymbol(sym);
+        // Restore target caret if search input had focus
+        const curAe = document.activeElement;
+        if (curAe && curAe.id === 'theorySymbolSearchInput' && _thSymLastTarget) {
+          if (_thSymLastTarget.kind === 'input' && _thSymLastTarget.el?.isConnected) {
+            const inp = _thSymLastTarget.el;
+            inp.focus();
+            inp.setSelectionRange(_thSymLastTarget.start, _thSymLastTarget.end);
+          } else if (_thSymLastTarget.kind === 'ce' && _thSymLastTarget.el?.isConnected) {
+            _thSymLastTarget.el.focus();
+            if (_thSymLastRange) {
+              const sel = window.getSelection();
+              sel.removeAllRanges();
+              sel.addRange(_thSymLastRange);
+            }
+          }
+        }
         const ae = document.activeElement;
-        if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) {
+        if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') && ae.id !== 'theorySymbolSearchInput') {
           const s = ae.selectionStart ?? ae.value.length;
           const end = ae.selectionEnd ?? ae.value.length;
           ae.value = ae.value.slice(0, s) + sym + ae.value.slice(end);
           ae.selectionStart = ae.selectionEnd = s + sym.length;
           ae.dispatchEvent(new Event('input', { bubbles: true }));
+          if (_thSymLastTarget && _thSymLastTarget.el === ae) {
+            _thSymLastTarget.start = _thSymLastTarget.end = s + sym.length;
+          }
           return;
         }
         try { document.execCommand('insertText', false, sym); } catch (_) {}
         const ce = document.activeElement?.closest?.('[contenteditable="true"][data-th-field], [contenteditable="true"][data-th-pidx][data-th-cidx], [contenteditable="true"][data-th-cell], [contenteditable="true"][data-th-col-item]');
-        if (ce) ce.dispatchEvent(new Event('input', { bubbles: true }));
+        if (ce) {
+          ce.dispatchEvent(new Event('input', { bubbles: true }));
+          window._captureTheorySymSelection();
+        }
       });
 
       // Column drag-resizer inside Editor tables
@@ -21410,6 +21689,19 @@
           pushTheoryUndo();
           parent.children.splice(cIdx, 1);
           renderTheoryEditorBlocks(`${pIdx}:${Math.max(0, cIdx - 1)}`);
+          return;
+        }
+        const boxColorBtn = e.target.closest('[data-th-box-color]');
+        if (boxColorBtn) {
+          e.stopPropagation();
+          const [rawIdx, nextClr] = boxColorBtn.dataset.thBoxColor.split(':');
+          const bIdx = Number(rawIdx);
+          const blk = theoryEditorBlocks[bIdx];
+          if (blk && (blk.type === 'callout' || blk.type === 'quote' || blk.type === 'toggle') && ['c1', 'c2', 'c3', 'neutral'].includes(nextClr)) {
+            pushTheoryUndo();
+            blk.boxColor = nextClr;
+            renderTheoryEditorBlocks();
+          }
           return;
         }
         const calloutVarBtn = e.target.closest('[data-th-callout-var]');
@@ -28231,26 +28523,25 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
             #theoryEditorOverlay #theoryEditorBlocksContainer table.th-table input, #theoryEditorOverlay #theoryEditorBlocksContainer table.th-table textarea {
               color: ${isNight ? 'var(--app-c4)' : 'var(--app-c5)'} !important;
             }
-            .theory-article-body .th-callout:not([data-callout-variant]),
-            .theory-article-body .th-callout[data-callout-variant="note"],
-            #theoryEditorOverlay #theoryEditorBlocksContainer .th-callout:not([data-callout-variant]),
-            #theoryEditorOverlay #theoryEditorBlocksContainer .th-callout[data-callout-variant="note"] {
+            .theory-article-body .th-callout:not([data-box-color]),
+            #theoryEditorOverlay #theoryEditorBlocksContainer .th-callout:not([data-box-color]) {
               border: 0 !important;
               border-left: 4px solid var(--app-c1) !important;
-              background-color: color-mix(in srgb, var(--app-c1) 10%, transparent) !important;
+              background-color: color-mix(in srgb, var(--app-c1) 11%, transparent) !important;
               border-radius: 0 12px 12px 0 !important;
             }
-            .theory-article-body blockquote.th-quote,
-            #theoryEditorOverlay #theoryEditorBlocksContainer .th-quote {
+            .theory-article-body blockquote.th-quote:not([data-box-color]),
+            #theoryEditorOverlay #theoryEditorBlocksContainer .th-quote:not([data-box-color]) {
               border: 0 !important;
               border-left: 4px solid var(--app-c2) !important;
-              background-color: color-mix(in srgb, var(--app-c2) 10%, transparent) !important;
+              background-color: color-mix(in srgb, var(--app-c2) 13%, transparent) !important;
               border-radius: 0 12px 12px 0 !important;
             }
-            .theory-article-body details.th-toggle,
-            #theoryEditorOverlay #theoryEditorBlocksContainer .th-toggle-box {
-              border: 1px solid color-mix(in srgb, ${isNight ? 'var(--app-c4)' : 'var(--app-c5)'} 16%, transparent) !important;
-              border-radius: 12px !important;
+            .theory-article-body details.th-toggle:not([data-box-color]),
+            #theoryEditorOverlay #theoryEditorBlocksContainer .th-toggle-box:not([data-box-color]) {
+              border: 0 !important;
+              border-left: 4px solid color-mix(in srgb, ${isNight ? 'var(--app-c4)' : 'var(--app-c5)'} 28%, transparent) !important;
+              border-radius: 0 12px 12px 0 !important;
               background-color: color-mix(in srgb, var(--app-bg) 45%, transparent) !important;
             }
             .theory-article-body hr.th-divider,
@@ -30560,8 +30851,9 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         const apBtn = document.getElementById('theoryReadAutoPackBtn');
         if (apBtn) {
           const on = _theoryReaderPrefs.autoPack !== false;
-          apBtn.textContent = on ? 'Đang bật' : 'Đã tắt';
-          apBtn.style.backgroundColor = on ? 'var(--app-c1, #0066CC)' : 'color-mix(in srgb, var(--theory-body-color, #2C3128) 14%, transparent)';
+          apBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          apBtn.title = on ? 'Tự ghép ảnh & bảng trên PC (Đang bật)' : 'Tự ghép ảnh & bảng trên PC (Đã tắt)';
+          apBtn.style.backgroundColor = on ? 'var(--app-c1, #0066CC)' : 'color-mix(in srgb, var(--theory-body-color, #2C3128) 10%, transparent)';
           apBtn.style.color = on ? 'var(--app-c1-on, #FFFFFF)' : 'var(--theory-body-color, #2C3128)';
         }
         const pinned = isTheoryTocPinnedEffective();
@@ -30746,7 +31038,11 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         if (inp) inp.value = '';
         clearTheorySearchHighlights();
       }
-      document.getElementById('theoryOpenSearchBarBtn')?.addEventListener('click', openTheorySearchBar);
+      document.getElementById('theoryOpenSearchBarBtn')?.addEventListener('click', () => {
+        const bar = document.getElementById('theoryDetailSearchBar');
+        if (bar && !bar.classList.contains('hidden')) closeTheorySearchBar();
+        else openTheorySearchBar();
+      });
       document.getElementById('theoryDetailSearchCloseBtn')?.addEventListener('click', closeTheorySearchBar);
       document.getElementById('theoryDetailSearchInput')?.addEventListener('input', (e) => runTheoryArticleSearch(e.target.value));
       document.getElementById('theoryDetailSearchInput')?.addEventListener('keydown', (e) => {
