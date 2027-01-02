@@ -31078,20 +31078,134 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
         pop?.classList.add('hidden');
       };
       document.getElementById('readerPageJumpGoBtn')?.addEventListener('click', doJumpFromPop);
-      document.getElementById('readerCalibrateOffsetBtn')?.addEventListener('click', () => {
+      async function pushUpdatedMuclucJsonToDrive(book, chIdx, newMapArr, br) {
+        if (!book || !book.tocJsonDriveId || !br) return false;
+        let tok = (typeof br.getValidStoredToken === 'function') ? br.getValidStoredToken() : '';
+        if (!tok) return false;
+        try {
+          let rawJson = '';
+          const getRes = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(book.tocJsonDriveId)}?alt=media`, {
+            headers: { Authorization: 'Bearer ' + tok },
+            cache: 'no-store'
+          });
+          if (getRes.ok) {
+            rawJson = await getRes.text();
+          } else if (typeof br.getBookBinary === 'function') {
+            const bin = await br.getBookBinary(book.tocJsonDriveId);
+            if (bin) rawJson = new TextDecoder('utf-8').decode(new Uint8Array(bin));
+          }
+          if (!rawJson) return false;
+          const parsed = JSON.parse(rawJson);
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return false;
+          if (!parsed.pageMaps || typeof parsed.pageMaps !== 'object') parsed.pageMaps = {};
+          const chObj = (Array.isArray(book.chapters) && book.chapters[chIdx]) ? book.chapters[chIdx] : null;
+          const chFileName = chObj ? (chObj.fileName || chObj.title || '') : '';
+          if (!chFileName) return false;
+          // Match existing key case-insensitively if present
+          const targetKey = Object.keys(parsed.pageMaps).find(k => String(k).trim().toLowerCase().replace(/\.pdf$/i, '') === String(chFileName).trim().toLowerCase().replace(/\.pdf$/i, '')) || chFileName;
+          parsed.pageMaps[targetKey] = newMapArr;
+          const updatedStr = JSON.stringify(parsed, null, 2);
+          const upRes = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(book.tocJsonDriveId)}?uploadType=media&fields=id,modifiedTime`, {
+            method: 'PATCH',
+            headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+            body: updatedStr
+          });
+          if (!upRes.ok) return false;
+          const upMeta = await upRes.json().catch(() => ({}));
+          if (upMeta && upMeta.modifiedTime) {
+            book.tocJsonModifiedTime = upMeta.modifiedTime;
+            if (book.tocPageMap) book.tocPageMap.sourceModifiedTime = upMeta.modifiedTime;
+          }
+          if (typeof br.saveBookBinary === 'function') {
+            try { await br.saveBookBinary(book.tocJsonDriveId, new TextEncoder().encode(updatedStr).buffer); } catch (_) {}
+          }
+          return true;
+        } catch (err) {
+          console.warn('pushUpdatedMuclucJsonToDrive error:', err);
+          return false;
+        }
+      }
+
+      document.getElementById('readerCalibrateOffsetBtn')?.addEventListener('click', async () => {
         const br = getBridge();
         if (!br || !br.readerState || !br.readerState.pdfDoc) return;
         const bookId = br.readerState.bookId || '';
         const chIdx = Number(br.readerState.chapterIdx) || 0;
         const curPdf = Number(br.readerState.pdfPage) || 1;
+        const numPages = Number(br.readerState.pdfDoc.numPages) || 1;
         const curPrinted = pdfPageToPrinted(bookId, chIdx, curPdf);
-        const ans = prompt(`Trang PDF hiện tại (${curPdf}) là trang sách in số mấy?`, String(curPrinted));
+        const ans = prompt(`Trang PDF hiện tại (${curPdf}) là trang sách in số mấy?`, String(curPrinted || curPdf));
         if (ans === null) return;
         const val = parseInt(String(ans).trim(), 10);
         if (!Number.isFinite(val) || val < 1) return;
-        setStoredOffset(bookId, chIdx, val - curPdf, br.readerState.pdfDoc.numPages || 1);
+        const newOffset = val - curPdf;
+        setStoredOffset(bookId, chIdx, newOffset, numPages);
+
+        // Cập nhật thẳng vào book.tocPageMap.chapterPageMaps + chapterRanges + IndexedDB
+        const book = (br.state && br.state.data && Array.isArray(br.state.data.books))
+          ? br.state.data.books.find(b => b.id === bookId)
+          : null;
+        let newMapArr = null;
+        if (book) {
+          if (!book.tocPageMap || typeof book.tocPageMap !== 'object') {
+            book.tocPageMap = { entries: [], chapterRanges: [], chapterPageMaps: {}, updatedAt: Date.now() };
+          }
+          if (!book.tocPageMap.chapterPageMaps || typeof book.tocPageMap.chapterPageMaps !== 'object') {
+            book.tocPageMap.chapterPageMaps = {};
+          }
+          newMapArr = [];
+          for (let p = 1; p <= numPages; p++) {
+            const mapped = p + newOffset;
+            newMapArr.push(mapped >= 1 ? mapped : null);
+          }
+          book.tocPageMap.chapterPageMaps[String(chIdx)] = newMapArr;
+          book.tocPageMap.updatedAt = Date.now();
+
+          // Cập nhật lại khoảng trang in cho chương hiện tại
+          const firstValid = newMapArr.find(x => x !== null && x >= 1) || Math.max(1, val);
+          const lastValid = [...newMapArr].reverse().find(x => x !== null && x >= 1) || null;
+          if (Array.isArray(book.chapters) && book.chapters[chIdx]) {
+            book.chapters[chIdx].startPage = firstValid;
+            book.chapters[chIdx].endPage = lastValid;
+          }
+          if (Array.isArray(book.tocPageMap.chapterRanges)) {
+            const existingRange = book.tocPageMap.chapterRanges.find(r => Number(r.chapterIdx) === chIdx);
+            if (existingRange) {
+              existingRange.startPage = firstValid;
+            } else {
+              book.tocPageMap.chapterRanges.push({
+                chapterIdx: chIdx,
+                title: (book.chapters && book.chapters[chIdx] && book.chapters[chIdx].title) || '',
+                startPage: firstValid,
+                endPage: lastValid || 9999
+              });
+            }
+            book.tocPageMap.chapterRanges.sort((a, b) => a.startPage - b.startPage);
+            for (let i = 0; i < book.tocPageMap.chapterRanges.length; i++) {
+              book.tocPageMap.chapterRanges[i].endPage = (i + 1 < book.tocPageMap.chapterRanges.length)
+                ? (book.tocPageMap.chapterRanges[i + 1].startPage - 1)
+                : 9999;
+            }
+          }
+          book.updatedAt = Date.now();
+          if (typeof br.saveBookBinary === 'function') {
+            try { await br.saveBookBinary('toc_map_' + book.id, new TextEncoder().encode(JSON.stringify(book.tocPageMap)).buffer); } catch (_) {}
+          }
+        }
+
         syncPageJumpChip();
-        if (typeof showToast === 'function') showToast(`Đã gắn trang PDF ${curPdf} = trang sách ${val}`);
+        if (typeof br.saveData === 'function') br.saveData();
+
+        let pushedDrive = false;
+        if (book && newMapArr && book.tocJsonDriveId) {
+          pushedDrive = await pushUpdatedMuclucJsonToDrive(book, chIdx, newMapArr, br);
+          if (pushedDrive && typeof br.saveData === 'function') br.saveData();
+        }
+        if (typeof showToast === 'function') {
+          showToast(pushedDrive
+            ? `Đã gắn trang PDF ${curPdf} = trang sách ${val} & cập nhật mucluc.json trên Drive`
+            : `Đã gắn trang PDF ${curPdf} = trang sách ${val} (đã lưu trên máy)`);
+        }
       });
       document.getElementById('readerPageJumpInput')?.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') { e.preventDefault(); doJumpFromPop(); }
