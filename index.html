@@ -2781,26 +2781,10 @@
       white-space: pre-wrap;
     }
 
-    /* === UPGRADED TABLE STYLES (Zebra, Booktabs Borderless, Cell Bg, Col Resizer) === */
+    /* === UPGRADED TABLE STYLES (Zebra, Cell Bg, Col Resizer) === */
     .th-table-block[data-table-style="zebra"] table.th-table tbody tr:nth-child(even) > td:not([data-cell-bg]),
     .th-table-block[data-table-style="zebra"] table.th-table tr:nth-child(even) > td:not([data-cell-bg]):not([data-is-hcol="1"]) {
       background-color: color-mix(in srgb, var(--theory-body-color, #2C3128) 4.5%, transparent);
-    }
-    .th-table-block[data-table-style="borderless"] .th-table-wrap {
-      border: 0 !important;
-      border-top: 2px solid color-mix(in srgb, var(--theory-body-color, #2C3128) 65%, transparent) !important;
-      border-bottom: 2px solid color-mix(in srgb, var(--theory-body-color, #2C3128) 65%, transparent) !important;
-      border-radius: 0 !important;
-    }
-    .th-table-block[data-table-style="borderless"] table.th-table th,
-    .th-table-block[data-table-style="borderless"] table.th-table td {
-      border-right: 0 !important;
-      border-bottom: 1px solid color-mix(in srgb, var(--theory-body-color, #2C3128) 10%, transparent) !important;
-    }
-    .th-table-block[data-table-style="borderless"] table.th-table tr:first-child th,
-    .th-table-block[data-table-style="borderless"] table.th-table tr[data-is-hrow="1"] th,
-    .th-table-block[data-table-style="borderless"] table.th-table tr[data-is-hrow="1"] td {
-      border-bottom: 1.5px solid color-mix(in srgb, var(--theory-body-color, #2C3128) 42%, transparent) !important;
     }
     table.th-table [data-cell-bg="c1"] { background-color: color-mix(in srgb, var(--app-c1, #0066CC) 15%, transparent) !important; }
     table.th-table [data-cell-bg="c2"] { background-color: color-mix(in srgb, var(--app-c2, #8FD01A) 17%, transparent) !important; }
@@ -4871,10 +4855,8 @@
             <div class="relative inline-flex items-center">
               <button id="theoryReaderPrefsBtn" type="button" class="th-cm-bar-btn shrink-0" style="background-color: var(--app-surface, #FFFFFF) !important; color: var(--theory-body-color, #2C3128);" title="Cỡ chữ &amp; Giàn trang" aria-label="Cỡ chữ và Giàn trang">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4">
-                  <path d="M3.5 18 7.8 6.5a.2.2 0 0 1 .4 0L12.5 18"></path>
-                  <line x1="5" y1="14.5" x2="11" y2="14.5"></line>
-                  <path d="M15.2 12.2c.6-.7 1.5-1.1 2.5-1.1 1.7 0 2.8 1 2.8 2.6V18"></path>
-                  <path d="M20.5 15.1h-2.7c-1.5 0-2.6.6-2.6 1.5s1 1.4 2.2 1.4c1.3 0 2.4-.6 3.1-1.6"></path>
+                  <path d="M5 19L12 5l7 14"></path>
+                  <line x1="7.8" y1="14.2" x2="16.2" y2="14.2"></line>
                 </svg>
               </button>
               <div id="theoryReaderPrefsPop" class="hidden absolute top-full left-1/2 -translate-x-1/2 mt-2 w-64 max-w-[calc(100vw-24px)] rounded-2xl shadow-2xl p-3 z-[85] space-y-2.5 text-xs" style="background-color: var(--app-surface, #FFFFFF); color: var(--theory-body-color, #2C3128); border: 1px solid color-mix(in srgb, var(--theory-body-color, #2C3128) 14%, transparent);">
@@ -5405,12 +5387,8 @@
       <button type="button" data-th-slash="numbered" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-black/5">Danh sách đánh số</button>
       <button type="button" data-th-slash="checkbox" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-black/5">Danh sách checkbox</button>
       <button type="button" data-th-slash="toggle" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-black/5">Thu gọn / mở rộng</button>
-      <div class="px-2.5 pt-1.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#8A8D84]">Hộp sách y khoa</div>
-      <button type="button" data-th-slash="callout:note" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-black/5">Chú thích (Mặc định)</button>
-      <button type="button" data-th-slash="callout:pearl" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-black/5">Điểm lâm sàng (Pearl)</button>
-      <button type="button" data-th-slash="callout:warning" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-black/5">Cảnh báo / Bẫy (Pitfall)</button>
-      <button type="button" data-th-slash="callout:case" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-black/5">Ca lâm sàng (Case)</button>
-      <button type="button" data-th-slash="callout:summary" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-black/5">Định nghĩa / Tóm tắt</button>
+      <div class="px-2.5 pt-1.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#8A8D84]">Khung &amp; Trích dẫn</div>
+      <button type="button" data-th-slash="callout" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-black/5">Khung chú thích (Callout)</button>
       <button type="button" data-th-slash="quote" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-black/5">Trích dẫn</button>
       <div class="px-2.5 pt-1.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#8A8D84]">Bố cục &amp; Trực quan</div>
       <button type="button" data-th-slash="table" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-black/5">Bảng</button>
@@ -15141,8 +15119,6 @@
         const rowCount = rows.length;
         const hRows = Array.isArray(b.headerRows) ? b.headerRows : (b.headerRow === false ? [] : [0]);
         const hCols = Array.isArray(b.headerCols) ? b.headerCols : (b.headerCol === false ? [] : [0]);
-        const tblStyle = (b.tableStyle === 'zebra' || b.tableStyle === 'borderless') ? b.tableStyle : 'default';
-        const isBorderless = tblStyle === 'borderless';
         const { covered, spans } = getTheoryTableMergeMap(b);
 
         const validWidths = Array.isArray(b.colWidths) && b.colWidths.length === colCount && b.colWidths.every(w => Number(w) > 0);
@@ -15167,12 +15143,8 @@
               : (isHeadR
                   ? 'background-color:color-mix(in srgb,var(--app-c1,#0066CC) 18%,transparent) !important;font-weight:700 !important;'
                   : (isHeadC ? 'background-color:color-mix(in srgb,var(--app-c2,#8FD01A) 16%,transparent) !important;font-weight:600 !important;' : ''));
-            const br = isBorderless
-              ? 'border-right:0 !important;'
-              : ((cIdx + sp.cs) < colCount ? 'border-right:1px solid color-mix(in srgb,var(--theory-body-color,#2C3128) 22%,transparent) !important;' : 'border-right:0 !important;');
-            const bb = isBorderless
-              ? ''
-              : ((rIdx + sp.rs) < rowCount ? 'border-bottom:1px solid color-mix(in srgb,var(--theory-body-color,#2C3128) 22%,transparent) !important;' : 'border-bottom:0 !important;');
+            const br = (cIdx + sp.cs) < colCount ? 'border-right:1px solid color-mix(in srgb,var(--theory-body-color,#2C3128) 22%,transparent) !important;' : 'border-right:0 !important;';
+            const bb = (rIdx + sp.rs) < rowCount ? 'border-bottom:1px solid color-mix(in srgb,var(--theory-body-color,#2C3128) 22%,transparent) !important;' : 'border-bottom:0 !important;';
             const spanAttrs = `${sp.rs > 1 ? ` rowspan="${sp.rs}"` : ''}${sp.cs > 1 ? ` colspan="${sp.cs}"` : ''}`;
             const val = (r && r[cIdx]) || '';
             const rawAlign = (b.cellAlign && typeof b.cellAlign === 'object') ? String(b.cellAlign[key] || '') : '';
@@ -15204,9 +15176,7 @@
           return `<tr${isHeadR ? ' data-is-hrow="1"' : ''}>${tds.join('')}</tr>`;
         }).join('');
 
-        const wrapStyle = isBorderless
-          ? 'overflow-x:auto !important;'
-          : 'overflow-x:auto !important;border:1px solid color-mix(in srgb,var(--theory-body-color,#2C3128) 28%,transparent) !important;border-radius:12px !important;';
+        const wrapStyle = 'overflow-x:auto !important;border:1px solid color-mix(in srgb,var(--theory-body-color,#2C3128) 28%,transparent) !important;border-radius:12px !important;';
         const tblInlineStyle = `width:100%;border-collapse:separate !important;border-spacing:0 !important;${validWidths ? 'table-layout:fixed !important;' : ''}`;
         return `<div class="th-table-wrap" style="${wrapStyle}"><table class="th-table" style="${tblInlineStyle}">${colgroupHtml}${trs}</table></div>`;
       }
@@ -15482,16 +15452,10 @@
             const boxClr = (['c1', 'c2', 'c3', 'neutral'].includes(b.boxColor)) ? b.boxColor : 'neutral';
             parts.push(`<details data-th-bidx="${i}" data-box-color="${boxClr}"${layoutAttr} class="th-toggle" ${isOpen ? 'open' : ''}><summary data-th-togglesum="${i}" class="${clrCls}"${st ? ` style="${st}"` : ''}>${getTheoryBlockInnerHtml(b, 'title') || 'Mục mở rộng'}</summary><div data-th-togglebody="${i}" class="th-toggle-body${clrCls}"${st ? ` style="${st}"` : ''}>${renderTheoryBoxContentHtml(b)}</div></details>`);
           } else if (b.type === 'callout') {
-            const variant = normalizeTheoryCalloutVariant(b.variant);
-            const vMeta = THEORY_CALLOUT_VARIANTS[variant] || THEORY_CALLOUT_VARIANTS.note;
             const boxClr = (['c1', 'c2', 'c3', 'neutral'].includes(b.boxColor)) ? b.boxColor : 'c1';
-            const cTitle = (b.title !== undefined && b.title !== null && String(b.title).trim() !== '')
-              ? String(b.title).trim()
-              : (variant !== 'note' ? vMeta.defaultTitle : '');
-            const headHtml = cTitle
-              ? `<div class="th-callout-head">${vMeta.icon}<span>${escapeHtml(cTitle)}</span></div>`
-              : '';
-            parts.push(`<div data-th-bidx="${i}" data-callout-variant="${variant}" data-box-color="${boxClr}"${layoutAttr} class="th-callout${clrCls}"${st ? ` style="${st}"` : ''}>${headHtml}<div class="th-callout-body">${renderTheoryBoxContentHtml(b)}</div></div>`);
+            const cTitle = (b.title !== undefined && b.title !== null) ? String(b.title).trim() : '';
+            const headHtml = cTitle ? `<div class="th-callout-head"><span>${escapeHtml(cTitle)}</span></div>` : '';
+            parts.push(`<div data-th-bidx="${i}" data-box-color="${boxClr}"${layoutAttr} class="th-callout${clrCls}"${st ? ` style="${st}"` : ''}>${headHtml}<div class="th-callout-body">${renderTheoryBoxContentHtml(b)}</div></div>`);
           } else if (b.type === 'quote') {
             const boxClr = (['c1', 'c2', 'c3', 'neutral'].includes(b.boxColor)) ? b.boxColor : 'c2';
             parts.push(`<blockquote data-th-bidx="${i}" data-box-color="${boxClr}"${layoutAttr} class="th-quote${clrCls}"${st ? ` style="${st}"` : ''}>${renderTheoryBoxContentHtml(b)}</blockquote>`);
@@ -15501,7 +15465,7 @@
             const tblLabel = rInfo ? `${rInfo.label}.${tblRawCap ? ' ' : ''}` : '';
             const tblNote = (b.note || '').trim();
             const tblAnchor = rInfo ? ` id="th-ref-${escapeHtml(rInfo.refId)}"` : '';
-            const tblStyle = (b.tableStyle === 'zebra' || b.tableStyle === 'borderless') ? b.tableStyle : 'default';
+            const tblStyle = (b.tableStyle === 'zebra') ? 'zebra' : 'default';
             parts.push(`<div${tblAnchor} data-th-bidx="${i}" data-table-style="${tblStyle}"${layoutAttr} class="th-table-block my-1.5">${(tblLabel || tblRawCap) ? `<div class="th-table-caption">${escapeHtml(tblLabel + tblRawCap)}</div>` : ''}${buildTheoryTableHtml(b, i, false)}${tblNote ? `<div class="th-table-note">${escapeHtml(tblNote)}</div>` : ''}</div>`);
           } else if (b.type === 'image') {
             if (b.src) {
@@ -16223,11 +16187,7 @@
         const keepColor = cur.color || '';
         const keepSize = cur.fontSize || '';
         let baseType = String(newType || '');
-        let calloutVariant = '';
-        if (baseType.startsWith('callout:')) {
-          calloutVariant = normalizeTheoryCalloutVariant(baseType.split(':')[1]);
-          baseType = 'callout';
-        }
+        if (baseType.startsWith('callout:')) baseType = 'callout';
         if (baseType === 'bullet') {
           theoryEditorBlocks[idx] = { type: 'bullet', level: cur.level || 0, text: existingText, color: keepColor, fontSize: keepSize };
         } else if (baseType === 'checkbox') {
@@ -16237,9 +16197,8 @@
           theoryEditorBlocks[idx] = { type: 'toggle', title: existingText, children: prevChildren, open: true, color: keepColor, fontSize: keepSize };
         } else if (baseType === 'callout') {
           const prevChildren = Array.isArray(cur.children) && cur.children.length ? cur.children : parseLegacyTextToChildren(existingText);
-          const v = calloutVariant || normalizeTheoryCalloutVariant(cur.variant);
-          const vMeta = THEORY_CALLOUT_VARIANTS[v] || THEORY_CALLOUT_VARIANTS.note;
-          theoryEditorBlocks[idx] = { type: 'callout', variant: v, title: cur.title !== undefined ? cur.title : vMeta.defaultTitle, children: prevChildren, color: keepColor, fontSize: keepSize };
+          const boxClr = (['c1', 'c2', 'c3', 'neutral'].includes(cur.boxColor)) ? cur.boxColor : 'c1';
+          theoryEditorBlocks[idx] = { type: 'callout', boxColor: boxClr, title: cur.title !== undefined ? String(cur.title) : '', children: prevChildren, color: keepColor, fontSize: keepSize };
         } else if (baseType === 'quote') {
           const prevChildren = Array.isArray(cur.children) && cur.children.length ? cur.children : parseLegacyTextToChildren(existingText);
           theoryEditorBlocks[idx] = { type: 'quote', children: prevChildren, color: keepColor, fontSize: keepSize };
@@ -16404,13 +16363,8 @@
               <div class="flex flex-wrap items-center gap-1.5 text-[11px]">${_boxSw}${renderTheoryLayoutChipsHtml(idx, b.layout, true)}</div>
             </div>`;
           } else if (b.type === 'callout') {
-            const variant = normalizeTheoryCalloutVariant(b.variant);
-            const vMeta = THEORY_CALLOUT_VARIANTS[variant] || THEORY_CALLOUT_VARIANTS.note;
             const boxClr = (['c1', 'c2', 'c3', 'neutral'].includes(b.boxColor)) ? b.boxColor : 'c1';
-            const cTitleVal = b.title !== undefined && b.title !== null ? String(b.title) : (variant !== 'note' ? vMeta.defaultTitle : '');
-            const varBtns = Object.entries(THEORY_CALLOUT_VARIANTS).map(([vk, vm]) =>
-              `<button type="button" data-th-callout-var="${idx}:${vk}" class="h-[22px] px-2 rounded-full text-[10.5px] font-semibold border transition-colors" style="${variant === vk ? 'background:var(--app-c1);color:var(--app-c1-on,#fff);border-color:var(--app-c1);' : 'border-color:rgba(128,128,128,0.28);'}">${vm.label}</button>`
-            ).join('');
+            const cTitleVal = (b.title !== undefined && b.title !== null) ? String(b.title) : '';
             const _boxSw = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border border-black/10" title="Màu khung theo Theme">
               <button type="button" data-th-box-color="${idx}:c1" class="w-3.5 h-3.5 rounded-full border border-white shadow-sm${boxClr === 'c1' ? ' ring-2 ring-black/50' : ''}" style="background-color:var(--app-c1,#0066CC);" title="Màu 1"></button>
               <button type="button" data-th-box-color="${idx}:c2" class="w-3.5 h-3.5 rounded-full border border-white shadow-sm${boxClr === 'c2' ? ' ring-2 ring-black/50' : ''}" style="background-color:var(--app-c2,#8FD01A);" title="Màu 2"></button>
@@ -16418,15 +16372,13 @@
               <button type="button" data-th-box-color="${idx}:neutral" class="w-3.5 h-3.5 rounded-full border border-black/20${boxClr === 'neutral' ? ' ring-2 ring-black/50' : ''}" style="background-color:rgba(128,128,128,0.28);" title="Xám trung tính"></button>
             </span>`;
             inner = `<div class="space-y-1">
-              <div class="th-callout" data-callout-variant="${variant}" data-box-color="${boxClr}">
+              <div class="th-callout" data-box-color="${boxClr}">
                 <div class="th-callout-head">
-                  ${vMeta.icon}
-                  <input type="text" data-th-field="title" data-th-idx="${idx}" value="${escapeHtml(cTitleVal)}" placeholder="Tiêu đề hộp (để trống nếu không cần)..." class="flex-1 min-w-0 bg-transparent border-0 focus:outline-none font-bold text-[13px]" style="color:inherit !important;background:transparent !important;border:0 !important;padding:0 !important;">
+                  <input type="text" data-th-field="title" data-th-idx="${idx}" value="${escapeHtml(cTitleVal)}" placeholder="Tiêu đề khung (để trống để ẩn khi đọc)..." class="flex-1 min-w-0 bg-transparent border-0 focus:outline-none font-bold text-[13px]" style="color:inherit !important;background:transparent !important;border:0 !important;padding:0 !important;">
                 </div>
                 <div class="th-callout-body">${renderTheoryEditorChildrenHtml(b, idx)}</div>
               </div>
-              <div class="flex flex-wrap items-center gap-1 pt-0.5">
-                ${varBtns}
+              <div class="flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px]">
                 ${_boxSw}
                 ${renderTheoryLayoutChipsHtml(idx, b.layout, true)}
               </div>
@@ -16454,7 +16406,7 @@
             const hC = hCols.includes(selC);
             const curCellAlign = (b.cellAlign && b.cellAlign[`${selR}:${selC}`]) || 'left';
             const curCellBg = (b.cellBg && b.cellBg[`${selR}:${selC}`]) || '';
-            const curTblStyle = (b.tableStyle === 'zebra' || b.tableStyle === 'borderless') ? b.tableStyle : 'default';
+            const curTblStyle = (b.tableStyle === 'zebra') ? 'zebra' : 'default';
             const hasCustomWidths = Array.isArray(b.colWidths) && b.colWidths.length > 0;
             const _alBtnSt = (a) => curCellAlign === a
               ? 'background:var(--app-c1);color:var(--app-c1-on,#fff);border-color:var(--app-c1);'
@@ -16498,7 +16450,6 @@
                 </span>
                 <button type="button" data-th-tbl="styleDefault:${idx}" class="h-[24px] px-2 rounded-full border text-[10.5px] font-medium" style="${_stBtnSt('default')}">Chuẩn</button>
                 <button type="button" data-th-tbl="styleZebra:${idx}" class="h-[24px] px-2 rounded-full border text-[10.5px] font-medium" style="${_stBtnSt('zebra')}">Zebra</button>
-                <button type="button" data-th-tbl="styleBorderless:${idx}" class="h-[24px] px-2 rounded-full border text-[10.5px] font-medium" style="${_stBtnSt('borderless')}">Không viền</button>
                 ${hasCustomWidths ? `<button type="button" data-th-tbl="resetWidths:${idx}" class="h-[24px] px-2 rounded-full border border-black/15 hover:bg-black/5 text-[10.5px]" title="Đặt lại độ rộng các cột bằng nhau">Đặt lại cột</button>` : ''}
                 ${tRef ? `<button type="button" data-th-copy-ref="${escapeHtml(tRef.refId)}" data-th-copy-label="${escapeHtml(tRef.label)}" class="h-[24px] px-2 rounded-full border border-black/15 hover:bg-black/5" title="Sao chép mã dẫn chiếu động để dán vào bài">Mã: ${escapeHtml(tRef.label)}</button>` : ''}
                 ${renderTheoryLayoutChipsHtml(idx, b.layout, true)}
@@ -19123,6 +19074,12 @@
         _cmSavedRange = null;
         _cmAllowNativeMenu = false;
         document.getElementById('theoryDetailModal')?.classList.add('hidden');
+        if (window._activeBookTranslationCtx && window._activeBookTranslationCtx.bookId && typeof openDetailModal === 'function') {
+          const _backBookId = window._activeBookTranslationCtx.bookId;
+          window._detailLangTab = window._detailLangTab || {};
+          window._detailLangTab[_backBookId] = 'vietnamese';
+          openDetailModal(_backBookId);
+        }
       });
       document.getElementById('closeTheoryDetailBtn')?.addEventListener('click', () => {
         closeTheoryTocDrawer(); hideCmFloatBar(); document.getElementById('theoryDetailModal').classList.add('hidden');
@@ -19322,13 +19279,30 @@
           blocks: theoryEditorBlocks || []
         });
       }
-      function closeEditorToArticle(targetId) {
+      function closeEditorToArticle(targetId, bookIdHint = null) {
         document.getElementById('theoryUnsavedModal')?.classList.add('hidden');
         document.getElementById('theoryEditorOverlay').classList.add('hidden');
-        if (targetId && theoryList.some(t => t.id === targetId)) {
+        const _trBookId = bookIdHint
+          || (window._editingBookTranslationCtx && window._editingBookTranslationCtx.bookId)
+          || (window._activeBookTranslationCtx && window._activeBookTranslationCtx.bookId)
+          || null;
+        window._editingBookTranslationCtx = null;
+        const isTheoryItem = !!(targetId && theoryList.some(t => t.id === targetId));
+        const trFound = (!isTheoryItem && targetId && typeof window._findBookTranslationById === 'function')
+          ? window._findBookTranslationById(targetId, _trBookId)
+          : null;
+        if (isTheoryItem || trFound) {
+          if (trFound) {
+            window._activeBookTranslationCtx = { bookId: trFound.bookId, itemId: targetId };
+          }
           openTheoryDetailModal(targetId);
           if (typeof window.__replaceTheoryRoute === 'function') {
-            window.__replaceTheoryRoute(`#theory/${encodeURIComponent(targetId)}`, { route: `#theory/${encodeURIComponent(targetId)}`, tab: 'theory', theoryId: targetId });
+            if (trFound) {
+              const _trHash = `#book-tr/${encodeURIComponent(trFound.bookId)}/${encodeURIComponent(targetId)}`;
+              window.__replaceTheoryRoute(_trHash, { route: _trHash, tab: 'books', bookId: trFound.bookId, theoryId: targetId });
+            } else {
+              window.__replaceTheoryRoute(`#theory/${encodeURIComponent(targetId)}`, { route: `#theory/${encodeURIComponent(targetId)}`, tab: 'theory', theoryId: targetId });
+            }
           }
         } else if (typeof window.__replaceTheoryRoute === 'function') {
           const curTab = (typeof state !== 'undefined' && state.activeTab) ? state.activeTab : 'theory';
@@ -19343,11 +19317,11 @@
           document.getElementById('theoryUnsavedModal')?.classList.remove('hidden');
           return;
         }
-        closeEditorToArticle(activeTheoryEditorId);
+        closeEditorToArticle(activeTheoryEditorId, window._editingBookTranslationCtx?.bookId || null);
       });
       document.getElementById('theoryUnsavedDiscardBtn')?.addEventListener('click', () => {
         clearEditorAutoDraft('theory');
-        closeEditorToArticle(activeTheoryEditorId);
+        closeEditorToArticle(activeTheoryEditorId, window._editingBookTranslationCtx?.bookId || null);
       });
       document.getElementById('theoryUnsavedSaveBtn')?.addEventListener('click', () => {
         document.getElementById('theoryUnsavedModal')?.classList.add('hidden');
@@ -19395,20 +19369,26 @@
         if (window._editingBookTranslationCtx && activeTheoryEditorId) {
           const _ctx = window._editingBookTranslationCtx;
           const _entry = window._bookTranslationsCache && window._bookTranslationsCache[_ctx.bookId];
+          let _bk = null;
           if (_entry && Array.isArray(_entry.items)) {
             const _ti = _entry.items.findIndex(t => t && t.id === activeTheoryEditorId);
             if (_ti >= 0) {
               _entry.items[_ti] = { ..._entry.items[_ti], title, summary, blocks, bullets, updatedAt: new Date().toISOString(), lastActiveAt: Date.now() };
               saveBookTranslationsLocal(_ctx.bookId, _entry.items, Date.now());
-              const _bk = (state.data.books || []).find(b => b.id === _ctx.bookId);
+              _bk = (state.data.books || []).find(b => b.id === _ctx.bookId);
               if (_bk) pushBookTranslationsToDrive(_bk);
             }
           }
           clearEditorAutoDraft('theory');
           _theoryEditorInitialSnap = getTheoryEditorSnapshot();
           showToast('Đã cập nhật bài dịch');
+          if (_bk && !document.getElementById('detailModal')?.classList.contains('hidden') && typeof openDetailModal === 'function') {
+            window._detailLangTab = window._detailLangTab || {};
+            window._detailLangTab[_bk.id] = 'vietnamese';
+            openDetailModal(_bk.id);
+          }
           window._editingBookTranslationCtx = null;
-          closeEditorToArticle(activeTheoryEditorId);
+          closeEditorToArticle(activeTheoryEditorId, _ctx.bookId);
           return true;
         }
         let savedId = activeTheoryEditorId;
@@ -21704,24 +21684,6 @@
           }
           return;
         }
-        const calloutVarBtn = e.target.closest('[data-th-callout-var]');
-        if (calloutVarBtn) {
-          e.stopPropagation();
-          const [rawIdx, nextVar] = calloutVarBtn.dataset.thCalloutVar.split(':');
-          const bIdx = Number(rawIdx);
-          const blk = theoryEditorBlocks[bIdx];
-          if (blk && blk.type === 'callout') {
-            pushTheoryUndo();
-            const prevVar = normalizeTheoryCalloutVariant(blk.variant);
-            const prevDef = (THEORY_CALLOUT_VARIANTS[prevVar] || {}).defaultTitle || '';
-            const nextV = normalizeTheoryCalloutVariant(nextVar);
-            const nextDef = (THEORY_CALLOUT_VARIANTS[nextV] || {}).defaultTitle || '';
-            blk.variant = nextV;
-            if (!blk.title || blk.title.trim() === prevDef) blk.title = nextDef;
-            renderTheoryEditorBlocks();
-          }
-          return;
-        }
         const layoutBtn = e.target.closest('[data-th-layout-set]');
         if (layoutBtn) {
           e.stopPropagation();
@@ -22037,11 +21999,9 @@
             const cKey = `${actR}:${actC}`;
             if (!nextBg) delete b.cellBg[cKey];
             else b.cellBg[cKey] = nextBg;
-          } else if (action === 'styleDefault' || action === 'styleZebra' || action === 'styleBorderless') {
-            const stMap = { styleDefault: 'default', styleZebra: 'zebra', styleBorderless: 'borderless' };
-            const nextSt = stMap[action] || 'default';
-            if (nextSt === 'default') delete b.tableStyle;
-            else b.tableStyle = nextSt;
+          } else if (action === 'styleDefault' || action === 'styleZebra') {
+            if (action === 'styleZebra') b.tableStyle = 'zebra';
+            else delete b.tableStyle;
           } else if (action === 'resetWidths') {
             delete b.colWidths;
           }
@@ -25395,7 +25355,7 @@
               i++;
             }
             const qText = qLines.join('\n').trim();
-            let cVariant = '';
+            let boxColor = '';
             let cTitle = '';
             let cBody = qText;
             const labelM = qText.match(/^(?:\*\*)?(điểm lâm sàng|clinical pearl|ngọc lâm sàng|cảnh báo|cờ đỏ|bẫy lâm sàng|nguy hiểm|warning|ca lâm sàng|ví dụ lâm sàng|case|tóm tắt|định nghĩa|tổng kết|summary|lưu ý|điểm mấu chốt|quan trọng|chú ý)(?:\*\*)?\s*[:\-–]?\s*([\s\S]*)$/i);
@@ -25403,14 +25363,12 @@
               const k = labelM[1].toLowerCase();
               cTitle = labelM[1].trim();
               cBody = (labelM[2] || '').trim() || qText;
-              if (/điểm lâm sàng|clinical pearl|ngọc lâm sàng/.test(k)) cVariant = 'pearl';
-              else if (/cảnh báo|cờ đỏ|bẫy lâm sàng|nguy hiểm|warning/.test(k)) cVariant = 'warning';
-              else if (/ca lâm sàng|ví dụ lâm sàng|case/.test(k)) cVariant = 'case';
-              else if (/tóm tắt|định nghĩa|tổng kết|summary/.test(k)) cVariant = 'summary';
-              else cVariant = 'note';
+              if (/điểm lâm sàng|clinical pearl|ngọc lâm sàng/.test(k)) boxColor = 'c2';
+              else if (/cảnh báo|cờ đỏ|bẫy lâm sàng|nguy hiểm|warning|ca lâm sàng|ví dụ lâm sàng|case/.test(k)) boxColor = 'c3';
+              else boxColor = 'c1';
             }
-            if (cVariant) {
-              blocks.push({ type: 'callout', variant: cVariant, title: cTitle, text: cBody.replace(/\*\*([^*]+)\*\*/g, '$1') });
+            if (boxColor) {
+              blocks.push({ type: 'callout', boxColor, title: cTitle, text: cBody.replace(/\*\*([^*]+)\*\*/g, '$1') });
             } else {
               blocks.push({ type: 'quote', text: qText.replace(/\*\*([^*]+)\*\*/g, '$1') });
             }
@@ -25862,8 +25820,8 @@
         const prompt = `Bạn là BRINE. Hãy đọc nội dung tài liệu y khoa dưới đây (nguồn: ${sourceLabel}) và chuyển thành ĐÚNG 1 khối <APP_ACTION>...</APP_ACTION> để lưu tự động vào app Ngoại Thần Kinh.
 Chọn đúng 1 trong 3 loại sau:
 1) Lý thuyết (dùng hệ thống block sách y khoa đầy đủ mới nhất):
-<APP_ACTION>{"type":"theory","domains":["Sọ não"],"category":"Tổng hợp|UMP|HMU|Handbook|Pediatric","title":"Tiêu đề tiếng Việt ngắn gọn","summary":"Tên sách, chương (nếu có), trang ...-...\\n1 câu tóm tắt nội dung chính bằng tiếng Việt","blocks":[{"type":"h1","text":"Tổng quan & Sinh lý bệnh"},{"type":"paragraph","html":"Đoạn dẫn có <b>từ khóa</b>, <i>thuật ngữ gốc</i>."},{"type":"bullet","level":0,"text":"Ý chính"},{"type":"bullet","level":1,"text":"Ý phụ"},{"type":"callout","variant":"pearl","title":"Điểm lâm sàng","children":[{"type":"bullet","level":0,"text":"Điểm mấu chốt / bẫy lâm sàng"}]},{"type":"formula","text":"CPP = MAP − ICP","note":"Chú thích biến số"},{"type":"table","caption":"Tên bảng ngắn gọn","tableStyle":"default","headerRows":[0],"headerCols":[0],"rows":[["Tiêu chí","A","B"],["...","...","..."]]},{"type":"quote","children":[{"type":"numbered","level":0,"text":"Khuyến cáo guideline"}]},{"type":"divider"}]}</APP_ACTION>
-(Quy tắc: "category" là tag Nguồn: Tổng hợp|UMP|HMU|Handbook|Pediatric; "summary" dòng 1 ghi "Tên sách, chương (nếu có), trang ...-...", dòng 2 tóm tắt nội dung chính bằng tiếng Việt, KHÔNG cần tên tiếng Anh; hỗ trợ thêm "callout" ("variant":"note"|"pearl"|"warning"|"case"|"summary","title"), "formula" ("text","note"), "columns" ("cols":[{"title","items"}]), "figure_group" ("imgKind","cols","caption","note","panels":[{"label","src","subcaption"}]), "table" ("tableStyle":"default"|"zebra"|"borderless","cellBg","colWidths"), và tùy chọn "layout":"auto"|"full"|"half"|"float-right"|"float-left"; KHÔNG tự gõ số đầu heading; KHÔNG chỉnh màu/cỡ/B/I/U trên h1/h2/h3; KHÔNG đặt heading trong callout/quote/toggle; bảng LUÔN kèm "caption" làm Tên bảng canh giữa phía trên bảng; hình ảnh nếu có URL hợp lệ hoặc mã Drive ("drive:<tên_file>" trong Web Neurosurgery > Lý thuyết > Hình > <thư mục bài>) dùng "caption":"Tên hình\\nChú thích hình" canh giữa dưới hình; KHÔNG dùng highlight trong nội dung bài.)
+<APP_ACTION>{"type":"theory","domains":["Sọ não"],"category":"Tổng hợp|UMP|HMU|Handbook|Pediatric","title":"Tiêu đề tiếng Việt ngắn gọn","summary":"Tên sách, chương (nếu có), trang ...-...\\n1 câu tóm tắt nội dung chính bằng tiếng Việt","blocks":[{"type":"h1","text":"Tổng quan & Sinh lý bệnh"},{"type":"paragraph","html":"Đoạn dẫn có <b>từ khóa</b>, <i>thuật ngữ gốc</i>."},{"type":"bullet","level":0,"text":"Ý chính"},{"type":"bullet","level":1,"text":"Ý phụ"},{"type":"callout","boxColor":"c1","title":"Điểm lâm sàng","children":[{"type":"bullet","level":0,"text":"Điểm mấu chốt / bẫy lâm sàng"}]},{"type":"formula","text":"CPP = MAP − ICP","note":"Chú thích biến số"},{"type":"table","caption":"Tên bảng ngắn gọn","tableStyle":"default","headerRows":[0],"headerCols":[0],"rows":[["Tiêu chí","A","B"],["...","...","..."]]},{"type":"quote","boxColor":"c2","children":[{"type":"numbered","level":0,"text":"Khuyến cáo guideline"}]},{"type":"divider"}]}</APP_ACTION>
+(Quy tắc: "category" là tag Nguồn: Tổng hợp|UMP|HMU|Handbook|Pediatric; "summary" dòng 1 ghi "Tên sách, chương (nếu có), trang ...-...", dòng 2 tóm tắt nội dung chính bằng tiếng Việt, KHÔNG cần tên tiếng Anh; hỗ trợ thêm "callout" ("title","boxColor":"c1"|"c2"|"c3"|"neutral"), "formula" ("text","note"), "columns" ("cols":[{"title","items"}]), "figure_group" ("imgKind","cols","caption","note","panels":[{"label","src","subcaption"}]), "table" ("tableStyle":"default"|"zebra","cellAlign","cellBg","colWidths"), và tùy chọn "layout":"auto"|"full"|"half"|"float-right"|"float-left"; KHÔNG tự gõ số đầu heading; KHÔNG chỉnh màu/cỡ/B/I/U trên h1/h2/h3; KHÔNG đặt heading trong callout/quote/toggle; bảng LUÔN kèm "caption" làm Tên bảng canh giữa phía trên bảng; hình ảnh nếu có URL hợp lệ hoặc mã Drive ("drive:<tên_file>" trong Web Neurosurgery > Lý thuyết > Hình > <thư mục bài>) dùng "caption":"Tên hình\\nChú thích hình" canh giữa dưới hình; KHÔNG dùng highlight trong nội dung bài.)
 2) Ghi chú Sổ tay (được chọn NHIỀU tag cấp 1 và NHIỀU tag cấp 2 đúng danh sách sau):
 <APP_ACTION>{"type":"note","title":"Tiêu đề ghi chú","tags":["Lâm sàng","Đi buồng"],"content":"Nội dung chi tiết"}</APP_ACTION>
 (Chỉ dùng đúng các tag: "Lâm sàng": ["Đi buồng","Phòng mổ","Hội chẩn","Cấp cứu","Hồi sức","Theo dõi BN"]; "Lý thuyết": ["Sọ não","Cột sống","Thần kinh ngoại biên","Phác đồ","Giải phẫu","CĐHA","Sinh lý","Triệu chứng","Bệnh lý","Kỹ thuật"]; "Khác": ["Công việc","Nghiên cứu","Báo cáo","Ý tưởng","Brine tạo"]. Có thể gắn nhiều tag cấp 1 và nhiều tag cấp 2 phù hợp; phân vùng lý thuyết "domains" cũng có thể chọn nhiều trong ["Sọ não","Cột sống","Khác"].)
@@ -26412,18 +26370,18 @@ ${useAppCtx ? '\n' + buildAppContextSnapshot(text) : ''}
 QUY TẮC TẠO NỘI DUNG CHO APP:
 Khi người dùng yêu cầu soạn/thêm/đề xuất bài Lý thuyết mới, Ghi chú Sổ tay, HOẶC Thang điểm tính toán mới, cuối câu trả lời hãy kèm thêm ĐÚNG 1 khối JSON bọc trong thẻ <APP_ACTION>...</APP_ACTION> theo 1 trong 3 mẫu sau:
 1) Nếu là bài Lý thuyết (trình bày bằng hệ thống block phong phú như sách giáo khoa ngoại thần kinh, đầy đủ, rõ ràng, phân cấp đề mục rõ):
-<APP_ACTION>{"type":"theory","domains":["Sọ não"],"category":"Tổng hợp|UMP|HMU|Handbook|Pediatric","title":"Tiêu đề tiếng Việt ngắn gọn","summary":"Tên sách, chương (nếu có), trang ...-...\\n1 câu tóm tắt nội dung chính bằng tiếng Việt","blocks":[{"type":"h1","text":"Tổng quan & Sinh lý bệnh"},{"type":"h2","text":"Cơ chế chính"},{"type":"h3","text":"Chi tiết giải phẫu liên quan"},{"type":"paragraph","html":"Đoạn dẫn súc tích có <b>từ khóa quan trọng</b>, <i>thuật ngữ gốc</i>, chỉ số H<sub>2</sub>O / cm<sup>3</sup>."},{"type":"bullet","level":0,"text":"Ý chính"},{"type":"bullet","level":1,"text":"Ý phụ (tối đa 2 cấp: 0 và 1)"},{"type":"numbered","level":0,"text":"Bước 1"},{"type":"numbered","level":1,"text":"Chi tiết a (tối đa 2 cấp: 0 và 1)"},{"type":"callout","variant":"pearl","title":"Điểm lâm sàng","children":[{"type":"bullet","level":0,"text":"Ý chính 1"},{"type":"bullet","level":1,"text":"Ý phụ 1a"}]},{"type":"formula","text":"CPP = MAP − ICP","note":"Mục tiêu duy trì CPP 60–70 mmHg ở CTSN nặng"},{"type":"columns","cols":[{"title":"Nhóm A","items":[{"type":"bullet","level":0,"text":"Đặc điểm A"}]},{"title":"Nhóm B","items":[{"type":"bullet","level":0,"text":"Đặc điểm B"}]}]},{"type":"table","caption":"Tên bảng ngắn gọn","tableStyle":"default","headerRows":[0],"headerCols":[0],"rows":[["Tiêu chí","Đặc điểm A","Đặc điểm B"],["Xử trí","- Bước 1\\n  - Lưu ý 1a","- Bước 2"]]},{"type":"quote","children":[{"type":"numbered","level":0,"text":"Khuyến cáo guideline"}]},{"type":"divider"}]}</APP_ACTION>
+<APP_ACTION>{"type":"theory","domains":["Sọ não"],"category":"Tổng hợp|UMP|HMU|Handbook|Pediatric","title":"Tiêu đề tiếng Việt ngắn gọn","summary":"Tên sách, chương (nếu có), trang ...-...\\n1 câu tóm tắt nội dung chính bằng tiếng Việt","blocks":[{"type":"h1","text":"Tổng quan & Sinh lý bệnh"},{"type":"h2","text":"Cơ chế chính"},{"type":"h3","text":"Chi tiết giải phẫu liên quan"},{"type":"paragraph","html":"Đoạn dẫn súc tích có <b>từ khóa quan trọng</b>, <i>thuật ngữ gốc</i>, chỉ số H<sub>2</sub>O / cm<sup>3</sup>."},{"type":"bullet","level":0,"text":"Ý chính"},{"type":"bullet","level":1,"text":"Ý phụ (tối đa 2 cấp: 0 và 1)"},{"type":"numbered","level":0,"text":"Bước 1"},{"type":"numbered","level":1,"text":"Chi tiết a (tối đa 2 cấp: 0 và 1)"},{"type":"callout","boxColor":"c1","title":"Điểm lâm sàng","children":[{"type":"bullet","level":0,"text":"Ý chính 1"},{"type":"bullet","level":1,"text":"Ý phụ 1a"}]},{"type":"formula","text":"CPP = MAP − ICP","note":"Mục tiêu duy trì CPP 60–70 mmHg ở CTSN nặng"},{"type":"columns","cols":[{"title":"Nhóm A","items":[{"type":"bullet","level":0,"text":"Đặc điểm A"}]},{"title":"Nhóm B","items":[{"type":"bullet","level":0,"text":"Đặc điểm B"}]}]},{"type":"table","caption":"Tên bảng ngắn gọn","tableStyle":"default","headerRows":[0],"headerCols":[0],"rows":[["Tiêu chí","Đặc điểm A","Đặc điểm B"],["Xử trí","- Bước 1\\n  - Lưu ý 1a","- Bước 2"]]},{"type":"quote","boxColor":"c2","children":[{"type":"numbered","level":0,"text":"Khuyến cáo guideline"}]},{"type":"divider"}]}</APP_ACTION>
 QUY TẮC TRÌNH BÀY BÀI LÝ THUYẾT CHO BRINE (KHUNG KHỐI SÁCH Y KHOA MỚI NHẤT):
 - Tag Nguồn ("category"): chọn 1 trong Tổng hợp, UMP, HMU, Handbook, Pediatric (mặc định Tổng hợp nếu không rõ nguồn).
 - Phụ đề ("summary"): dòng 1 ghi "Tên sách, chương (nếu có), trang ...-...", dòng 2 (sau "\n") ghi tóm tắt nội dung chính bằng tiếng Việt. Không cần ghi tên tiếng Anh.
-- Các block cấp ngoài được dùng: "h1", "h2", "h3" (PHẢI chia nhiều cấp đề mục rõ ràng để tạo mục lục tự động; app tự đánh số 1., 1.1., 1.1.1., KHÔNG tự gõ số đầu dòng), "paragraph", "bullet" (level 0|1), "numbered" (level 0|1), "checkbox" (checked:true|false), "callout" (hỗ trợ "variant":"note"|"pearl"|"warning"|"case"|"summary" và "title" tùy chọn), "quote" (guideline/định nghĩa kinh điển), "toggle" (có "title", "open":true|false, gom phần chi tiết/mở rộng), "table" (2–4 cột để so sánh, phân độ, chỉ định; LUÔN đặt "caption" ngắn gọn làm **Tên bảng** canh giữa phía trên bảng; hỗ trợ "tableStyle":"default"|"zebra"|"borderless", "cellBg":{"r:c":"c1"|"c2"|"c3"|"soft"}, "colWidths":[%]), "formula" (khối công thức căn giữa có "text" và "note"), "columns" (2–3 cột song song với "cols":[{"title":"...","items":[...]}], mỗi item dùng paragraph/h3/bullet/numbered/checkbox/image/callout), "figure_group" (nhóm 2–6 hình A–D chung caption với "imgKind":"Hình"|"Sơ đồ"|"Biểu đồ", "cols":2|3, "caption":"Tên nhóm hình", "note":"Chú thích chung", "panels":[{"label":"A","src":"...","subcaption":"..."}]), "divider" (ngắt phần lớn), "image" (chỉ khi có URL hợp lệ; trường "caption" canh giữa dưới hình với **dòng 1 là Tên hình**, nhấn xuống dòng "\n" rồi ghi **Chú thích hình** ở dòng 2+). Các khối trực quan (image, figure_group, callout, quote, toggle, table, formula, columns) có thể gắn tùy chọn "layout":"auto"|"full"|"half"|"float-right"|"float-left" để gợi ý giàn trang PC.
+- Các block cấp ngoài được dùng: "h1", "h2", "h3" (PHẢI chia nhiều cấp đề mục rõ ràng để tạo mục lục tự động; app tự đánh số 1., 1.1., 1.1.1., KHÔNG tự gõ số đầu dòng), "paragraph", "bullet" (level 0|1), "numbered" (level 0|1), "checkbox" (checked:true|false), "callout" (có "title" tùy chọn và "boxColor":"c1"|"c2"|"c3"|"neutral" theo Theme), "quote" (có "boxColor":"c1"|"c2"|"c3"|"neutral"), "toggle" (có "title", "open":true|false, "boxColor":"c1"|"c2"|"c3"|"neutral"), "table" (2–4 cột để so sánh, phân độ, chỉ định; LUÔN đặt "caption" ngắn gọn làm **Tên bảng** canh giữa phía trên bảng; hỗ trợ "tableStyle":"default"|"zebra", "cellAlign":{"r:c":"left"|"center"|"right"|"justify"}, "cellBg":{"r:c":"c1"|"c2"|"c3"|"soft"}, "colWidths":[%]), "formula" (khối công thức căn giữa có "text" và "note"), "columns" (2–3 cột song song với "cols":[{"title":"...","items":[...]}], mỗi item dùng paragraph/h3/bullet/numbered/checkbox/image/callout), "figure_group" (nhóm 2–6 hình A–D chung caption với "imgKind":"Hình"|"Sơ đồ"|"Biểu đồ", "cols":2|3, "caption":"Tên nhóm hình", "note":"Chú thích chung", "panels":[{"label":"A","src":"...","subcaption":"..."}]), "divider" (ngắt phần lớn), "image" (chỉ khi có URL hợp lệ; trường "caption" canh giữa dưới hình với **dòng 1 là Tên hình**, nhấn xuống dòng "\n" rồi ghi **Chú thích hình** ở dòng 2+). Các khối trực quan (image, figure_group, callout, quote, toggle, table, formula, columns) có thể gắn tùy chọn "layout":"auto"|"full"|"half"|"float-right"|"float-left" để gợi ý giàn trang PC.
 - KHỐI LỒNG TRONG KHUNG ("children"): bên trong "callout", "quote", "toggle" LUÔN ưu tiên dùng mảng "children" gồm các block {"type":"paragraph"|"bullet"|"numbered"|"checkbox", "level":0|1, "text":"...", "html":"..."}. TUYỆT ĐỐI KHÔNG đặt "h1", "h2", "h3" vào bên trong khung.
-- BẢNG ("table"): luôn kèm "caption" làm **Tên bảng** (hiển thị đậm vừa, canh giữa phía trên bảng); hỗ trợ "headerRows" (màu nền Màu 1), "headerCols" (màu nền Màu 2), gộp/tách ô ("merges"), "tableStyle" ("default"|"zebra"|"borderless"), "cellBg", "colWidths", và định dạng HTML (<b>, <i>, <u>, <sub>, <sup>, màu c1|c2|c3, cỡ 14|16.5|19.5|22px) qua "cellHtml" (key "r:c") hoặc chữ có cấu trúc trong "rows" với xuống dòng "\n", danh sách cấp 1/2 ("• ", "  ◦ ", "1. ", "  a. ") và checkbox ("[ ] ", "[x] "). Không gõ markdown thô (**).
+- BẢNG ("table"): luôn kèm "caption" làm **Tên bảng** (hiển thị đậm vừa, canh giữa phía trên bảng); hỗ trợ "headerRows" (màu nền Màu 1), "headerCols" (màu nền Màu 2), gộp/tách ô ("merges"), "tableStyle" ("default"|"zebra"), "cellAlign", "cellBg", "colWidths", và định dạng HTML (<b>, <i>, <u>, <sub>, <sup>, màu c1|c2|c3, cỡ 14|16.5|19.5|22px) qua "cellHtml" (key "r:c") hoặc chữ có cấu trúc trong "rows" với xuống dòng "\n", danh sách cấp 1/2 ("• ", "  ◦ ", "1. ", "  a. ") và checkbox ("[ ] ", "[x] "). Không gõ markdown thô (**).
 - HÌNH ẢNH ("image" & "figure_group"): hỗ trợ URL ảnh hợp lệ hoặc tham chiếu Google Drive dạng "drive:<tên_file>" / "drive:<file_id>" (ảnh lưu trong thư mục Web Neurosurgery > Lý thuyết > Hình > <thư mục bài>); "caption" canh giữa dưới hình gồm 2 phần cách nhau bởi "\n" — **dòng 1 là Tên hình** (in đậm vừa), **dòng 2 trở đi là Chú thích hình** (chữ thường màu dịu).
 - Định dạng chữ & cỡ chữ: mọi văn bản TRỪ "h1", "h2", "h3" đều có thể dùng "html" với <b>, <i>, <u>, <sub>, <sup>, "color":"c1"|"c2"|"c3", và đúng 4 mức "fontSize": 14 (Nội dung), 16.5 (H3), 19.5 (H2), 22 (H1). KHÔNG chỉnh màu/cỡ/B/I/U trên "h1"/"h2"/"h3".
 - TUYỆT ĐỐI KHÔNG dùng highlight (th-hl-c1/c2/c3, <mark>, tô nền chữ) khi soạn nội dung bài lý thuyết; tô sáng là công cụ Comment dùng riêng khi đọc.
-2) Nếu là Ghi chú Sổ tay (dùng được ĐẦY ĐỦ các block giống hệt bài Lý thuyết: "h1", "h2", "h3", "paragraph", "bullet", "numbered", "checkbox", "callout" có "variant"/"title", "quote", "toggle" có "children", "table" có "caption"/"tableStyle"/"headerRows"/"headerCols"/"rows"/"cellHtml"/"cellBg"/"colWidths"/"merges", "formula", "columns", "figure_group", "image" có "src"/"caption", "divider"):
-<APP_ACTION>{"type":"note","title":"Tiêu đề ghi chú","tags":["Lâm sàng","Đi buồng","Lý thuyết","Sọ não"],"blocks":[{"type":"h2","text":"Tiêu đề mục"},{"type":"callout","variant":"pearl","title":"Điểm chính","children":[{"type":"bullet","level":0,"text":"Điểm chính cần nhớ"}]}],"content":"Tóm tắt văn bản ngắn (tùy chọn)"}</APP_ACTION>
+2) Nếu là Ghi chú Sổ tay (dùng được ĐẦY ĐỦ các block giống hệt bài Lý thuyết: "h1", "h2", "h3", "paragraph", "bullet", "numbered", "checkbox", "callout" có "title"/"boxColor", "quote" có "boxColor", "toggle" có "children"/"boxColor", "table" có "caption"/"tableStyle"/"headerRows"/"headerCols"/"rows"/"cellHtml"/"cellAlign"/"cellBg"/"colWidths"/"merges", "formula", "columns", "figure_group", "image" có "src"/"caption", "divider"):
+<APP_ACTION>{"type":"note","title":"Tiêu đề ghi chú","tags":["Lâm sàng","Đi buồng","Lý thuyết","Sọ não"],"blocks":[{"type":"h2","text":"Tiêu đề mục"},{"type":"callout","boxColor":"c1","title":"Điểm chính","children":[{"type":"bullet","level":0,"text":"Điểm chính cần nhớ"}]}],"content":"Tóm tắt văn bản ngắn (tùy chọn)"}</APP_ACTION>
 (Ghi chú được gắn NHIỀU tag cấp 1 và NHIỀU tag cấp 2 — CHỈ dùng đúng: "Lâm sàng": ["Đi buồng","Phòng mổ","Hội chẩn","Cấp cứu","Hồi sức","Theo dõi BN"]; "Lý thuyết": ["Sọ não","Cột sống","Thần kinh ngoại biên","Phác đồ","Giải phẫu","CĐHA","Sinh lý","Triệu chứng","Bệnh lý","Kỹ thuật"]; "Khác": ["Công việc","Nghiên cứu","Báo cáo","Ý tưởng","Brine tạo"]. Lý thuyết được chọn NHIỀU phân vùng "domains": ["Sọ não","Cột sống","Khác"].)
 3) Nếu là Thang điểm tính toán HOẶC Bảng phân loại không tính điểm (như AO Spine, Pfirrmann, Modic, Meyerding...):
 - Dạng tính điểm:
@@ -26442,8 +26400,8 @@ QUY TẮC BẮT BUỘC KHI THÊM CHIP: Mọi tên chip mới (mặt bệnh, phư
 <APP_ACTION>{"type":"theory_comment","targetId":"<id bài đang mở>","summary":"Ghi chú ngắn những chỗ đã đánh dấu","comments":[{"bIdx":2,"text":"cụm từ chính xác có trong bài","tool":"hl"}]}</APP_ACTION>
 (LUÔN đặt "tool":"hl", KHÔNG dùng "ul"/"sq"/"st"; trích "text" phải khớp chính xác từng chữ với nội dung block để app tự tô sáng màu xám nổi rõ ở cả chế độ sáng và tối).
 6) Nếu người dùng yêu cầu THÊM, BỚT hoặc CHỈNH SỬA nội dung bài Lý thuyết đang mở:
-<APP_ACTION>{"type":"theory_edit","targetId":"<id bài đang mở>","summary":"Mô tả ngắn thay đổi","ops":[{"action":"add","afterBIdx":3,"block":{"type":"callout","variant":"pearl","title":"Điểm lâm sàng","children":[{"type":"bullet","level":0,"text":"..."}]}},{"action":"update","bIdx":2,"block":{"type":"paragraph","html":"..."}},{"action":"remove","bIdx":5}]}</APP_ACTION>
-(Dùng được cả "callout" ("variant":"note"|"pearl"|"warning"|"case"|"summary", "title")/"quote"/"toggle" có "children", "checkbox", "formula" ("text","note"), "columns" ("cols"), "figure_group" ("panels"), "table" có "caption" + "tableStyle" + "cellHtml" + "cellBg" + "colWidths" + "headerRows"/"headerCols" + "merges", "image" có "caption" ("Tên hình\nChú thích hình" canh giữa dưới hình), và tùy chọn "layout":"auto"|"full"|"half"|"float-right"|"float-left"; KHÔNG đặt "h1"/"h2"/"h3" trong khung; KHÔNG chỉnh màu/cỡ/B/I/U trên "h1"/"h2"/"h3"; KHÔNG dùng highlight trong nội dung bài. Các mục thêm/sửa tự gắn dấu ngôi sao 4 cánh để người dùng xem lần đầu. Nếu có thao tác "remove", PHẢI ghi rõ nội dung sẽ xóa trong phần trả lời để người dùng xác nhận trước khi áp dụng).
+<APP_ACTION>{"type":"theory_edit","targetId":"<id bài đang mở>","summary":"Mô tả ngắn thay đổi","ops":[{"action":"add","afterBIdx":3,"block":{"type":"callout","boxColor":"c1","title":"Điểm lâm sàng","children":[{"type":"bullet","level":0,"text":"..."}]}},{"action":"update","bIdx":2,"block":{"type":"paragraph","html":"..."}},{"action":"remove","bIdx":5}]}</APP_ACTION>
+(Dùng được cả "callout" ("title","boxColor":"c1"|"c2"|"c3"|"neutral")/"quote"/"toggle" có "children" và "boxColor", "checkbox", "formula" ("text","note"), "columns" ("cols"), "figure_group" ("panels"), "table" có "caption" + "tableStyle" ("default"|"zebra") + "cellHtml" + "cellAlign" + "cellBg" + "colWidths" + "headerRows"/"headerCols" + "merges", "image" có "caption" ("Tên hình\nChú thích hình" canh giữa dưới hình), và tùy chọn "layout":"auto"|"full"|"half"|"float-right"|"float-left"; KHÔNG đặt "h1"/"h2"/"h3" trong khung; KHÔNG chỉnh màu/cỡ/B/I/U trên "h1"/"h2"/"h3"; KHÔNG dùng highlight trong nội dung bài. Các mục thêm/sửa tự gắn dấu ngôi sao 4 cánh để người dùng xem lần đầu. Nếu có thao tác "remove", PHẢI ghi rõ nội dung sẽ xóa trong phần trả lời để người dùng xác nhận trước khi áp dụng).
 7) Nếu người dùng đang ĐỌC SÁCH (thấy [ĐANG ĐỌC SÁCH] trong ngữ cảnh) và hỏi nội dung/chương/bài nằm ở đâu, trang nào, hoặc nhờ chuyển tới trang / tìm từ khóa trong sách:
 - Dẫn tới trang cụ thể (CHỈ truyền đúng số trang in "page" có thật trong Mục lục sách in bên trên; app sẽ tự tra đúng chương và trang PDF giống lúc người dùng nhập số trang):
 <APP_ACTION>{"type":"jump_page","page":962,"query":"từ khóa ngắn","label":"Mở trang 962 · mô tả ngắn"}</APP_ACTION>
@@ -28485,8 +28443,8 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
             .theory-article-body .th-clr-c2 { color: var(--app-c2) !important; }
             #theoryEditorBlocksContainer .th-clr-c3,
             .theory-article-body .th-clr-c3 { color: var(--app-c3) !important; }
-            .theory-article-body .th-table-block:not([data-table-style="borderless"]) .th-table-wrap,
-            #theoryEditorOverlay #theoryEditorBlocksContainer .th-table-block:not([data-table-style="borderless"]) .th-table-wrap {
+            .theory-article-body .th-table-wrap,
+            #theoryEditorOverlay #theoryEditorBlocksContainer .th-table-wrap {
               border: 1px solid color-mix(in srgb, ${isNight ? 'var(--app-c4)' : 'var(--app-c5)'} 26%, transparent) !important;
               border-radius: 12px !important;
               overflow: hidden !important;
@@ -28499,10 +28457,10 @@ Chỉ tạo <APP_ACTION> khi người dùng yêu cầu tạo/đề xuất/thêm 
               border-spacing: 0 !important;
               border: 0 !important;
             }
-            .theory-article-body .th-table-block:not([data-table-style="borderless"]) table.th-table th,
-            .theory-article-body .th-table-block:not([data-table-style="borderless"]) table.th-table td,
-            #theoryEditorOverlay #theoryEditorBlocksContainer .th-table-block:not([data-table-style="borderless"]) table.th-table th,
-            #theoryEditorOverlay #theoryEditorBlocksContainer .th-table-block:not([data-table-style="borderless"]) table.th-table td {
+            .theory-article-body table.th-table th,
+            .theory-article-body table.th-table td,
+            #theoryEditorOverlay #theoryEditorBlocksContainer table.th-table th,
+            #theoryEditorOverlay #theoryEditorBlocksContainer table.th-table td {
               border: 0 !important;
               border-right: 1px solid color-mix(in srgb, ${isNight ? 'var(--app-c4)' : 'var(--app-c5)'} 20%, transparent) !important;
               border-bottom: 1px solid color-mix(in srgb, ${isNight ? 'var(--app-c4)' : 'var(--app-c5)'} 20%, transparent) !important;
